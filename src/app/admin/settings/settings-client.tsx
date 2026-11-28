@@ -788,7 +788,7 @@ export default function SettingsPageClient({
                 rows={2}
                 className="w-full rounded-lg border border-border bg-background px-4 py-2 text-sm text-foreground placeholder-muted focus:outline-none focus:ring-2 focus:ring-brand/50"
               />
-              <p className="text-xs text-muted mt-1">Appears on each student's result sheet</p>
+              <p className="text-xs text-muted mt-1">Shown on the school profile. Enter pupil-specific comments in the term report-card sections.</p>
             </div>
 
             {/* File Uploads Grid (Logo + Signature + Stamp) styled like signatories cards */}

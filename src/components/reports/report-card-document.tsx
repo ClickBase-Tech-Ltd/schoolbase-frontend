@@ -171,15 +171,10 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
   const totalSubjects = reportCard.totalSubjects ?? subjects.length;
   const passRate = reportCard.statistics?.passRate ?? 0;
   const teacherRemark = reportCard.teacherRemark ?? null;
-  // Principal comment prefers the resolved Signatory on the reportCard,
-  // falling back to configured school principal comment or the report's principal remark.
+  // Enabled term comments are pupil-specific and must not fall back to shared text.
   const principalComment = reportCard.reportCardSections?.principalCommentsEnabled
-    ? reportCard.reportCardSections.termPrincipalRemark
-      ?? (reportCard as any).signatory?.comment
-      ?? schoolConfig?.principalComment
-      ?? reportCard.principalRemark
-      ?? null
-    : (reportCard as any).signatory?.comment ?? schoolConfig?.principalComment ?? reportCard.principalRemark ?? null;
+    ? reportCard.reportCardSections.termPrincipalRemark ?? null
+    : reportCard.principalRemark ?? null;
   const publishedDateLabel = reportCard.publishedAt
     ? new Date(reportCard.publishedAt).toLocaleDateString('en-NG', {
         day: 'numeric',
