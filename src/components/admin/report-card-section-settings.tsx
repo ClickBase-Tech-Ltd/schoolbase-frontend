@@ -12,6 +12,7 @@ type Config = {
   attendanceEnabled: boolean;
   teacherCommentsEnabled: boolean;
   principalCommentsEnabled: boolean;
+  classPositionEnabled: boolean;
   affectiveIndicators: string[];
   psychomotorIndicators: string[];
 };
@@ -25,6 +26,7 @@ const options: Array<{ key: ConfigFlag; label: string; description: string }> = 
   { key: "attendanceEnabled", label: "Attendance summary", description: "Derived only from recorded attendance; incomplete coverage is labelled." },
   { key: "teacherCommentsEnabled", label: "Class teacher comments", description: "One overall, term-level comment for each pupil. Subject remarks remain with their subject results." },
   { key: "principalCommentsEnabled", label: "Principal comments", description: "One term-level comment for each pupil." },
+  { key: "classPositionEnabled", label: "Class position", description: "Show each pupil's rank and ranked class size after results and term report-card sections are published." },
 ];
 
 export function ReportCardSectionSettings({ defaultOpen = false }: { defaultOpen?: boolean }) {

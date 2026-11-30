@@ -10,6 +10,7 @@ type Config = {
   attendanceEnabled: boolean;
   teacherCommentsEnabled: boolean;
   principalCommentsEnabled: boolean;
+  classPositionEnabled: boolean;
   affectiveIndicators: string[];
   psychomotorIndicators: string[];
 };
@@ -278,18 +279,22 @@ export function TermReportCardSectionsManager({
           <h2 className="text-lg font-semibold">Term configuration</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {([
-              ["affectiveEnabled", "Affective development"],
-              ["psychomotorEnabled", "Psychomotor skills"],
-              ["attendanceEnabled", "Attendance summary"],
-              ["teacherCommentsEnabled", "Class teacher comments"],
-              ["principalCommentsEnabled", "Principal comments"],
-            ] as const).map(([key, label]) => (
+              ["affectiveEnabled", "Affective development", null],
+              ["psychomotorEnabled", "Psychomotor skills", null],
+              ["attendanceEnabled", "Attendance summary", null],
+              ["teacherCommentsEnabled", "Class teacher comments", null],
+              ["principalCommentsEnabled", "Principal comments", null],
+              ["classPositionEnabled", "Class position", "Shown only after results and term report-card sections are published, with the size of the ranked pupil group."],
+            ] as const).map(([key, label, description]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={config[key]} disabled={isLocked || !canEditConfig} onChange={(event) => {
                   setConfig((current) => current ? { ...current, [key]: event.target.checked } : current);
                   setConfigDirty(true);
                 }} />
-                {label}
+                <span>
+                  <span className="block">{label}</span>
+                  {description ? <span className="block text-xs text-muted">{description}</span> : null}
+                </span>
               </label>
             ))}
           </div>

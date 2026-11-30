@@ -42,6 +42,7 @@ interface ReportCard {
   }>;
   averageScore?: number;
   classPosition?: number | null;
+  classSize?: number | null;
   totalSubjects?: number;
   statistics?: {
     passRate?: number;

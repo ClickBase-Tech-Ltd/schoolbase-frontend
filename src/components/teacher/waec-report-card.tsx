@@ -65,6 +65,7 @@ interface ReportCardData {
   };
   averageScore?: number;
   classPosition?: number | null;
+  classSize?: number | null;
   totalSubjects?: number;
   statistics?: {
     highestScore: number;
@@ -236,6 +237,7 @@ export function WaecReportCard({
           })),
           averageScore,
           classPosition,
+          classSize: data.classSize ?? null,
           totalSubjects,
           teacherRemark,
           principalRemark: data.principalRemark ?? null,

@@ -50,6 +50,7 @@ interface ReportCard {
   }>;
   averageScore: number;
   classPosition: number | null;
+  classSize: number | null;
   totalSubjects: number;
   teacherRemark: string | null;
   statistics: {

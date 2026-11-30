@@ -44,6 +44,7 @@ interface ReportCardData {
   subjects?: ReportCardSubject[];
   averageScore?: number | null;
   classPosition?: number | null;
+  classSize?: number | null;
   totalSubjects?: number | null;
   teacherRemark?: string | null;
   principalRemark?: string | null;
@@ -133,6 +134,20 @@ function getPerformanceRemark(grade: string, score?: number | null) {
   return 'Needs Improvement';
 }
 
+function formatOrdinal(position: number) {
+  const remainder = position % 100;
+  const suffix = remainder >= 11 && remainder <= 13
+    ? 'th'
+    : position % 10 === 1
+      ? 'st'
+      : position % 10 === 2
+        ? 'nd'
+        : position % 10 === 3
+          ? 'rd'
+          : 'th';
+  return `${position}${suffix}`;
+}
+
 export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCardDocumentProps) {
   const [schoolConfig, setSchoolConfig] = useState<SchoolConfig | null>(null);
 
@@ -171,6 +186,8 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
   const subjects = reportCard.subjects ?? [];
   const averageScore = reportCard.averageScore ?? 0;
   const totalSubjects = reportCard.totalSubjects ?? subjects.length;
+  const classPosition = reportCard.classPosition ?? null;
+  const classSize = reportCard.classSize ?? null;
   const passRate = reportCard.statistics?.passRate ?? 0;
   const teacherRemark = reportCard.teacherRemark ?? null;
   // Enabled term comments are pupil-specific and must not fall back to shared text.
@@ -243,6 +260,9 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-700">
               <span><span className="font-semibold text-gray-900">Average:</span> {averageScore.toFixed(1)}</span>
               <span><span className="font-semibold text-gray-900">Subjects:</span> {totalSubjects}</span>
+              {classPosition !== null && classSize ? (
+                <span><span className="font-semibold text-gray-900">Class position:</span> {formatOrdinal(classPosition)} of {classSize}</span>
+              ) : null}
               <span><span className="font-semibold text-gray-900">Pass Rate:</span> {passRate.toFixed(0)}%</span>
               {reportCard.reportCardSections?.attendance ? (
                 <span>
