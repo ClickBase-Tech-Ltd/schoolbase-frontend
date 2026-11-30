@@ -340,7 +340,7 @@ export function TermReportCardSectionsManager({
                   <th className="border p-2">Pupil</th>
                   {config.affectiveEnabled ? config.affectiveIndicators.map((indicator) => <th key={`a-${indicator}`} className="min-w-40 border p-2">Affective: {indicator}</th>) : null}
                   {config.psychomotorEnabled ? config.psychomotorIndicators.map((indicator) => <th key={`p-${indicator}`} className="min-w-40 border p-2">Skill: {indicator}</th>) : null}
-                  {config.teacherCommentsEnabled ? <th className="min-w-56 border p-2">Class teacher comment</th> : null}
+                  {config.teacherCommentsEnabled ? <th className="min-w-64 border p-2">Class teacher comment</th> : null}
                   {config.principalCommentsEnabled ? <th className="min-w-56 border p-2">Principal comment</th> : null}
                 </tr>
               </thead>
@@ -362,7 +362,7 @@ export function TermReportCardSectionsManager({
                         </select>
                       </td>
                     )) : null}
-                    {config.teacherCommentsEnabled ? <td className="border p-2"><textarea rows={2} maxLength={2000} disabled={isLocked} value={pupil.teacherRemark} onChange={(event) => updatePupilEntry(pupil.id, { teacherRemark: event.target.value })} className="w-full rounded border bg-background p-2" /></td> : null}
+                    {config.teacherCommentsEnabled ? <td className="border p-2"><textarea rows={3} maxLength={2000} aria-label={`Class teacher comment for ${pupil.firstName} ${pupil.lastName}`} placeholder="Summarize progress, strengths, and one practical next step." disabled={isLocked} value={pupil.teacherRemark} onChange={(event) => updatePupilEntry(pupil.id, { teacherRemark: event.target.value })} className="w-full rounded border bg-background p-2" /></td> : null}
                     {config.principalCommentsEnabled ? <td className="border p-2"><textarea rows={2} maxLength={2000} disabled={isLocked || !canEditPrincipal} value={pupil.principalRemark} onChange={(event) => updatePupilEntry(pupil.id, { principalRemark: event.target.value })} className="w-full rounded border bg-background p-2" /></td> : null}
                   </tr>
                 ))}

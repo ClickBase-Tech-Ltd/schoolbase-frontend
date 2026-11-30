@@ -11,6 +11,8 @@ interface ReportCardSubject {
   totalScore: number;
   grade: string;
   remarks?: string | null;
+  teacherRemark?: string | null;
+  comment?: string | null;
 }
 
 interface ReportCardData {
@@ -269,6 +271,9 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                   <th className="border border-gray-700 p-1 text-center font-semibold">Total</th>
                   <th className="border border-gray-700 p-1 text-center font-semibold">Grade</th>
                   <th className="border border-gray-700 p-1 text-center font-semibold">Remarks</th>
+                  {subjects.some((subject) => subject.teacherRemark || subject.comment) ? (
+                    <th className="border border-gray-700 p-1 text-left font-semibold">Subject Teacher&apos;s Remark</th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
@@ -285,10 +290,15 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                     <td className="border border-gray-700 p-1 text-center text-gray-700">
                       {subject.remarks || getPerformanceRemark(subject.grade, subject.totalScore)}
                     </td>
+                    {subjects.some((item) => item.teacherRemark || item.comment) ? (
+                      <td className="border border-gray-700 p-1 text-left text-gray-700">
+                        {subject.teacherRemark?.trim() || subject.comment?.trim() || '—'}
+                      </td>
+                    ) : null}
                   </tr>
                 )) : (
                   <tr>
-                    <td colSpan={7} className="border border-gray-700 p-2 text-center text-gray-500">No subject results available.</td>
+                    <td colSpan={subjects.some((subject) => subject.teacherRemark || subject.comment) ? 8 : 7} className="border border-gray-700 p-2 text-center text-gray-500">No subject results available.</td>
                   </tr>
                 )}
               </tbody>
@@ -388,7 +398,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
         <div className="mb-6 space-y-2 text-[11px]">
           {teacherRemark ? (
             <div className="border-b border-gray-400 pb-2">
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-900">Teacher's Remark</p>
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-900">Class Teacher&apos;s Comment</p>
               <p className="text-gray-700">{teacherRemark}</p>
             </div>
           ) : null}

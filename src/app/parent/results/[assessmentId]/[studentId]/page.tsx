@@ -37,6 +37,8 @@ interface ReportCard {
     totalScore: number;
     grade: string;
     remarks?: string | null;
+    teacherRemark?: string | null;
+    comment?: string | null;
   }>;
   averageScore?: number;
   classPosition?: number | null;

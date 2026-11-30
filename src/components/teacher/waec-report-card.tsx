@@ -15,6 +15,8 @@ interface SubjectResult {
   grade: string;
   subjectPosition?: number;
   remarks?: string;
+  teacherRemark?: string | null;
+  comment?: string | null;
   maxScore?: number;
 }
 
@@ -229,6 +231,8 @@ export function WaecReportCard({
             totalScore: subject.totalScore,
             grade: subject.grade,
             remarks: subject.remarks,
+            teacherRemark: subject.teacherRemark,
+            comment: subject.comment,
           })),
           averageScore,
           classPosition,

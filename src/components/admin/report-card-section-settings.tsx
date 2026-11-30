@@ -23,7 +23,7 @@ const options: Array<{ key: ConfigFlag; label: string; description: string }> = 
   { key: "affectiveEnabled", label: "Affective development", description: "Term-based learning behaviours and attitudes." },
   { key: "psychomotorEnabled", label: "Psychomotor skills", description: "Practical, coordination, and physical skills." },
   { key: "attendanceEnabled", label: "Attendance summary", description: "Derived only from recorded attendance; incomplete coverage is labelled." },
-  { key: "teacherCommentsEnabled", label: "Class teacher comments", description: "One term-level comment for each pupil." },
+  { key: "teacherCommentsEnabled", label: "Class teacher comments", description: "One overall, term-level comment for each pupil. Subject remarks remain with their subject results." },
   { key: "principalCommentsEnabled", label: "Principal comments", description: "One term-level comment for each pupil." },
 ];
 
