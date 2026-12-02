@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Eye, Printer, Search, ShieldOff, X } from "lucide-react";
-import { getBackendUrl } from "@/lib/backend-url";
+import { Eye, Printer, Search, ShieldOff, X } from "lucide-react";
 import { buildPinCardHtml } from "@/lib/pin-print";
 import { resolveSchoolAssetUrl } from "@/lib/asset-urls";
+import { ResultPinsNavigation } from "@/components/admin/result-pins-navigation";
 
 interface PinRecord {
   id: string;
@@ -51,14 +51,12 @@ export default function ResultPinsAllPage() {
   const [loadingPins, setLoadingPins] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(50);
+  const limit = 50;
   const [total, setTotal] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [selectedPin, setSelectedPin] = useState<PinRecord | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [schoolMeta, setSchoolMeta] = useState<SchoolMeta | null>(null);
-
-  const backendUrl = getBackendUrl();
 
   const loadSchoolMeta = async () => {
     try {
@@ -208,7 +206,7 @@ export default function ResultPinsAllPage() {
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link href="/admin/settings/result-pins" className="inline-flex items-center gap-2 text-sm font-medium text-brand hover:text-brand/80">
-            Back to registry
+            Back to PINs home
           </Link>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">All result PINs</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Browse the full PIN registry from a dedicated workspace.</p>
@@ -224,6 +222,8 @@ export default function ResultPinsAllPage() {
         </button>
       </div>
       </header>
+
+      <ResultPinsNavigation active="all" />
 
       {error ? (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>

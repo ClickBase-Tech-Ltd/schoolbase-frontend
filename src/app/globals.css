@@ -270,6 +270,29 @@ body {
   }
 }
 
+@keyframes pin-section-highlight {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgb(10 102 194 / 0%);
+    border-color: var(--border);
+  }
+  25% {
+    box-shadow: 0 0 0 5px rgb(10 102 194 / 18%);
+    border-color: var(--brand);
+  }
+}
+
+.pin-section-highlight {
+  animation: pin-section-highlight 1.8s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-section-highlight {
+    animation: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgb(10 102 194 / 18%);
+  }
+}
+
 /* Keep the legacy Solutions family on the same surface and visual rhythm as the public product center. */
 .solutions-public-surface {
   background: var(--background);
