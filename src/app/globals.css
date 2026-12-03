@@ -411,6 +411,15 @@ html[data-theme="dark"] .border-slate-100 {
     padding: 0;
   }
 
+  body:has(.report-card-document) :has(.report-card-document) {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
   [class*="print:hidden"] {
     display: none !important;
   }
@@ -425,6 +434,7 @@ html[data-theme="dark"] .border-slate-100 {
     page: report-card;
     width: 100% !important;
     max-width: none !important;
+    height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
     break-inside: auto;
@@ -434,6 +444,8 @@ html[data-theme="dark"] .border-slate-100 {
     overflow: visible !important;
     border: 0 !important;
     padding: 4mm !important;
+    height: auto !important;
+    max-height: none !important;
   }
 
   .report-card-content h2,
