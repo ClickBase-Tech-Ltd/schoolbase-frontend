@@ -202,6 +202,14 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
         year: 'numeric',
       })
     : null;
+  const attendance = reportCard.reportCardSections?.attendance;
+  const attendanceSummary = attendance
+    ? `${attendance.percentage !== null
+      ? `${attendance.percentage}% (${attendance.present + attendance.late}/${attendance.present + attendance.late + attendance.absent} days)`
+      : attendance.classRecordedDays === 0
+        ? 'No records'
+        : 'Incomplete records'}${attendance.unavailableReason ? ` — ${attendance.unavailableReason}` : ''}`
+    : null;
 
   const gradingScale = (reportCard.gradingScale && reportCard.gradingScale.length > 0
     ? reportCard.gradingScale
@@ -270,15 +278,8 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                 <span><span className="font-semibold text-gray-900">Class position:</span> {formatOrdinal(classPosition)} of {classSize}</span>
               ) : null}
               <span><span className="font-semibold text-gray-900">Pass Rate:</span> {passRate.toFixed(0)}%</span>
-              {reportCard.reportCardSections?.attendance ? (
-                <span>
-                  <span className="font-semibold text-gray-900">Attendance:</span>{" "}
-                  {reportCard.reportCardSections.attendance.percentage !== null
-                    ? `${reportCard.reportCardSections.attendance.percentage}% (${reportCard.reportCardSections.attendance.present + reportCard.reportCardSections.attendance.late}/${reportCard.reportCardSections.attendance.present + reportCard.reportCardSections.attendance.late + reportCard.reportCardSections.attendance.absent} days)`
-                    : reportCard.reportCardSections.attendance.classRecordedDays === 0
-                      ? "No records"
-                      : "Incomplete records"}
-                </span>
+              {attendanceSummary ? (
+                <span><span className="font-semibold text-gray-900">Attendance:</span> {attendanceSummary}</span>
               ) : null}
             </div>
           </div>
@@ -334,11 +335,10 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
 
         {reportCard.reportCardSections && (
           reportCard.reportCardSections.affective ||
-          reportCard.reportCardSections.psychomotor ||
-          reportCard.reportCardSections.attendance
+          reportCard.reportCardSections.psychomotor
         ) ? (
           <section className="report-card-development mb-4">
-            <p className="report-card-section-title mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Personal Development & Attendance</p>
+            <p className="report-card-section-title mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Personal Development</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {reportCard.reportCardSections.affective ? (
                 <div className="report-card-keep-together rounded border border-gray-300 p-2">
@@ -364,21 +364,6 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                       </div>
                     ))}
                   </dl> : <p className="text-[11px] text-gray-600">Not assessed</p>}
-                </div>
-              ) : null}
-              {reportCard.reportCardSections.attendance ? (
-                <div className="report-card-keep-together rounded border border-gray-300 p-2">
-                  <h3 className="mb-2 text-[10px] font-bold uppercase text-gray-800">Attendance</h3>
-                  <p className="text-[11px] text-gray-800">
-                    {reportCard.reportCardSections.attendance.classRecordedDays === 0
-                      ? "No attendance has been recorded for this class during the term"
-                      : reportCard.reportCardSections.attendance.percentage !== null
-                      ? `${reportCard.reportCardSections.attendance.percentage}% attendance (${reportCard.reportCardSections.attendance.present + reportCard.reportCardSections.attendance.late} of ${reportCard.reportCardSections.attendance.present + reportCard.reportCardSections.attendance.late + reportCard.reportCardSections.attendance.absent} recorded school days)`
-                      : `${reportCard.reportCardSections.attendance.recordedDays} pupil attendance records across ${reportCard.reportCardSections.attendance.classRecordedDays} class attendance days`}
-                  </p>
-                  {reportCard.reportCardSections.attendance.unavailableReason ? (
-                    <p className="mt-1 text-[10px] text-amber-800">{reportCard.reportCardSections.attendance.unavailableReason}</p>
-                  ) : null}
                 </div>
               ) : null}
             </div>
