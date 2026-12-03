@@ -49,6 +49,7 @@ interface ReportCardData {
   teacherRemark?: string | null;
   principalRemark?: string | null;
   publishedAt?: string | null;
+  previewMode?: boolean;
   reportCardSections?: {
     affective?: Record<string, string>;
     psychomotor?: Record<string, string>;
@@ -229,6 +230,11 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           {school.address ? <p className="mb-2 text-[11px] text-gray-700">{school.address}</p> : null}
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-800">Pupil's Cumulative Report</p>
         </div>
+        {reportCard.previewMode ? (
+          <div className="mb-4 border border-amber-300 bg-amber-50 px-3 py-2 text-center text-[10px] font-bold tracking-wider text-amber-900">
+            STAFF PREVIEW — NOT PUBLISHED
+          </div>
+        ) : null}
 
         <div className="mb-6 flex gap-4 border-b border-gray-300 pb-4">
           {(student.photoUrl || photoUrl) ? (
@@ -329,7 +335,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
         {reportCard.reportCardSections && (
           reportCard.reportCardSections.affective ||
           reportCard.reportCardSections.psychomotor ||
-          (reportCard.reportCardSections.attendance?.classRecordedDays ?? 0) > 0
+          reportCard.reportCardSections.attendance
         ) ? (
           <section className="mb-6">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Personal Development & Attendance</p>
@@ -360,11 +366,13 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                   </dl> : <p className="text-[11px] text-gray-600">Not assessed</p>}
                 </div>
               ) : null}
-              {reportCard.reportCardSections.attendance && reportCard.reportCardSections.attendance.classRecordedDays > 0 ? (
+              {reportCard.reportCardSections.attendance ? (
                 <div className="rounded border border-gray-300 p-3">
                   <h3 className="mb-2 text-[10px] font-bold uppercase text-gray-800">Attendance</h3>
                   <p className="text-[11px] text-gray-800">
-                    {reportCard.reportCardSections.attendance.percentage !== null
+                    {reportCard.reportCardSections.attendance.classRecordedDays === 0
+                      ? "No attendance has been recorded for this class during the term"
+                      : reportCard.reportCardSections.attendance.percentage !== null
                       ? `${reportCard.reportCardSections.attendance.percentage}% attendance (${reportCard.reportCardSections.attendance.present + reportCard.reportCardSections.attendance.late} of ${reportCard.reportCardSections.attendance.present + reportCard.reportCardSections.attendance.late + reportCard.reportCardSections.attendance.absent} recorded school days)`
                       : `${reportCard.reportCardSections.attendance.recordedDays} pupil attendance records across ${reportCard.reportCardSections.attendance.classRecordedDays} class attendance days`}
                   </p>

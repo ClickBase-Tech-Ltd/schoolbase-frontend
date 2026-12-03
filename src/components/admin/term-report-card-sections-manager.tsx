@@ -173,7 +173,7 @@ export function TermReportCardSectionsManager({
     setFeedback({
       type: "confirmation",
       title: "Publish term sections?",
-      message: "Enabled optional sections will become visible on reports, and further edits will be locked until an administrator reopens them.",
+      message: "Parents will be able to see the enabled optional sections when the assessment results are also published. Staff can already preview them. Further edits will be locked until an administrator reopens the sections.",
       action: "publish",
     });
   };
@@ -182,7 +182,7 @@ export function TermReportCardSectionsManager({
     setFeedback({
       type: "confirmation",
       title: "Reopen term sections?",
-      message: "Reopen this term's report-card sections for corrections? They will be hidden from reports until published again.",
+      message: "Reopen this term's report-card sections for corrections? They will be hidden from parent reports until published again, but remain available in staff preview.",
       action: "reopen",
     });
   };
@@ -202,14 +202,14 @@ export function TermReportCardSectionsManager({
       const isPublishing = action === "publish";
       setPublishedAt(isPublishing ? body?.publishedAt ?? null : null);
       setMessage(isPublishing
-        ? "Term report-card sections published and locked."
-        : "Term sections reopened. Changes will be hidden from reports until published again.");
+        ? "Term report-card sections published and locked. Parents can see them once assessment results are published."
+        : "Term sections reopened. Changes are hidden from parent reports until published again; staff can continue to preview them.");
       setFeedback({
         type: "success",
         title: isPublishing ? "Term sections published" : "Term sections reopened",
         message: isPublishing
-          ? "Enabled optional sections are now visible on reports, and edits are locked."
-          : "The sections are open for corrections and hidden from reports until they are published again.",
+          ? "Enabled optional sections are published. Parents can see them once the assessment results are published; staff preview remains available."
+          : "The sections are open for corrections. Parents cannot see them until they are published again; staff preview remains available.",
       });
       return false;
     } catch (error) {

@@ -49,6 +49,7 @@ interface ReportCard {
   };
   teacherRemark?: string | null;
   principalRemark?: string | null;
+  previewMode?: boolean;
   gradingScale?: Array<{
     grade: string;
     minScore: number;

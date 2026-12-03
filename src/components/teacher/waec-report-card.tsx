@@ -82,6 +82,7 @@ interface ReportCardData {
   };
   teacherRemark?: string | null;
   principalRemark?: string | null;
+  previewMode?: boolean;
   publishedAt?: string | null;
   reportCardSections?: {
     affective?: Record<string, string>;
@@ -242,6 +243,7 @@ export function WaecReportCard({
           teacherRemark,
           principalRemark: data.principalRemark ?? null,
           publishedAt: data.publishedAt ?? null,
+          previewMode: data.previewMode ?? false,
           reportCardSections: data.reportCardSections,
           statistics: {
             passRate,
