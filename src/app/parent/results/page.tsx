@@ -538,6 +538,7 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
                   }}
                   onPrint={() => window.print()}
                   showDownload={false}
+                  loadSchoolConfig={false}
                 />
               ) : (
                 <div className="rounded-lg border border-dashed border-[#9ac7ea] bg-[#f3f9fe] p-14 text-center">

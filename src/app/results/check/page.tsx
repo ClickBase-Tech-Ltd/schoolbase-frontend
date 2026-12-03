@@ -588,6 +588,7 @@ export default function PublicResultCheckPage() {
                       data={reportCardData}
                       onDownloadPDF={handleDownloadPdf}
                       onPrint={() => window.print()}
+                      loadSchoolConfig={false}
                     />
                   ) : (
                     <div className="px-5 py-12 text-center print:hidden">

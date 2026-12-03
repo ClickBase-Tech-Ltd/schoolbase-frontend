@@ -112,6 +112,7 @@ interface ReportCardDocumentProps {
   reportCard: ReportCardData;
   photoUrl?: string | null;
   className?: string;
+  loadSchoolConfig?: boolean;
 }
 
 function getPerformanceRemark(grade: string, score?: number | null) {
@@ -149,11 +150,17 @@ function formatOrdinal(position: number) {
   return `${position}${suffix}`;
 }
 
-export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCardDocumentProps) {
+export function ReportCardDocument({
+  reportCard,
+  photoUrl,
+  className,
+  loadSchoolConfig = true,
+}: ReportCardDocumentProps) {
   const [schoolConfig, setSchoolConfig] = useState<SchoolConfig | null>(null);
   const reportCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!loadSchoolConfig) return;
     let active = true;
 
     const fetchSchoolConfig = async () => {
@@ -179,13 +186,13 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
     return () => {
       active = false;
     };
-  }, [reportCard?.school?.principalSignatureUrl, reportCard?.school?.principalName, reportCard?.principalRemark, reportCard?.teacherRemark]);
+  }, [loadSchoolConfig, reportCard?.school?.principalSignatureUrl, reportCard?.school?.principalName, reportCard?.principalRemark, reportCard?.teacherRemark]);
 
   useEffect(() => {
     const fitReportCardToPage = () => {
       const reportCardElement = reportCardRef.current;
       if (!reportCardElement) return;
-      const availableHeight = (291 * 96) / 25.4;
+      const availableHeight = (286 * 96) / 25.4;
       const fitScale = availableHeight / reportCardElement.getBoundingClientRect().height;
       const scale = fitScale < 1 ? fitScale * 0.8 : 1;
       reportCardElement.style.setProperty('--report-card-print-scale', String(scale));

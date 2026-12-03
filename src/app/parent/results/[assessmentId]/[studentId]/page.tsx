@@ -187,6 +187,7 @@ export default function ParentReportCardPage({
           onPrint={handlePrint}
           onDownloadPDF={handleDownloadPDF}
           showDownload={false}
+          loadSchoolConfig={false}
         />
       </div>
     </div>

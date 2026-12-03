@@ -136,6 +136,7 @@ interface WaecReportCardProps {
   onPrint?: () => void;
   onDownloadPDF?: (pupilId: string) => Promise<void>;
   showDownload?: boolean;
+  loadSchoolConfig?: boolean;
 }
 
 const GRADE_COLORS: Record<string, { bg: string; text: string }> = {
@@ -157,6 +158,7 @@ export function WaecReportCard({
   onPrint,
   onDownloadPDF,
   showDownload = true,
+  loadSchoolConfig = true,
 }: WaecReportCardProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -254,6 +256,7 @@ export function WaecReportCard({
           signatory: (data as any).signatory ?? null,
         } as any}
         photoUrl={data.student.photoUrl}
+        loadSchoolConfig={loadSchoolConfig}
       />
     </div>
   );
