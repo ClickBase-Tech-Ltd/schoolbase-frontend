@@ -485,8 +485,15 @@ html[data-theme="dark"] .border-slate-100 {
     margin-bottom: 2mm !important;
   }
 
+  .report-card-comments:empty {
+    display: none !important;
+  }
+
   .report-card-signatures {
-    margin-top: 2mm !important;
+    display: grid !important;
+    margin-top: 1mm !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
 
   .report-card-footer {
@@ -536,27 +543,43 @@ html[data-theme="dark"] .border-slate-100 {
   }
 
   .report-card-student,
-  .report-card-keep-together,
-  .report-card-signatures {
+  .report-card-keep-together {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .report-card-signatures {
-    display: table !important;
-    width: 100% !important;
-    table-layout: fixed;
-    border-spacing: 8px 0;
-  }
-
   .report-card-signatures > div {
-    display: table-cell !important;
-    vertical-align: top;
+    display: block !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
 
-  .report-card-signatures > div:nth-child(1) { width: 40%; }
-  .report-card-signatures > div:nth-child(2) { width: 27%; }
-  .report-card-signatures > div:nth-child(3) { width: 33%; }
+  .report-card-signatures > div:first-child > div + div {
+    margin-top: 2mm !important;
+  }
+
+  .report-card-signatures .min-h-12 {
+    min-height: 7mm !important;
+  }
+
+  .report-card-signatures .min-h-16 {
+    min-height: 10mm !important;
+  }
+
+  .report-card-signatures .h-14 {
+    width: 9mm !important;
+    height: 9mm !important;
+  }
+
+  .report-card-signatures .h-10 {
+    height: 7mm !important;
+  }
+
+  .report-card-grading-scale > div > div {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    line-height: 1.1 !important;
+  }
 
   .report-card-content thead {
     display: table-header-group;

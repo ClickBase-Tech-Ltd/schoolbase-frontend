@@ -461,7 +461,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
             <p className="text-gray-600">Signature & Date</p>
           </div>
 
-          <div className="p-0">
+          <div className="report-card-grading-scale p-0">
             <p className="mb-2 text-left text-[10px] font-bold uppercase tracking-[0.2em] text-gray-900">Grading System</p>
             <div className="overflow-hidden border border-black bg-white">
               <div className="grid grid-cols-[1fr_0.7fr_1.2fr] border-b border-black bg-gray-100 text-[9px] font-semibold uppercase text-gray-700">
