@@ -435,6 +435,10 @@ html[data-theme="dark"] .border-slate-100 {
     page-break-inside: auto !important;
   }
 
+  body:has(.report-card-document) > :not(:has(.report-card-document)) {
+    display: none !important;
+  }
+
   body:has(.report-card-document) *:has(.report-card-document) {
     display: contents !important;
   }

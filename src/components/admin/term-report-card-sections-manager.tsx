@@ -11,6 +11,7 @@ type Config = {
   teacherCommentsEnabled: boolean;
   principalCommentsEnabled: boolean;
   classPositionEnabled: boolean;
+  nextTermBeginsEnabled: boolean;
   affectiveIndicators: string[];
   psychomotorIndicators: string[];
 };
@@ -285,6 +286,7 @@ export function TermReportCardSectionsManager({
               ["teacherCommentsEnabled", "Class teacher comments", null],
               ["principalCommentsEnabled", "Principal comments", null],
               ["classPositionEnabled", "Class position", "Shown only after results and term report-card sections are published, with the size of the ranked pupil group."],
+              ["nextTermBeginsEnabled", "Next term begins", "Shows the next term's configured start date when available."],
             ] as const).map(([key, label, description]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={config[key]} disabled={isLocked || !canEditConfig} onChange={(event) => {

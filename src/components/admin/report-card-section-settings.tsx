@@ -13,6 +13,7 @@ type Config = {
   teacherCommentsEnabled: boolean;
   principalCommentsEnabled: boolean;
   classPositionEnabled: boolean;
+  nextTermBeginsEnabled: boolean;
   affectiveIndicators: string[];
   psychomotorIndicators: string[];
 };
@@ -27,6 +28,7 @@ const options: Array<{ key: ConfigFlag; label: string; description: string }> = 
   { key: "teacherCommentsEnabled", label: "Class teacher comments", description: "One overall, term-level comment for each pupil. Subject remarks remain with their subject results." },
   { key: "principalCommentsEnabled", label: "Principal comments", description: "One term-level comment for each pupil." },
   { key: "classPositionEnabled", label: "Class position", description: "Staff can preview calculated ranks before publication; parents see them once results are published." },
+  { key: "nextTermBeginsEnabled", label: "Next term begins", description: "Shows the next term's configured start date on report cards when available." },
 ];
 
 export function ReportCardSectionSettings({ defaultOpen = false }: { defaultOpen?: boolean }) {

@@ -84,11 +84,13 @@ interface ReportCardData {
   principalRemark?: string | null;
   previewMode?: boolean;
   publishedAt?: string | null;
+  nextTermBegins?: string | null;
   reportCardSections?: {
     affective?: Record<string, string>;
     psychomotor?: Record<string, string>;
     teacherCommentsEnabled?: boolean;
     principalCommentsEnabled?: boolean;
+    nextTermBeginsEnabled?: boolean;
     termPrincipalRemark?: string | null;
     attendance?: {
       present: number;
@@ -245,6 +247,7 @@ export function WaecReportCard({
           teacherRemark,
           principalRemark: data.principalRemark ?? null,
           publishedAt: data.publishedAt ?? null,
+          nextTermBegins: data.nextTermBegins ?? null,
           previewMode: data.previewMode ?? false,
           reportCardSections: data.reportCardSections,
           statistics: {
