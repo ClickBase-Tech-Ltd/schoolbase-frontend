@@ -1,10 +1,15 @@
 "use client";
 
 import { WhatsAppIcon } from "@/components/ui/icons";
+import { usePathname } from "next/navigation";
 
 const WHATSAPP_URL = "https://wa.me/2349032250338?text=Hello%20SchoolBase%2C%20I%27d%20like%20to%20learn%20more%20about%20using%20SchoolBase%20for%20my%20school.";
 
 export default function PublicWhatsAppContact() {
+  const pathname = usePathname();
+
+  if (pathname === "/results/check") return null;
+
   return (
     <a
       href={WHATSAPP_URL}
