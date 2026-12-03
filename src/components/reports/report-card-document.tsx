@@ -275,8 +275,8 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
             <div className="report-card-summary mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-700">
               <span><span className="font-semibold text-gray-900">Average:</span> {averageScore.toFixed(1)}</span>
               <span><span className="font-semibold text-gray-900">Subjects:</span> {totalSubjects}</span>
-              {classPosition !== null && classSize ? (
-                <span><span className="font-semibold text-gray-900">Class position:</span> {formatOrdinal(classPosition)} of {classSize}</span>
+              {classPosition !== null ? (
+                <span><span className="font-semibold text-gray-900">Class position:</span> {formatOrdinal(classPosition)}{classSize ? ` of ${classSize}` : ''}</span>
               ) : null}
               <span><span className="font-semibold text-gray-900">Pass Rate:</span> {passRate.toFixed(0)}%</span>
               {attendanceSummary ? (

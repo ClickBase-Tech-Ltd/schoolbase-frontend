@@ -184,8 +184,8 @@ export function WaecReportCard({
   const teacherRemark = data.teacherRemark ?? data.remarks?.teacherComment ?? null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex gap-2 print:hidden">
+    <div className="mx-auto w-full max-w-[210mm] space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap gap-2 print:hidden">
         <Button onClick={handlePrint} disabled={isPrinting} variant="outline" className="gap-2">
           <Printer className="w-4 h-4" />
           Print
@@ -255,8 +255,6 @@ export function WaecReportCard({
         } as any}
         photoUrl={data.student.photoUrl}
       />
-
-      <div className="text-center text-xs text-gray-500 print:hidden">Layout aligned to the admin report card design.</div>
     </div>
   );
 }

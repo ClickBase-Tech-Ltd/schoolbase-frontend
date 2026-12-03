@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertCircle, ChevronRight, Filter, GraduationCap, Lock } from "lucide-react";
+import { ChevronRight, Filter, GraduationCap, Lock } from "lucide-react";
 import { Building2, ShieldCheck } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { ErrorModal } from "@/components/ui/error-modal";
@@ -30,33 +30,28 @@ interface Term {
   sortOrder?: number;
 }
 
-interface Child {
-  id: string;
-  firstName: string;
-  lastName: string;
-  admissionNo: string;
-}
-
-function ResultWorkspace({ children }: { children: React.ReactNode }) {
+function ResultWorkspace({ children, hasResults = false }: { children: React.ReactNode; hasResults?: boolean }) {
   return (
     <div className="min-h-screen bg-background px-4 py-6 sm:px-8 sm:py-10">
-      <div className="mx-auto grid max-w-6xl overflow-hidden border border-border bg-surface lg:grid-cols-[.8fr_1.2fr]">
-        <section className="relative hidden overflow-hidden border-r border-border bg-brand/5 p-10 lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute right-0 top-0 h-2/3 w-2/3 bg-brand-light/50 [clip-path:polygon(35%_0,100%_0,100%_100%,0_60%)]" />
-          <div className="relative">
-            <AppLogo href="/" size="lg" />
-            <p className="mt-16 text-xs font-bold uppercase tracking-[.18em] text-brand">SchoolBase results</p>
-            <h2 className="mt-4 text-4xl font-semibold tracking-tight text-foreground">Access your school results.</h2>
-            <p className="mt-4 max-w-sm text-sm leading-7 text-muted">Use the school code, admission number, and result PIN provided by your school to view published academic results.</p>
-          </div>
-          <div className="relative grid gap-3 text-sm text-muted">
-            <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><Building2 className="h-4 w-4 text-brand" /> Built for school communities</div>
-            <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><ShieldCheck className="h-4 w-4 text-brand" /> PIN-protected access</div>
-            <ContextualAdSlot path="/results/check" compact />
-          </div>
-        </section>
-        <section className="p-6 sm:p-10">
-          <div className="mb-8 flex justify-center lg:hidden"><AppLogo href="/" size="lg" /></div>
+      <div className={`mx-auto grid overflow-hidden border border-border bg-surface ${hasResults ? 'max-w-[1440px] grid-cols-1' : 'max-w-6xl lg:grid-cols-[.8fr_1.2fr]'}`}>
+        {!hasResults ? (
+          <section className="relative hidden overflow-hidden border-r border-border bg-brand/5 p-10 lg:flex lg:flex-col lg:justify-between">
+            <div className="absolute right-0 top-0 h-2/3 w-2/3 bg-brand-light/50 [clip-path:polygon(35%_0,100%_0,100%_100%,0_60%)]" />
+            <div className="relative">
+              <AppLogo href="/" size="lg" />
+              <p className="mt-16 text-xs font-bold uppercase tracking-[.18em] text-brand">SchoolBase results</p>
+              <h2 className="mt-4 text-4xl font-semibold tracking-tight text-foreground">Access your school results.</h2>
+              <p className="mt-4 max-w-sm text-sm leading-7 text-muted">Use the school code, admission number, and result PIN provided by your school to view published academic results.</p>
+            </div>
+            <div className="relative grid gap-3 text-sm text-muted">
+              <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><Building2 className="h-4 w-4 text-brand" /> Built for school communities</div>
+              <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><ShieldCheck className="h-4 w-4 text-brand" /> PIN-protected access</div>
+              <ContextualAdSlot path="/results/check" compact />
+            </div>
+          </section>
+        ) : null}
+        <section className={`min-w-0 p-6 sm:p-10 ${hasResults ? 'lg:p-8' : ''}`}>
+          {!hasResults ? <div className="mb-8 flex justify-center lg:hidden"><AppLogo href="/" size="lg" /></div> : null}
           {children}
         </section>
       </div>
@@ -65,28 +60,23 @@ function ResultWorkspace({ children }: { children: React.ReactNode }) {
 }
 
 export default function PublicResultCheckPage() {
-  const [children, setChildren] = useState<Child[]>([]);
   const [terms, setTerms] = useState<Term[]>([]);
-  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [selectedTerm, setSelectedTerm] = useState<Term | null>(null);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | null>(null);
   const [reportCardData, setReportCardData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-  const [reportLoading, setReportLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
   const [pinChecking, setPinChecking] = useState(false);
-  const [pinVerifiedChildId, setPinVerifiedChildId] = useState<string | null>(null);
-  const [verifiedPin, setVerifiedPin] = useState<string | null>(null);
   const [pinRequired, setPinRequired] = useState(false);
+  const [hasResults, setHasResults] = useState(false);
   const [schoolCode, setSchoolCode] = useState("");
   const [admissionNo, setAdmissionNo] = useState("");
   const [pin, setPin] = useState("");
   const [termId, setTermId] = useState("");
-  const [reportCards, setReportCards] = useState<any[]>([]);
   const [student, setStudent] = useState<any>(null);
   const [school, setSchool] = useState<any>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -101,21 +91,17 @@ export default function PublicResultCheckPage() {
     setError(null);
     setLoading(false);
     setResults([]);
-    setReportCards([]);
     setReportCardData(null);
     setSelectedAssessmentId(null);
     setSelectedTerm(null);
     setTerms([]);
     setStudent(null);
     setSchool(null);
-    setChildren([]);
-    setSelectedChildId(null);
     setStatusMessage(null);
     setPinRequired(false);
+    setHasResults(false);
     setPinError(null);
     setPinInput("");
-    setPinVerifiedChildId(null);
-    setVerifiedPin(null);
     setPinChecking(false);
     setSchoolCode("");
     setAdmissionNo("");
@@ -132,10 +118,11 @@ export default function PublicResultCheckPage() {
     setLoading(true);
     setError(null);
     setDownloadError(null);
+    setStatusMessage(null);
     setPinRequired(false);
+    setHasResults(false);
     setPinError(null);
     setResults([]);
-    setReportCards([]);
     setReportCardData(null);
     setSelectedAssessmentId(null);
 
@@ -191,23 +178,8 @@ export default function PublicResultCheckPage() {
 
       const nextStudent = data.student || null;
       const nextSchool = data.school || null;
-      const nextChild: Child = {
-        id: nextStudent?.id || `${schoolCode}-${admissionNo}`,
-        firstName: nextStudent?.firstName || nextStudent?.name || admissionNo,
-        lastName: nextStudent?.lastName || "",
-        admissionNo: nextStudent?.admissionNo || admissionNo,
-      };
-
-      setChildren((current) => {
-        const exists = current.some((child) => child.id === nextChild.id || child.admissionNo === nextChild.admissionNo);
-        if (exists) {
-          return current;
-        }
-        return [nextChild, ...current];
-      });
-      setSelectedChildId(nextChild.id);
+      setStatusMessage(typeof data?.message === "string" ? data.message : null);
       setResults(nextResults);
-      setReportCards(nextReportCards);
       setTerms(nextTerms);
       setStudent(nextStudent);
       setSchool(nextSchool);
@@ -222,6 +194,7 @@ export default function PublicResultCheckPage() {
       const matchedReportCard = nextReportCards.find((card: any) => card.assessmentId === firstAssessmentId) || nextReportCards[0] || null;
       setSelectedAssessmentId(firstAssessmentId);
       setReportCardData(matchedReportCard);
+      setHasResults(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to check results");
     } finally {
@@ -310,20 +283,18 @@ export default function PublicResultCheckPage() {
       setPin(pinInput);
       setPinRequired(false);
       setPinInput("");
-      setVerifiedPin(pinInput);
-      setPinVerifiedChildId(student.id);
       
       // Update results with the newly fetched data
       const nextResults: Result[] = data.results || [];
       const nextReportCards = data.reportCards || [];
       setStatusMessage(typeof data?.message === 'string' ? data.message : null);
       setResults(nextResults);
-      setReportCards(nextReportCards);
       
       const firstAssessmentId = nextResults[0]?.assessmentId ?? null;
       const matchedReportCard = nextReportCards.find((card: any) => card.assessmentId === firstAssessmentId) || nextReportCards[0] || null;
       setSelectedAssessmentId(firstAssessmentId);
       setReportCardData(matchedReportCard);
+      setHasResults(true);
     } catch (err) {
       setPinError(err instanceof Error ? err.message : "Unable to verify PIN");
     } finally {
@@ -397,8 +368,9 @@ export default function PublicResultCheckPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-foreground">PIN</label>
+                <label htmlFor="results-pin-modal" className="mb-2 block text-sm font-medium text-foreground">PIN</label>
                 <input
+                  id="results-pin-modal"
                   value={pinInput}
                   onChange={(event) => setPinInput(event.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && !pinChecking && handleUnlockResults()}
@@ -429,8 +401,6 @@ export default function PublicResultCheckPage() {
     );
   }
 
-  const selectedAssessment = results.find((result) => result.assessmentId === selectedAssessmentId) || null;
-  const selectedChild = children.find((child) => child.id === selectedChildId) || null;
   const visibleResults = results.reduce<Result[]>((acc, result) => {
     const exists = acc.some((item) => item.assessmentId === result.assessmentId || item.subject === result.subject);
     if (!exists) {
@@ -449,14 +419,29 @@ export default function PublicResultCheckPage() {
         type="error"
         confirmLabel="Close"
       />
-      <ResultWorkspace><div className="space-y-4 print:space-y-0">
-        <div className="border-b border-border pb-6 print:hidden">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">RESULT CHECKER</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-foreground">Academic results</h1>
-          <p className="mt-2 text-sm text-muted">Check a student&apos;s published results with a school code, admission number, and PIN.</p>
+      <ResultWorkspace hasResults={hasResults}><div className="space-y-4 print:space-y-0">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6 print:hidden">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">RESULT CHECKER</p>
+            <h1 className="mt-3 text-4xl font-bold tracking-tight text-foreground">
+              {hasResults ? "Student results" : "Academic results"}
+            </h1>
+            {!hasResults ? (
+              <p className="mt-2 text-sm text-muted">Check a student&apos;s published results with a school code, admission number, and PIN.</p>
+            ) : null}
+          </div>
+          {hasResults ? (
+            <button
+              type="button"
+              onClick={() => void loadData()}
+              className="inline-flex h-10 items-center justify-center border border-border bg-white px-4 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            >
+              Check another result
+            </button>
+          ) : null}
         </div>
 
-        {children.length === 0 && (
+        {!hasResults && (
           <div className="w-full print:hidden">
             <div className="flex items-center gap-3 border-b border-border pb-4">
               <Filter className="h-5 w-5 text-brand" />
@@ -466,7 +451,7 @@ export default function PublicResultCheckPage() {
             <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="mt-1">
-                  <label className="mb-2 block text-sm font-medium text-foreground">School Code</label>
+                  <label htmlFor="results-school-code" className="mb-2 block text-sm font-medium text-foreground">School Code</label>
                   <input
                     id="results-school-code"
                     name="results-school-code"
@@ -480,7 +465,7 @@ export default function PublicResultCheckPage() {
                   />
                 </div>
                 <div className="mt-1">
-                  <label className="mb-2 block text-sm font-medium text-foreground">Admission Number</label>
+                  <label htmlFor="results-admission-number" className="mb-2 block text-sm font-medium text-foreground">Admission Number</label>
                   <input
                     id="results-admission-number"
                     name="results-admission-number"
@@ -497,7 +482,7 @@ export default function PublicResultCheckPage() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="mt-1">
-                  <label className="mb-2 block text-sm font-medium text-foreground">Term</label>
+                  <label htmlFor="results-term" className="mb-2 block text-sm font-medium text-foreground">Term</label>
                   <select
                     id="results-term"
                     name="results-term"
@@ -515,7 +500,7 @@ export default function PublicResultCheckPage() {
                   </select>
                 </div>
                 <div className="mt-1">
-                  <label className="mb-2 block text-sm font-medium text-foreground">PIN</label>
+                  <label htmlFor="results-pin" className="mb-2 block text-sm font-medium text-foreground">PIN</label>
                   <input
                     id="results-pin"
                     name="results-pin"
@@ -544,119 +529,81 @@ export default function PublicResultCheckPage() {
           </div>
         )}
 
-        {children.length > 0 && (
-          <div className="mx-auto mt-6 w-full max-w-7xl">
-            <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-              <div className="w-full shrink-0 xl:max-w-[340px] print:hidden">
-                <div className="border border-border bg-white p-5 shadow-sm transition-shadow">
-                  <div className="mb-4 flex items-center gap-3">
-                    <GraduationCap className="h-5 w-5 text-brand" />
-                    <h2 className="font-semibold text-foreground">Select Student</h2>
+        {hasResults && (
+          <div className="mx-auto w-full max-w-[1440px]">
+            {student ? (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border border-border bg-white px-5 py-4 shadow-sm print:hidden">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-sm font-semibold text-brand" aria-hidden="true">
+                    {`${student.firstName?.[0] || student.name?.[0] || "S"}${student.lastName?.[0] || ""}`.toUpperCase()}
                   </div>
-                  <div className="mb-4 border border-border bg-[#f6faff] px-3 py-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">End of Term Examination</p>
-                    <p className="mt-1 text-sm font-semibold text-foreground">{activeResultsLabel}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-semibold text-foreground">
+                      {[student.lastName, student.firstName].filter(Boolean).join(" ") || student.name}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      {[student.admissionNo ? `Admission ${student.admissionNo}` : null, student.className].filter(Boolean).join(" · ")}
+                    </p>
                   </div>
-                  <div className="overflow-x-auto pb-1">
-                    <div className="flex gap-2 min-w-[max-content]">
-                      {children.map((child) => (
-                        <button
-                          key={child.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedChildId(child.id);
-                            const syncedStudent = student && student.id === child.id ? student : null;
-                            if (syncedStudent) {
-                              setStudent(syncedStudent);
-                              setSchool(school);
-                            } else {
-                              setStudent(null);
-                              setSchool(null);
-                              setResults([]);
-                              setReportCards([]);
-                              setReportCardData(null);
-                              setSelectedAssessmentId(null);
-                            }
-                          }}
-                          className={`border px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                            selectedChild?.id === child.id
-                              ? "border-brand bg-brand text-white shadow-sm"
-                              : "border-border bg-background text-foreground hover:border-brand"
-                          }`}
-                        >
-                          {[child.lastName, child.firstName].filter(Boolean).join(" ")} ({child.admissionNo || "—"})
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {selectedChild && (
-                    <div className="mt-4 border border-border bg-[#f6faff] p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-sm font-semibold text-brand">
-                          {`${selectedChild.firstName?.[0] || "S"}${selectedChild.lastName?.[0] || ""}`.toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            {[selectedChild.lastName, selectedChild.firstName].filter(Boolean).join(" ")}
-                          </p>
-                          <p className="mt-1 text-xs text-muted">Admission No: {selectedChild.admissionNo || "—"}</p>
-                          <p className="text-xs text-muted">Class: {student?.className || "—"}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                </div>
+                <div className="text-sm text-muted sm:text-right">
+                  <p className="font-medium text-foreground">{school?.name || "School"}</p>
+                  <p className="mt-1">{selectedTerm?.name || reportCardData?.term?.name || activeResultsLabel}</p>
                 </div>
               </div>
+            ) : null}
 
-              {student && (
-                <div className="min-w-0 flex-1 print:max-w-full">
-                  <div className="space-y-6 border border-border bg-white p-5 shadow-sm transition-shadow print:border-0 print:bg-transparent print:p-0 print:rounded-none print:shadow-none print:space-y-0">
-                    {visibleResults.length === 0 ? (
-                      <div className="border border-border bg-background p-10 text-center print:hidden">
-                        <GraduationCap className="mx-auto mb-3 h-12 w-12 text-brand" />
-                        <p className="text-muted">
-                          {statusMessage || 'No published results are available yet for this student. Results will appear here once the school publishes them.'}
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        {downloadError ? (
-                          <div className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 print:hidden">
-                            {downloadError}
-                          </div>
-                        ) : null}
-
-                        {reportLoading ? (
-                          <div className="py-12 text-center text-muted">Loading report card...</div>
-                        ) : reportCardData && selectedAssessmentId ? (
-                          <WaecReportCard
-                            assessmentId={selectedAssessmentId}
-                            pupilId={student.id}
-                            data={reportCardData}
-                            onDownloadPDF={handleDownloadPdf}
-                            onPrint={() => window.print()}
-                          />
-                        ) : (
-                          <div className="border border-border bg-background p-12 text-center">
-                            <GraduationCap className="mx-auto mb-3 h-12 w-12 text-brand" />
-                            <p className="text-muted">No report card available</p>
-                          </div>
-                        )}
-
-                        <div className="flex justify-end print:hidden">
-                          <Link
-                            href={selectedAssessmentId ? `/parent/results/${selectedAssessmentId}/${student.id}` : "/parent/results"}
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand/80"
-                          >
-                            Open full report card
-                            <ChevronRight className="h-4 w-4" />
-                          </Link>
-                        </div>
-                      </>
-                    )}
-                  </div>
+            <div className="min-w-0 border border-border bg-white p-3 shadow-sm sm:p-5 print:border-0 print:bg-transparent print:p-0 print:shadow-none">
+              {visibleResults.length === 0 ? (
+                <div className="mx-auto max-w-xl px-5 py-12 text-center print:hidden">
+                  <GraduationCap className="mx-auto mb-4 h-12 w-12 text-brand" />
+                  <h2 className="text-lg font-semibold text-foreground">No published results yet</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted">
+                    {statusMessage || "There are no published results for this student and term yet. Please check with the school."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void loadData()}
+                    className="mt-6 inline-flex h-10 items-center justify-center bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                  >
+                    Check another result
+                  </button>
                 </div>
+              ) : (
+                <>
+                  {downloadError ? (
+                    <div role="alert" className="mb-4 border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 print:hidden">
+                      {downloadError}
+                    </div>
+                  ) : null}
+
+                  {reportCardData && selectedAssessmentId ? (
+                    <WaecReportCard
+                      assessmentId={selectedAssessmentId}
+                      pupilId={student?.id}
+                      data={reportCardData}
+                      onDownloadPDF={handleDownloadPdf}
+                      onPrint={() => window.print()}
+                    />
+                  ) : (
+                    <div className="px-5 py-12 text-center print:hidden">
+                      <GraduationCap className="mx-auto mb-3 h-10 w-10 text-brand" />
+                      <p className="text-sm text-muted">The result is available, but its report card could not be loaded.</p>
+                    </div>
+                  )}
+
+                  {student?.id ? (
+                    <div className="mt-5 flex justify-end border-t border-border pt-4 print:hidden">
+                      <Link
+                        href={selectedAssessmentId ? `/parent/results/${selectedAssessmentId}/${student.id}` : "/parent/results"}
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      >
+                        Open full report card
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  ) : null}
+                </>
               )}
             </div>
           </div>
