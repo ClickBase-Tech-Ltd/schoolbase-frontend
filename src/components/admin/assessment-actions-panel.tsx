@@ -28,9 +28,33 @@ interface AssessmentActionsProps {
 interface ValidationIssue {
   message: string;
   field?: string;
+  severity?: 'error' | 'warning';
   details?: {
+    count?: number;
     samples?: Array<{ pupilName?: string; subjectName?: string }>;
   };
+}
+
+interface ValidationResult {
+  isValid: boolean;
+  errors: ValidationIssue[];
+  warnings: ValidationIssue[];
+  blockers: ValidationIssue[];
+  message?: string;
+  workflowState?: string;
+}
+
+interface ActionResponse {
+  success?: boolean;
+  message?: string;
+  error?: string;
+  validation?: ValidationResult;
+  isValid?: boolean;
+  errors?: ValidationIssue[];
+  warnings?: ValidationIssue[];
+  blockers?: ValidationIssue[];
+  workflowState?: string;
+  status?: string;
 }
 
 export function AssessmentActionsPanel({
@@ -43,7 +67,7 @@ export function AssessmentActionsPanel({
 }: AssessmentActionsProps) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [validationResult, setValidationResult] = useState<any>(null);
+  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [validationPassed, setValidationPassed] = useState(false);
   const [positionsCalculated, setPositionsCalculated] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
@@ -84,7 +108,7 @@ export function AssessmentActionsPanel({
   const handleAction = async (
     action: string,
     endpoint: string,
-    body?: any,
+    body?: Record<string, string>,
     onError?: (errorText: string) => void
   ): Promise<boolean> => {
     setLoading(true);
@@ -101,7 +125,7 @@ export function AssessmentActionsPanel({
         body: body ? JSON.stringify(body) : undefined,
       });
 
-      const data = await response.json();
+      const data = await response.json() as ActionResponse;
       if (!response.ok) {
         throw new Error(data.message || data.error || `Failed to ${action}`);
       }
@@ -109,9 +133,16 @@ export function AssessmentActionsPanel({
       const successText =
         data?.message || `${action} completed successfully.`;
 
-      const validationPayload = data?.validation ??
-        (data && typeof data === 'object' && ('isValid' in data || 'errors' in data || 'warnings' in data || 'blockers' in data)
-          ? data
+      const validationPayload = data.validation ??
+        (typeof data.isValid === 'boolean'
+          ? {
+              isValid: data.isValid,
+              errors: data.errors ?? [],
+              warnings: data.warnings ?? [],
+              blockers: data.blockers ?? [],
+              message: data.message,
+              workflowState: data.workflowState,
+            }
           : null);
 
       if (validationPayload) {
@@ -183,8 +214,15 @@ export function AssessmentActionsPanel({
     }
   };
 
-  const validationIssues: ValidationIssue[] = Array.isArray(validationResult?.errors)
-    ? validationResult.errors.filter(
+  const validationIssues: ValidationIssue[] = [
+    ...(Array.isArray(validationResult?.errors) ? validationResult.errors : []),
+    ...(Array.isArray(validationResult?.warnings) ? validationResult.warnings : []),
+  ].filter(
+    (issue: ValidationIssue | null): issue is ValidationIssue =>
+      typeof issue?.message === 'string'
+  );
+  const validationWarnings: ValidationIssue[] = Array.isArray(validationResult?.warnings)
+    ? validationResult.warnings.filter(
         (issue: ValidationIssue | null): issue is ValidationIssue =>
           typeof issue?.message === 'string'
       )
@@ -193,7 +231,9 @@ export function AssessmentActionsPanel({
   const modalMessage = message?.text ?? (
     validationResult
       ? validationResult.isValid
-        ? 'Validation passed. The assessment is ready for the next step.'
+        ? validationWarnings.length > 0
+          ? `The results passed critical checks with ${validationWarnings.length} coverage review note${validationWarnings.length === 1 ? '' : 's'}. Unrecorded pupils or subjects may be intentional; review the details before approval. These notes do not block approval.`
+          : 'Validation passed. The assessment is ready for the next step.'
         : 'This assessment is not ready yet. Please ask teachers to complete the pending steps below before results can proceed.'
       : ''
   );
@@ -210,7 +250,8 @@ export function AssessmentActionsPanel({
         const sampleDetails = samples.length > 0
           ? `\nExamples:\n${samples.map((sample: string) => `  • ${sample}`).join('\n')}`
           : '';
-        return `• ${issue.message}${sampleDetails}`;
+        const label = issue.severity === 'warning' ? 'Review' : 'Required';
+        return `• ${label}: ${issue.message}${sampleDetails}`;
       }).join('\n')
     : undefined;
 
@@ -243,7 +284,7 @@ export function AssessmentActionsPanel({
         isOpen={showFeedbackModal}
         onClose={handleModalClose}
         type={modalType}
-        title={validationResult ? (validationResult.isValid ? 'Validation Passed' : 'Pending Action Required') : (message?.type === 'success' ? 'Completed Successfully' : undefined)}
+        title={validationResult ? (validationResult.isValid ? (validationWarnings.length > 0 ? 'Validation Passed — Review Notes' : 'Validation Passed') : 'Pending Action Required') : (message?.type === 'success' ? 'Completed Successfully' : undefined)}
         message={modalMessage}
         details={modalDetails}
         confirmLabel={validationResult && validationResult.isValid ? 'Understood' : (message?.type === 'success' ? 'Understood' : 'Review items')}

@@ -224,7 +224,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
       ]);
 
   return (
-    <div className={`report-card-document mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm' }}>
+    <div className={`report-card-document mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%' }}>
       <div className="report-card-content border border-gray-300 p-5 print:border-0" style={{ fontFamily: 'Arial, sans-serif' }}>
         <div className="report-card-header mb-4 border-b border-gray-800 pb-2 text-center">
           {school.logoUrl ? (
