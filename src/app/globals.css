@@ -399,6 +399,11 @@ html[data-theme="dark"] .border-slate-100 {
 }
 
 /* Print Styles */
+@page report-card {
+  size: A4;
+  margin: 6mm;
+}
+
 @media print {
   body {
     background: white;
@@ -414,6 +419,51 @@ html[data-theme="dark"] .border-slate-100 {
     background: white;
     margin: 0;
     padding: 0;
+  }
+
+  .report-card-document {
+    page: report-card;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    break-inside: auto;
+  }
+
+  .report-card-content {
+    overflow: visible !important;
+    border: 0 !important;
+    padding: 4mm !important;
+  }
+
+  .report-card-content h2,
+  .report-card-content h3,
+  .report-card-section-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .report-card-student,
+  .report-card-keep-together,
+  .report-card-signatures,
+  .report-card-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report-card-content thead {
+    display: table-header-group;
+  }
+
+  .report-card-content tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report-card-document,
+  .report-card-content {
+    background: #fff !important;
+    color: #111827 !important;
   }
 }
 

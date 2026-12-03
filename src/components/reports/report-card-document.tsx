@@ -215,13 +215,13 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
       ]);
 
   return (
-    <div className={`mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%', aspectRatio: '1/1.414' }}>
-      <div className="h-full overflow-auto border border-gray-300 p-8 print:p-0 print:border-0" style={{ fontFamily: 'Arial, sans-serif' }}>
-        <div className="mb-6 border-b border-gray-800 pb-3 text-center">
+    <div className={`report-card-document mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm' }}>
+      <div className="report-card-content border border-gray-300 p-5 print:border-0" style={{ fontFamily: 'Arial, sans-serif' }}>
+        <div className="mb-4 border-b border-gray-800 pb-2 text-center">
           {school.logoUrl ? (
-            <img src={school.logoUrl} alt="School Logo" className="mx-auto mb-3 h-20 w-20 object-contain" />
+            <img src={school.logoUrl} alt="School Logo" className="mx-auto mb-2 h-14 w-14 object-contain" />
           ) : (
-            <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full border-4 border-gray-800 bg-gradient-to-br from-blue-600 to-blue-800">
+            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full border-4 border-gray-800 bg-gradient-to-br from-blue-600 to-blue-800">
               <span className="text-lg font-bold text-white">SB</span>
             </div>
           )}
@@ -231,20 +231,20 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-800">Pupil's Cumulative Report</p>
         </div>
         {reportCard.previewMode ? (
-          <div className="mb-4 border border-amber-300 bg-amber-50 px-3 py-2 text-center text-[10px] font-bold tracking-wider text-amber-900">
+          <div className="report-card-keep-together mb-2 border border-amber-300 bg-amber-50 px-2 py-1 text-center text-[9px] font-bold leading-4 tracking-wide text-amber-900">
             STAFF PREVIEW — NOT PUBLISHED
           </div>
         ) : null}
 
-        <div className="mb-6 flex gap-4 border-b border-gray-300 pb-4">
+        <div className="report-card-student mb-4 flex gap-3 border-b border-gray-300 pb-3">
           {(student.photoUrl || photoUrl) ? (
             <div className="flex-shrink-0">
-              <img src={student.photoUrl ?? photoUrl ?? ''} alt={student.name ?? 'Student'} className="h-24 w-20 rounded border-2 border-gray-400 object-cover" />
+              <img src={student.photoUrl ?? photoUrl ?? ''} alt={student.name ?? 'Student'} className="h-20 w-16 rounded border border-gray-400 object-cover" />
             </div>
           ) : null}
 
           <div className={`flex-1 ${student.photoUrl || photoUrl ? '' : 'w-full'}`}>
-            <div className={`grid gap-x-8 gap-y-3 text-xs ${student.photoUrl || photoUrl ? 'grid-cols-2' : 'grid-cols-2 w-full'}`}>
+            <div className={`grid gap-x-6 gap-y-2 text-xs ${student.photoUrl || photoUrl ? 'grid-cols-2' : 'grid-cols-2 w-full'}`}>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Pupil's Name</p>
                 <p className="text-[12px] font-bold text-gray-900">{student.name ?? 'N/A'}</p>
@@ -263,7 +263,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-700">
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-700">
               <span><span className="font-semibold text-gray-900">Average:</span> {averageScore.toFixed(1)}</span>
               <span><span className="font-semibold text-gray-900">Subjects:</span> {totalSubjects}</span>
               {classPosition !== null && classSize ? (
@@ -284,8 +284,8 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           </div>
         </div>
 
-        <div className="mb-6">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Academic Performance</p>
+        <div className="mb-4">
+          <p className="report-card-section-title mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Academic Performance</p>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse border border-gray-700 text-[11px]">
               <thead>
@@ -337,11 +337,11 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           reportCard.reportCardSections.psychomotor ||
           reportCard.reportCardSections.attendance
         ) ? (
-          <section className="mb-6">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Personal Development & Attendance</p>
-            <div className="grid gap-3 sm:grid-cols-2">
+          <section className="report-card-development mb-4">
+            <p className="report-card-section-title mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Personal Development & Attendance</p>
+            <div className="grid gap-2 sm:grid-cols-2">
               {reportCard.reportCardSections.affective ? (
-                <div className="rounded border border-gray-300 p-3">
+                <div className="report-card-keep-together rounded border border-gray-300 p-2">
                   <h3 className="mb-2 text-[10px] font-bold uppercase text-gray-800">Affective Development</h3>
                   {Object.keys(reportCard.reportCardSections.affective).length ? <dl className="space-y-1 text-[11px]">
                     {Object.entries(reportCard.reportCardSections.affective).map(([indicator, rating]) => (
@@ -354,7 +354,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                 </div>
               ) : null}
               {reportCard.reportCardSections.psychomotor ? (
-                <div className="rounded border border-gray-300 p-3">
+                <div className="report-card-keep-together rounded border border-gray-300 p-2">
                   <h3 className="mb-2 text-[10px] font-bold uppercase text-gray-800">Psychomotor Skills</h3>
                   {Object.keys(reportCard.reportCardSections.psychomotor).length ? <dl className="space-y-1 text-[11px]">
                     {Object.entries(reportCard.reportCardSections.psychomotor).map(([indicator, rating]) => (
@@ -367,7 +367,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
                 </div>
               ) : null}
               {reportCard.reportCardSections.attendance ? (
-                <div className="rounded border border-gray-300 p-3">
+                <div className="report-card-keep-together rounded border border-gray-300 p-2">
                   <h3 className="mb-2 text-[10px] font-bold uppercase text-gray-800">Attendance</h3>
                   <p className="text-[11px] text-gray-800">
                     {reportCard.reportCardSections.attendance.classRecordedDays === 0
@@ -386,8 +386,8 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
         ) : null}
 
         {term.sortOrder === 3 && reportCard.thirdTermHistory?.entries?.length ? (
-          <div className="mb-6">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Third Term Cumulative History</p>
+          <div className="mb-4">
+            <p className="report-card-section-title mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Third Term Cumulative History</p>
             <div className="overflow-x-auto rounded border border-gray-300">
               <table className="w-full border-collapse text-[10px]">
                 <thead>
@@ -423,16 +423,16 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           </div>
         ) : null}
 
-        <div className="mb-6 space-y-2 text-[11px]">
+        <div className="report-card-comments mb-4 space-y-2 text-[11px]">
           {teacherRemark ? (
-            <div className="border-b border-gray-400 pb-2">
+            <div className="report-card-keep-together border-b border-gray-400 pb-2">
               <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-900">Class Teacher&apos;s Comment</p>
               <p className="text-gray-700">{teacherRemark}</p>
             </div>
           ) : null}
         </div>
 
-        <div className="mt-8 grid grid-cols-[1.2fr_0.8fr_1fr] gap-6 text-[11px]">
+        <div className="report-card-signatures mt-4 grid grid-cols-[1.2fr_0.8fr_1fr] gap-4 text-[11px]">
           <div className="space-y-4">
             <div>
               <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-900">Head/Principal's Comment</p>
@@ -498,7 +498,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           </div>
         </div>
 
-        <div className="mt-8 border-t border-gray-400 pt-3 text-center text-[10px] text-gray-600">
+        <div className="report-card-footer mt-4 border-t border-gray-400 pt-2 text-center text-[10px] text-gray-600">
           <p>This is an official document of {school.name ?? 'the school'}</p>
           <p>Generated by SchoolBase • Confidential</p>
         </div>
