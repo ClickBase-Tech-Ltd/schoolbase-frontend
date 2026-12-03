@@ -173,7 +173,7 @@ export function TermReportCardSectionsManager({
     setFeedback({
       type: "confirmation",
       title: "Publish term sections?",
-      message: "Parents will be able to see the enabled optional sections when the assessment results are also published. Staff can already preview them. Further edits will be locked until an administrator reopens the sections.",
+      message: "Parents will see enabled optional sections after both term sections and assessment results are published. Class position is shown when enabled once assessment results are published. Staff can already preview the sections. Further edits will be locked until an administrator reopens them.",
       action: "publish",
     });
   };
@@ -202,13 +202,13 @@ export function TermReportCardSectionsManager({
       const isPublishing = action === "publish";
       setPublishedAt(isPublishing ? body?.publishedAt ?? null : null);
       setMessage(isPublishing
-        ? "Term report-card sections published and locked. Parents can see them once assessment results are published."
+        ? "Term report-card sections published and locked. Parents can see enabled sections once assessment results are published. Class position appears when enabled once results are published."
         : "Term sections reopened. Changes are hidden from parent reports until published again; staff can continue to preview them.");
       setFeedback({
         type: "success",
         title: isPublishing ? "Term sections published" : "Term sections reopened",
         message: isPublishing
-          ? "Enabled optional sections are published. Parents can see them once the assessment results are published; staff preview remains available."
+          ? "Enabled optional sections are published. Parents can see them once the assessment results are published. Class position appears when enabled once results are published; staff preview remains available."
           : "The sections are open for corrections. Parents cannot see them until they are published again; staff preview remains available.",
       });
       return false;
