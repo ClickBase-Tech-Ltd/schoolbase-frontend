@@ -211,10 +211,14 @@ export default function PublicResultCheckPage() {
     try {
       setDownloadError(null);
       const response = await fetch(`/api/pdf-reports/${selectedAssessmentId}/${pupilId}`, {
-        credentials: "include",
-        headers: {
-          "x-school-id": school.id,
-        },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          schoolCode,
+          admissionNo,
+          pin,
+          assessmentId: selectedAssessmentId,
+        }),
       });
 
       if (!response.ok) {

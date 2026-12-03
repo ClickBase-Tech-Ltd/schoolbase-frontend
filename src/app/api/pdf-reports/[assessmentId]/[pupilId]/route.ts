@@ -51,3 +51,32 @@ export async function GET(
     );
   }
 }
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const response = await fetch(buildApiUrl('/results/check/pdf'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const errorPayload = await response.json().catch(() => ({}));
+      return NextResponse.json(
+        { error: errorPayload?.error || `Backend returned ${response.status}` },
+        { status: response.status },
+      );
+    }
+
+    return new NextResponse(await response.arrayBuffer(), {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': response.headers.get('content-disposition') || 'attachment; filename="report-card.pdf"',
+      },
+    });
+  } catch (error) {
+    console.error('Error downloading public report card PDF:', error);
+    return NextResponse.json({ error: 'Failed to download PDF' }, { status: 500 });
+  }
+}

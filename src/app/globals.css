@@ -454,11 +454,11 @@ html[data-theme="dark"] .border-slate-100 {
   }
 
   .report-card-document {
-    width: 100% !important;
-    max-width: none !important;
+    width: calc(100% - 10mm) !important;
+    max-width: 210mm !important;
     height: auto !important;
     min-height: 0 !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     break-inside: auto;
     zoom: var(--report-card-print-scale, 1);
   }
