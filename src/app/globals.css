@@ -401,7 +401,7 @@ html[data-theme="dark"] .border-slate-100 {
 /* Print Styles */
 @page report-card {
   size: A4;
-  margin: 6mm;
+  margin: 3mm;
 }
 
 @media print {
@@ -454,9 +454,61 @@ html[data-theme="dark"] .border-slate-100 {
   .report-card-content {
     overflow: visible !important;
     border: 0 !important;
-    padding: 4mm !important;
+    padding: 1mm 3mm 2mm !important;
     height: auto !important;
     max-height: none !important;
+  }
+
+  .report-card-header {
+    margin-bottom: 2mm !important;
+    padding-bottom: 1mm !important;
+  }
+
+  .report-card-logo {
+    width: 12mm !important;
+    height: 12mm !important;
+    margin-bottom: 1mm !important;
+  }
+
+  .report-card-student {
+    margin-bottom: 2mm !important;
+    padding-bottom: 2mm !important;
+  }
+
+  .report-card-academic,
+  .report-card-development,
+  .report-card-comments {
+    margin-bottom: 2mm !important;
+  }
+
+  .report-card-signatures {
+    margin-top: 2mm !important;
+  }
+
+  .report-card-footer {
+    margin-top: 2mm !important;
+  }
+
+  .report-card-content .report-card-section-title {
+    margin-bottom: 1mm !important;
+  }
+
+  .report-card-academic table {
+    font-size: 9px !important;
+  }
+
+  .report-card-academic th,
+  .report-card-academic td {
+    padding: 2px 3px !important;
+  }
+
+  .report-card-summary {
+    margin-top: 2mm !important;
+    margin-bottom: 2mm !important;
+  }
+
+  .report-card-comments {
+    line-height: 1.25 !important;
   }
 
   .report-card-content h2,

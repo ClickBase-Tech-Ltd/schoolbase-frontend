@@ -189,6 +189,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
   const totalSubjects = reportCard.totalSubjects ?? subjects.length;
   const classPosition = reportCard.classPosition ?? null;
   const classSize = reportCard.classSize ?? null;
+  const showPreviewBanner = reportCard.previewMode === true && !reportCard.publishedAt;
   const passRate = reportCard.statistics?.passRate ?? 0;
   const teacherRemark = reportCard.teacherRemark ?? null;
   // Enabled term comments are pupil-specific and must not fall back to shared text.
@@ -225,11 +226,11 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
   return (
     <div className={`report-card-document mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm' }}>
       <div className="report-card-content border border-gray-300 p-5 print:border-0" style={{ fontFamily: 'Arial, sans-serif' }}>
-        <div className="mb-4 border-b border-gray-800 pb-2 text-center">
+        <div className="report-card-header mb-4 border-b border-gray-800 pb-2 text-center">
           {school.logoUrl ? (
-            <img src={school.logoUrl} alt="School Logo" className="mx-auto mb-2 h-14 w-14 object-contain" />
+            <img src={school.logoUrl} alt="School Logo" className="report-card-logo mx-auto mb-2 h-14 w-14 object-contain" />
           ) : (
-            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full border-4 border-gray-800 bg-gradient-to-br from-blue-600 to-blue-800">
+            <div className="report-card-logo mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full border-4 border-gray-800 bg-gradient-to-br from-blue-600 to-blue-800">
               <span className="text-lg font-bold text-white">SB</span>
             </div>
           )}
@@ -238,7 +239,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           {school.address ? <p className="mb-2 text-[11px] text-gray-700">{school.address}</p> : null}
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-800">Pupil's Cumulative Report</p>
         </div>
-        {reportCard.previewMode ? (
+        {showPreviewBanner ? (
           <div className="report-card-keep-together mb-2 border border-amber-300 bg-amber-50 px-2 py-1 text-center text-[9px] font-bold leading-4 tracking-wide text-amber-900">
             STAFF PREVIEW — NOT PUBLISHED
           </div>
@@ -271,7 +272,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
               </div>
             </div>
 
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-700">
+            <div className="report-card-summary mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-700">
               <span><span className="font-semibold text-gray-900">Average:</span> {averageScore.toFixed(1)}</span>
               <span><span className="font-semibold text-gray-900">Subjects:</span> {totalSubjects}</span>
               {classPosition !== null && classSize ? (
@@ -285,7 +286,7 @@ export function ReportCardDocument({ reportCard, photoUrl, className }: ReportCa
           </div>
         </div>
 
-        <div className="mb-4">
+        <div className="report-card-academic mb-4">
           <p className="report-card-section-title mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-900">Academic Performance</p>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse border border-gray-700 text-[11px]">

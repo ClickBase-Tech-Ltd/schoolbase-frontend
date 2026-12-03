@@ -25,6 +25,14 @@ interface AssessmentActionsProps {
   onStatusChange?: (newStatus: string) => void;
 }
 
+interface ValidationIssue {
+  message: string;
+  field?: string;
+  details?: {
+    samples?: Array<{ pupilName?: string; subjectName?: string }>;
+  };
+}
+
 export function AssessmentActionsPanel({
   assessmentId,
   status,
@@ -37,6 +45,7 @@ export function AssessmentActionsPanel({
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [validationResult, setValidationResult] = useState<any>(null);
   const [validationPassed, setValidationPassed] = useState(false);
+  const [positionsCalculated, setPositionsCalculated] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [showUnlockModal, setShowUnlockModal] = useState(false);
   const [unlockReason, setUnlockReason] = useState('Reopen for corrections');
@@ -122,6 +131,11 @@ export function AssessmentActionsPanel({
       if (data.workflowState) {
         setValidationPassed(data.workflowState === 'VALIDATED');
       }
+      if (action === 'Calculate Positions' && data.success) {
+        setPositionsCalculated(true);
+      } else if (action === 'Calculate Grades' && data.success) {
+        setPositionsCalculated(false);
+      }
 
       if (data.success && validationPayload) {
         setShouldReloadOnClose(false);
@@ -169,8 +183,11 @@ export function AssessmentActionsPanel({
     }
   };
 
-  const validationIssues = Array.isArray(validationResult?.errors)
-    ? validationResult.errors.filter((e: any) => e?.message)
+  const validationIssues: ValidationIssue[] = Array.isArray(validationResult?.errors)
+    ? validationResult.errors.filter(
+        (issue: ValidationIssue | null): issue is ValidationIssue =>
+          typeof issue?.message === 'string'
+      )
     : [];
 
   const modalMessage = message?.text ?? (
@@ -182,10 +199,25 @@ export function AssessmentActionsPanel({
   );
 
   const modalDetails = validationIssues.length > 0
-    ? `${validationIssues.map((e: any) => `• ${e.message}`).join('\n')}`
+    ? validationIssues.map((issue) => {
+        const samples = issue.field === 'subjectCoverage'
+          ? (issue.details?.samples ?? []).flatMap((sample) =>
+              sample.pupilName && sample.subjectName
+                ? [`${sample.pupilName} - ${sample.subjectName}`]
+                : []
+            )
+          : [];
+        const sampleDetails = samples.length > 0
+          ? `\nExamples:\n${samples.map((sample: string) => `  • ${sample}`).join('\n')}`
+          : '';
+        return `• ${issue.message}${sampleDetails}`;
+      }).join('\n')
     : undefined;
 
   const modalType = message?.type === 'success' || validationResult?.isValid ? 'success' : 'error';
+  const showPositionsCalculated =
+    positionsCalculated ||
+    ['POSITIONED', 'VALIDATED', 'LOCKED', 'PUBLISHED'].includes(workflowState ?? '');
 
   const handleModalClose = () => {
     setShowFeedbackModal(false);
@@ -289,6 +321,14 @@ export function AssessmentActionsPanel({
           <AlertCircle size={18} />
           Validate
         </Button>
+        {showPositionsCalculated ? (
+          <span role="status" className="self-center">
+            <Badge variant="success" className="gap-1">
+              <CheckCircle size={14} />
+              Positions calculated
+            </Badge>
+          </span>
+        ) : null}
 
         <Button
           onClick={() => handleAction('Approve Results', `/api/admin/assessments/${assessmentId}/approve`)}

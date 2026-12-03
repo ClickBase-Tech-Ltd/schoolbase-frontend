@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table2, ChevronRight, AlertCircle } from "lucide-react";
+import { Table2, AlertCircle, Pencil, Save, X } from "lucide-react";
 import { AssessmentSetupWizard } from "@/components/admin/assessment-setup-wizard";
 import AdminSkeleton from "@/components/ui/skeleton";
 import { AssessmentActionsPanel } from "@/components/admin/assessment-actions-panel";
@@ -228,11 +227,14 @@ export default function AssessmentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [isEditingAssessmentName, setIsEditingAssessmentName] = useState(false);
+  const [assessmentNameDraft, setAssessmentNameDraft] = useState("");
+  const [isSavingAssessmentName, setIsSavingAssessmentName] = useState(false);
+  const [assessmentNameError, setAssessmentNameError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("overview");
   const [showSetupWizard, setShowSetupWizard] = useState(false);
   const [broadsheetGroups, setBroadsheetGroups] = useState<ClassBroadsheetGroup[]>([]);
@@ -262,6 +264,40 @@ export default function AssessmentDetailPage({
   useEffect(() => {
     fetchAssessment();
   }, [id]);
+
+  const saveAssessmentName = async () => {
+    if (!assessment) return;
+    const name = assessmentNameDraft.trim();
+    if (!name) {
+      setAssessmentNameError("Enter an assessment name.");
+      return;
+    }
+
+    setIsSavingAssessmentName(true);
+    setAssessmentNameError(null);
+    try {
+      const response = await fetch(`/api/admin/assessments/${id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 409) {
+          await fetchAssessment();
+        }
+        throw new Error(data.error || "Failed to rename assessment.");
+      }
+
+      setAssessment((current) => current ? { ...current, name: data.name } : current);
+      setIsEditingAssessmentName(false);
+    } catch (err) {
+      setAssessmentNameError(err instanceof Error ? err.message : "Failed to rename assessment.");
+    } finally {
+      setIsSavingAssessmentName(false);
+    }
+  };
 
   useEffect(() => {
     if (!assessment) return;
@@ -674,7 +710,63 @@ export default function AssessmentDetailPage({
       <div className="relative mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="text-xs font-bold uppercase tracking-[.16em] text-brand">Academic operations</div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{assessment.name}</h1>
+          {isEditingAssessmentName && assessment.status === "DRAFT" ? (
+            <form
+              className="mt-3 flex max-w-3xl flex-wrap items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void saveAssessmentName();
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="Assessment name"
+                maxLength={120}
+                value={assessmentNameDraft}
+                onChange={(event) => setAssessmentNameDraft(event.target.value)}
+                className="min-w-[16rem] flex-1 rounded-md border border-border bg-background px-3 py-2 text-2xl font-semibold text-foreground outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 sm:text-3xl"
+              />
+              <Button type="submit" disabled={isSavingAssessmentName} className="gap-2">
+                <Save className="h-4 w-4" />
+                {isSavingAssessmentName ? "Saving..." : "Save"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSavingAssessmentName}
+                onClick={() => {
+                  setIsEditingAssessmentName(false);
+                  setAssessmentNameError(null);
+                }}
+              >
+                <X className="h-4 w-4" />
+                Cancel
+              </Button>
+              {assessmentNameError ? (
+                <p role="alert" className="basis-full text-sm text-red-700">{assessmentNameError}</p>
+              ) : null}
+            </form>
+          ) : (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{assessment.name}</h1>
+              {assessment.status === "DRAFT" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="gap-2"
+                  aria-label="Edit assessment name"
+                  onClick={() => {
+                    setAssessmentNameDraft(assessment.name);
+                    setAssessmentNameError(null);
+                    setIsEditingAssessmentName(true);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" />
+                  Edit name
+                </Button>
+              ) : null}
+            </div>
+          )}
           <p className="mt-2 text-sm text-muted">{assessment.term.name}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
