@@ -1245,7 +1245,6 @@ export default function AssessmentDetailPage({
       {/* Audit Trail Tab */}
       {activeTab === "audit" && (
         <div className="mt-6">
-          <h2 className="text-lg font-semibold mb-4">Action Timeline</h2>
           <AuditTrail assessmentId={id} schoolId={assessment.schoolId} />
         </div>
       )}

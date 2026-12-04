@@ -1,18 +1,40 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Loader, AlertCircle } from 'lucide-react';
-import { format } from 'date-fns';
+import {
+  AlertCircle,
+  Award,
+  Calculator,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  FileCheck2,
+  FilePlus2,
+  History,
+  LockKeyhole,
+  LockOpen,
+  Loader,
+  PencilLine,
+  RefreshCw,
+  RotateCcw,
+  type LucideIcon,
+} from 'lucide-react';
+import { format, startOfMinute } from 'date-fns';
 
 interface AuditEntry {
   id: string;
   action: string;
-  changes?: Record<string, any>;
+  changes: Record<string, unknown>;
   changedBy: string;
+  actorName: string;
+  actorRole: string | null;
   changedAt: string;
   resultId: string;
   pupilId: string;
+  pupilName: string | null;
+  admissionNo: string | null;
+  subjectName: string | null;
 }
 
 interface AuditTrailProps {
@@ -20,217 +42,358 @@ interface AuditTrailProps {
   schoolId?: string | null;
 }
 
-const actionColors: Record<string, { bg: string; text: string; icon: string }> = {
-  SCORE_ENTERED: { bg: 'bg-blue-50', text: 'text-blue-700', icon: '📝' },
-  SCORE_EDITED: { bg: 'bg-yellow-50', text: 'text-yellow-700', icon: '✏️' },
-  GRADE_CALCULATED: { bg: 'bg-green-50', text: 'text-green-700', icon: '📊' },
-  POSITION_CALCULATED: { bg: 'bg-purple-50', text: 'text-purple-700', icon: '🏆' },
-  LOCKED: { bg: 'bg-red-50', text: 'text-red-700', icon: '🔒' },
-  UNLOCKED: { bg: 'bg-orange-50', text: 'text-orange-700', icon: '🔓' },
-  PUBLISHED: { bg: 'bg-green-50', text: 'text-green-700', icon: '✅' },
-  UNPUBLISHED: { bg: 'bg-gray-50', text: 'text-gray-700', icon: '↩️' },
+interface TimelineGroup {
+  key: string;
+  action: string;
+  actorName: string;
+  actorRole: string | null;
+  changedAt: string;
+  entries: AuditEntry[];
+}
+
+const pageSize = 100;
+const groupedActions = new Set([
+  'GRADE_CALCULATED',
+  'BATCH_LOCKED',
+  'BATCH_UNLOCKED',
+  'ASSESSMENT_PUBLISHED',
+  'ASSESSMENT_UNPUBLISHED',
+]);
+
+const actionLabels: Record<string, string> = {
+  SCORE_ENTERED: 'Score entered',
+  SCORE_EDITED: 'Score updated',
+  GRADE_CALCULATED: 'Grade calculated',
+  POSITION_CALCULATED: 'Position calculated',
+  LOCKED: 'Result locked',
+  UNLOCKED: 'Result unlocked',
+  BATCH_LOCKED: 'Results locked',
+  BATCH_UNLOCKED: 'Results unlocked',
+  PUBLISHED: 'Result published',
+  UNPUBLISHED: 'Result unpublished',
+  ASSESSMENT_PUBLISHED: 'Assessment published',
+  ASSESSMENT_UNPUBLISHED: 'Assessment unpublished',
 };
+
+const groupedActionLabels: Record<string, string> = {
+  GRADE_CALCULATED: 'Grades calculated',
+  BATCH_LOCKED: 'Results locked',
+  BATCH_UNLOCKED: 'Results unlocked',
+  ASSESSMENT_PUBLISHED: 'Results published',
+  ASSESSMENT_UNPUBLISHED: 'Results unpublished',
+};
+
+const actionStyles: Record<string, string> = {
+  SCORE_ENTERED: 'border-blue-200 bg-blue-50 text-blue-700',
+  SCORE_EDITED: 'border-amber-200 bg-amber-50 text-amber-700',
+  GRADE_CALCULATED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  POSITION_CALCULATED: 'border-violet-200 bg-violet-50 text-violet-700',
+  LOCKED: 'border-red-200 bg-red-50 text-red-700',
+  BATCH_LOCKED: 'border-red-200 bg-red-50 text-red-700',
+  UNLOCKED: 'border-orange-200 bg-orange-50 text-orange-700',
+  BATCH_UNLOCKED: 'border-orange-200 bg-orange-50 text-orange-700',
+  PUBLISHED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  ASSESSMENT_PUBLISHED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  UNPUBLISHED: 'border-slate-200 bg-slate-50 text-slate-600',
+  ASSESSMENT_UNPUBLISHED: 'border-slate-200 bg-slate-50 text-slate-600',
+};
+
+const actionIcons: Record<string, LucideIcon> = {
+  SCORE_ENTERED: FilePlus2,
+  SCORE_EDITED: PencilLine,
+  GRADE_CALCULATED: Calculator,
+  POSITION_CALCULATED: Award,
+  LOCKED: LockKeyhole,
+  BATCH_LOCKED: LockKeyhole,
+  UNLOCKED: LockOpen,
+  BATCH_UNLOCKED: LockOpen,
+  PUBLISHED: CheckCircle2,
+  ASSESSMENT_PUBLISHED: FileCheck2,
+  UNPUBLISHED: RotateCcw,
+  ASSESSMENT_UNPUBLISHED: RotateCcw,
+};
+
+const changeLabels: Record<string, string> = {
+  totalScore: 'Total score',
+  grade: 'Grade',
+  caScore: 'CA score',
+  testScore: 'Test score',
+  examScore: 'Exam score',
+  position: 'Position',
+  status: 'Status',
+  reason: 'Reason',
+};
+
+function getTimelineGroups(audits: AuditEntry[]): TimelineGroup[] {
+  const groups = new Map<string, TimelineGroup>();
+
+  for (const audit of audits) {
+    const minute = startOfMinute(new Date(audit.changedAt)).toISOString();
+    const key = groupedActions.has(audit.action)
+      ? `${audit.action}|${audit.changedBy}|${minute}`
+      : audit.id;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.entries.push(audit);
+    } else {
+      groups.set(key, {
+        key,
+        action: audit.action,
+        actorName: audit.actorName,
+        actorRole: audit.actorRole,
+        changedAt: audit.changedAt,
+        entries: [audit],
+      });
+    }
+  }
+
+  return [...groups.values()];
+}
+
+function formatChangeValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+function getChangeLabel(key: string): string {
+  return changeLabels[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase());
+}
 
 export function AuditTrail({ assessmentId, schoolId }: AuditTrailProps) {
   const [audits, setAudits] = useState<AuditEntry[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [schoolIdState, setSchoolIdState] = useState<string | null>(schoolId ?? null);
+  const [schoolIdState, setSchoolIdState] = useState<string | null>(null);
+  const effectiveSchoolId = schoolId ?? schoolIdState;
 
   useEffect(() => {
-    if (schoolId) {
-      setSchoolIdState(schoolId);
-      return;
-    }
+    if (schoolId) return;
 
+    let active = true;
     const initializeSchoolId = async () => {
       try {
         const response = await fetch('/api/admin/session');
         if (response.ok) {
           const sessionData = await response.json();
-          const sid = sessionData.session?.schoolId;
-          if (sid) {
-            setSchoolIdState(sid);
+          const sessionSchoolId = sessionData.session?.schoolId;
+          if (active && sessionSchoolId) {
+            setSchoolIdState(sessionSchoolId);
             return;
           }
         }
-      } catch (err) {
-        console.debug('Session fetch failed, falling back to localStorage');
+      } catch {
+        if (active) setError('Could not load the current school session.');
       }
 
       const localSchoolId = localStorage.getItem('schoolId');
-      if (localSchoolId) {
-        setSchoolIdState(localSchoolId);
+      if (active && localSchoolId) setSchoolIdState(localSchoolId);
+      else if (active) {
+        setError('Could not identify the school for this audit timeline.');
+        setLoading(false);
       }
     };
 
-    initializeSchoolId();
+    void initializeSchoolId();
+    return () => { active = false; };
   }, [schoolId]);
 
-  useEffect(() => {
-    if (schoolIdState) {
-      loadAuditTrail();
-    }
-  }, [assessmentId, schoolIdState]);
-
-  const loadAuditTrail = async () => {
-    if (!schoolIdState) return;
+  const loadAuditTrail = useCallback(async (offset: number, currentSchoolId: string) => {
+    const append = offset > 0;
 
     try {
-      setLoading(true);
-      setError(null);
-      
-      const url = `/api/results/assessment/${assessmentId}/audits`;
-      console.debug(`Loading audit trail from: ${url} with schoolId: ${schoolId}`);
-      
+      const url = `/api/results/assessment/${encodeURIComponent(assessmentId)}/audits?limit=${pageSize}&offset=${offset}`;
       const response = await fetch(url, {
-        headers: {
-          'x-school-id': schoolIdState,
-        },
+        headers: { 'x-school-id': currentSchoolId },
       });
-
-      // 404 is acceptable - just means no audits exist yet
-      if (response.status === 404) {
-        setAudits([]);
-        setError(null);
-        return;
-      }
-
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Audit trail error (${response.status}):`, errorText);
-        throw new Error(
-          `Failed to load audit trail (${response.status})${
-            response.status === 400 ? ' - Missing school ID' : ''
-          }`
-        );
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.message || body?.error || 'Unable to load the audit timeline.');
       }
 
-      const data = await response.json();
-      setAudits(data.audits || []);
       setError(null);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      setError(message);
-      console.error('Error loading audit trail:', err);
+      const data = await response.json();
+      const nextAudits = Array.isArray(data.audits) ? data.audits as AuditEntry[] : [];
+      setAudits((current) => append ? [...current, ...nextAudits] : nextAudits);
+      setTotalCount(Number.isFinite(data.auditCount) ? data.auditCount : nextAudits.length);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Unable to load the audit timeline.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
+  }, [assessmentId]);
+
+  useEffect(() => {
+    if (effectiveSchoolId) {
+      void Promise.resolve().then(() => loadAuditTrail(0, effectiveSchoolId));
+    }
+  }, [effectiveSchoolId, loadAuditTrail]);
+
+  const refreshAuditTrail = () => {
+    if (!effectiveSchoolId) return;
+    setLoading(true);
+    void loadAuditTrail(0, effectiveSchoolId);
   };
+
+  const loadOlderActivity = () => {
+    if (!effectiveSchoolId) return;
+    setLoadingMore(true);
+    void loadAuditTrail(audits.length, effectiveSchoolId);
+  };
+
+  const timeline = useMemo(() => getTimelineGroups(audits), [audits]);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <Loader className="h-6 w-6 animate-spin text-gray-400" />
-        <p className="ml-2 text-gray-600">Loading audit trail...</p>
+      <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted">
+        <Loader className="h-5 w-5 animate-spin" />
+        Loading audit activity…
       </div>
     );
   }
 
-  if (error) {
+  if (error && audits.length === 0) {
     return (
-      <div className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-4">
-        <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="font-semibold text-red-900">Error</p>
-          <p className="text-sm text-red-700">{error}</p>
-        </div>
+      <div role="alert" className="flex gap-3 border border-error/20 bg-error/10 p-4 text-sm text-error">
+        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+        <div className="flex-1">{error}</div>
+        <button type="button" onClick={refreshAuditTrail} className="font-semibold underline">
+          Retry
+        </button>
       </div>
     );
   }
 
-  if (audits.length === 0) {
+  if (totalCount === 0) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-8 text-center">
-        <p className="text-gray-600">No audit trail available yet</p>
+      <div className="border border-border bg-surface p-8 text-center">
+        <Clock3 className="mx-auto mb-3 h-8 w-8 text-muted" />
+        <p className="font-medium text-foreground">No activity recorded yet</p>
+        <p className="mt-1 text-sm text-muted">Changes to scores and result publication will appear here.</p>
       </div>
     );
   }
-
-  // Group audits by action type for timeline view
-  const timeline = [...audits].reverse();
 
   return (
-    <div className="space-y-1">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 pb-4 mb-4">
-        <h3 className="font-semibold text-gray-900">Action Timeline</h3>
-        <Badge variant="outline">{audits.length} actions</Badge>
-      </div>
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <div>
+          <h2 className="font-semibold text-foreground">Assessment activity</h2>
+          <p className="mt-1 text-sm text-muted">Newest activity first. Similar bulk updates are grouped for easier review.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline">{totalCount.toLocaleString()} recorded actions</Badge>
+          <button
+            type="button"
+            onClick={refreshAuditTrail}
+            aria-label="Refresh audit timeline"
+            className="inline-flex h-9 w-9 items-center justify-center border border-border text-muted transition hover:bg-background hover:text-foreground"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </button>
+        </div>
+      </header>
 
-      {/* Timeline */}
-      <div className="space-y-4">
-        {timeline.map((audit, index) => {
-          const colors = actionColors[audit.action] || {
-            bg: 'bg-gray-50',
-            text: 'text-gray-700',
-            icon: '📌',
-          };
+      <ol className="space-y-3">
+        {timeline.map((group) => {
+          const count = group.entries.length;
+          const isGrouped = count > 1;
+          const label = isGrouped
+            ? groupedActionLabels[group.action] ?? actionLabels[group.action] ?? group.action.replace(/_/g, ' ')
+            : actionLabels[group.action] ?? group.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (letter) => letter.toUpperCase());
+          const changes = group.entries[0].changes ?? {};
 
           return (
-            <div key={audit.id} className="flex gap-4">
-              {/* Timeline dot and line */}
-              <div className="flex flex-col items-center">
-                <div className={`rounded-full w-8 h-8 flex items-center justify-center text-sm ${colors.bg}`}>
-                  {colors.icon}
-                </div>
-                {index < timeline.length - 1 && (
-                  <div className="w-1 h-12 bg-gray-200 mt-2"></div>
-                )}
-              </div>
+            <li key={group.key} className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-shadow hover:shadow-md">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-start gap-3 p-4 transition-colors hover:bg-background/50 sm:gap-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+                  <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${actionStyles[group.action] ?? 'border-border bg-background text-muted'}`}>
+                    {(() => {
+                      const ActionIcon = actionIcons[group.action] ?? History;
+                      return <ActionIcon className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />;
+                    })()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
+                      {label}
+                      {isGrouped ? <Badge variant="secondary">{count.toLocaleString()} result updates</Badge> : null}
+                    </span>
+                    <span className="mt-1 block text-sm text-muted">
+                      By {group.actorName}{group.actorRole ? ` · ${group.actorRole.replace(/_/g, ' ').toLowerCase()}` : ''}
+                    </span>
+                    <time className="mt-1 block text-xs text-muted" dateTime={group.changedAt}>
+                      {format(new Date(group.changedAt), 'MMM d, yyyy · h:mm a')}
+                    </time>
+                  </span>
+                  <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+                </summary>
 
-              {/* Content */}
-              <div className={`flex-1 rounded-lg p-4 ${colors.bg} border ${colors.bg === 'bg-gray-50' ? 'border-gray-200' : 'border-transparent'}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1">
-                    <h4 className={`font-semibold ${colors.text}`}>
-                      {audit.action.replace(/_/g, ' ')}
-                    </h4>
-                    <p className="text-xs text-gray-600 mt-1">
-                      By {audit.changedBy} on{' '}
-                      {format(new Date(audit.changedAt), 'MMM d, yyyy HH:mm')}
-                    </p>
-                  </div>
+                <div className="border-t border-border bg-background/40 px-4 py-3 sm:px-5">
+                  {isGrouped ? (
+                    <ul className="max-h-80 divide-y divide-border overflow-y-auto">
+                      {group.entries.map((entry) => (
+                        <li key={entry.id} className="grid gap-1 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
+                          <span className="font-medium text-foreground">{entry.pupilName ?? 'Student record'}</span>
+                          <span className="text-muted">{entry.subjectName ?? 'Assessment result'}{entry.admissionNo ? ` · ${entry.admissionNo}` : ''}</span>
+                          <span className="text-xs text-muted">
+                            {Object.entries(entry.changes ?? {})
+                              .filter(([key]) => key !== 'timestamp' && key !== 'operation')
+                              .map(([key, value]) => `${getChangeLabel(key)}: ${formatChangeValue(value)}`)
+                              .join(' · ') || 'No field details supplied'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <>
+                      {group.entries[0].pupilName ? (
+                        <p className="mb-3 text-sm font-medium text-foreground">
+                          {group.entries[0].pupilName}
+                          {group.entries[0].admissionNo ? ` · ${group.entries[0].admissionNo}` : ''}
+                          {group.entries[0].subjectName ? ` · ${group.entries[0].subjectName}` : ''}
+                        </p>
+                      ) : null}
+                      {Object.keys(changes).length > 0 ? (
+                        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                          {Object.entries(changes)
+                            .filter(([key]) => key !== 'timestamp' && key !== 'operation')
+                            .map(([key, value]) => (
+                              <div key={key} className="flex justify-between gap-3 border-b border-border/70 pb-1">
+                                <dt className="text-muted">{getChangeLabel(key)}</dt>
+                                <dd className="font-medium text-foreground">{formatChangeValue(value)}</dd>
+                              </div>
+                            ))}
+                        </dl>
+                      ) : (
+                        <p className="text-sm text-muted">No additional change details were recorded.</p>
+                      )}
+                    </>
+                  )}
                 </div>
-
-                {/* Changes */}
-                {audit.changes && Object.keys(audit.changes).length > 0 && (
-                  <div className="mt-3 text-xs space-y-1">
-                    {Object.entries(audit.changes).map(([key, value]) => (
-                      <div key={key} className="flex gap-2">
-                        <span className="font-mono text-gray-500">{key}:</span>
-                        <span className="font-mono text-gray-700">
-                          {typeof value === 'object'
-                            ? JSON.stringify(value)
-                            : String(value)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+              </details>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
-      {/* Footer stats */}
-      <div className="mt-6 grid grid-cols-4 gap-4 text-center">
-        {Object.entries(
-          timeline.reduce(
-            (acc, audit) => {
-              acc[audit.action] = (acc[audit.action] || 0) + 1;
-              return acc;
-            },
-            {} as Record<string, number>
-          )
-        ).map(([action, count]) => (
-          <div key={action} className="rounded-lg border border-gray-200 bg-white p-3">
-            <p className="text-xs text-gray-600">{action.replace(/_/g, ' ')}</p>
-            <p className="text-lg font-bold text-gray-900">{count}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+      {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+      {audits.length < totalCount ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            disabled={loadingMore}
+            onClick={loadOlderActivity}
+            className="inline-flex min-h-10 items-center gap-2 border border-border bg-surface px-4 text-sm font-semibold text-foreground transition hover:bg-background disabled:opacity-60"
+          >
+            {loadingMore ? <Loader className="h-4 w-4 animate-spin" /> : null}
+            {loadingMore ? 'Loading activity…' : `Load older activity (${(totalCount - audits.length).toLocaleString()} remaining)`}
+          </button>
+        </div>
+      ) : null}
+    </section>
   );
 }
