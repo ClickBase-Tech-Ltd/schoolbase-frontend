@@ -1030,7 +1030,9 @@ export default function SubscriptionsPageClient({
                               ? `Last attempt ${new Date(subscription.lastManualReminderAt).toLocaleString()} · ${subscription.lastManualReminderOutcome?.replace(/_/g, " ").toLowerCase() || "status unknown"}`
                               : "No manual attempts recorded"}
                           </p>
-                          {currentTime !== null && isManualReminderCoolingDown(subscription.manualReminderAvailableAt) ? (
+                          {currentTime !== null &&
+                          subscription.manualReminderAvailableAt &&
+                          isManualReminderCoolingDown(subscription.manualReminderAvailableAt) ? (
                             <p className="mt-1 whitespace-nowrap text-[11px] text-muted">
                               Available {new Date(subscription.manualReminderAvailableAt).toLocaleString()}
                             </p>
