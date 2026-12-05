@@ -857,6 +857,30 @@ export default function SubscriptionsPageClient({
         </div>
       </div>
 
+      {activeTab === "overview" && (
+        <section className="flex flex-col gap-4 border border-brand/20 bg-brand/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 rounded-lg bg-brand/10 p-2 text-brand">
+              <Mail className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="font-semibold text-foreground">Renewal reminders</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
+                Scheduled renewal emails run automatically. You can also send a manual reminder to all active school administrators from the paid-subscriptions list, with a 24-hour cooldown per school.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab("subscriptions")}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
+          >
+            <Mail className="h-4 w-4" />
+            Manage renewal reminders
+          </button>
+        </section>
+      )}
+
       {activeTab === "subscriptions" && (
         <div className="grid gap-3 border border-border bg-surface p-4 sm:grid-cols-3">
           <label className="text-xs font-semibold text-muted">
