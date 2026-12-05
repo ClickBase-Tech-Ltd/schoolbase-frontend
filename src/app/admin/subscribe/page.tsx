@@ -25,7 +25,9 @@ interface SchoolBillingProfile {
   country: string;
   currency: string;
   plan: string;
+  status: string;
   subscriptionExpiresAt: string | null;
+  gracePeriodDays: number;
 }
 
 type BillingIntent = "NEW" | "RENEWAL" | "UPGRADE";
@@ -106,7 +108,7 @@ const HELP_GUIDE: PageHelpGuide = {
     "Choose the plan that best fits your school's size and requirements.",
     "Click 'Subscribe Now' to proceed with payment.",
     "Review whether you are starting, renewing, or upgrading, then complete checkout with the available payment provider.",
-    "Your subscription or upgrade is applied for one term only after successful payment verification.",
+    "Your subscription or renewal adds a 90-day billing term after successful payment verification.",
   ],
   commonTasks: [
     {
@@ -147,7 +149,7 @@ const HELP_GUIDE: PageHelpGuide = {
     },
     {
       question: "How long does a subscription last?",
-      answer: "Each paid subscription lasts one term. Renewals made before expiry preserve the remaining time and add one term; overdue renewals start a new term from the payment date.",
+      answer: "Each paid subscription lasts 90 days (one billing term). Renewals made before expiry preserve the remaining time and add another 90 days; overdue renewals start a new 90-day term from the payment date.",
     },
     {
       question: "Can I change plans later?",
@@ -221,14 +223,25 @@ export default function SubscribePage() {
           setAdminEmail(session.email || "");
 
           if (session.schoolId) {
-            const schoolResponse = await fetch(`/api/admin/school/${session.schoolId}`);
+            const [schoolResponse, billingStatusResponse] = await Promise.all([
+              fetch(`/api/admin/school/${session.schoolId}`, { credentials: "include" }),
+              fetch("/api/admin/subscription/status", { credentials: "include", cache: "no-store" }),
+            ]);
             if (!schoolResponse.ok) throw new Error(`Unable to load school billing profile (HTTP ${schoolResponse.status}).`);
+            if (!billingStatusResponse.ok) throw new Error(`Unable to load subscription status (HTTP ${billingStatusResponse.status}).`);
             const resolvedSchool = await schoolResponse.json();
+            const billingStatus = await billingStatusResponse.json();
+            if (!Number.isSafeInteger(billingStatus?.gracePeriodDays) || billingStatus.gracePeriodDays < 0) {
+              throw new Error("The subscription grace-period setting is unavailable. Please contact support.");
+            }
             if (!mounted) return;
 
             setSchoolName(resolvedSchool.name || "");
             setSchoolSlug(resolvedSchool.slug || "");
-            setSchoolData(resolvedSchool);
+            setSchoolData({
+              ...resolvedSchool,
+              gracePeriodDays: billingStatus.gracePeriodDays,
+            });
 
             const schoolCountry = typeof resolvedSchool.country === "string"
               ? resolvedSchool.country.trim().toUpperCase()
@@ -331,12 +344,22 @@ export default function SubscribePage() {
       : "Online checkout unavailable";
   const currentSchoolPlan = String(schoolData?.plan || "").toUpperCase();
   const currentExpiry = schoolData?.subscriptionExpiresAt ? new Date(schoolData.subscriptionExpiresAt) : null;
-  const isActivePaidSubscription = Boolean(
+  const isInRenewalGracePeriod = Boolean(
+    schoolData?.status === "ACTIVE" &&
     currentExpiry &&
     !Number.isNaN(currentExpiry.getTime()) &&
-    currentExpiry.getTime() > now &&
+    currentExpiry.getTime() <= now &&
+    currentExpiry.getTime() + schoolData.gracePeriodDays * 24 * 60 * 60 * 1000 > now &&
     PLAN_RANK[currentSchoolPlan],
   );
+  const hasRenewablePaidSubscription = Boolean(
+    schoolData?.status === "ACTIVE" &&
+    currentExpiry &&
+    !Number.isNaN(currentExpiry.getTime()) &&
+    currentExpiry.getTime() + schoolData.gracePeriodDays * 24 * 60 * 60 * 1000 > now &&
+    PLAN_RANK[currentSchoolPlan],
+  );
+  const isUpgradeEligible = hasRenewablePaidSubscription && !isInRenewalGracePeriod;
   const currentPlanCardId = currentSchoolPlan === "STARTER"
     ? "starter"
     : currentSchoolPlan === "GROWTH"
@@ -352,25 +375,27 @@ export default function SubscribePage() {
   const upgradeAmountMinor = currentPlan && selectedPlan.amountMinor > currentPlan.amountMinor
     ? Math.ceil(((selectedPlan.amountMinor - currentPlan.amountMinor) * remainingDays) / 90)
     : 0;
-  const checkoutAmountMinor = !isActivePaidSubscription
+  const selectedBillingIntent = isInRenewalGracePeriod ? "RENEWAL" : billingIntent;
+  const checkoutAmountMinor = !hasRenewablePaidSubscription
     ? selectedPlan.amountMinor
-    : billingIntent === "RENEWAL" && selectedPlanCode === currentSchoolPlan
+    : selectedBillingIntent === "RENEWAL" && selectedPlanCode === currentSchoolPlan
       ? selectedPlan.amountMinor
-      : billingIntent === "UPGRADE" && PLAN_RANK[selectedPlanCode] > PLAN_RANK[currentSchoolPlan]
+      : selectedBillingIntent === "UPGRADE" && isUpgradeEligible && PLAN_RANK[selectedPlanCode] > PLAN_RANK[currentSchoolPlan]
         ? upgradeAmountMinor
         : 0;
-  const effectiveBillingIntent: BillingIntent | null = isActivePaidSubscription
-    ? billingIntent
+  const effectiveBillingIntent: BillingIntent | null = hasRenewablePaidSubscription
+    ? selectedBillingIntent
     : "NEW";
   const isPlanSelectable = (plan: Plan) => {
     if (plan.disabled) return false;
-    if (!isActivePaidSubscription) return true;
+    if (!hasRenewablePaidSubscription) return true;
     const planCode = plan.id === "standard" ? "GROWTH" : plan.id.toUpperCase();
-    if (billingIntent === "RENEWAL") return planCode === currentSchoolPlan;
-    if (billingIntent === "UPGRADE") return PLAN_RANK[planCode] > PLAN_RANK[currentSchoolPlan];
+    if (selectedBillingIntent === "RENEWAL") return planCode === currentSchoolPlan;
+    if (selectedBillingIntent === "UPGRADE" && isUpgradeEligible) return PLAN_RANK[planCode] > PLAN_RANK[currentSchoolPlan];
     return false;
   };
   const chooseBillingIntent = (intent: "RENEWAL" | "UPGRADE") => {
+    if (isInRenewalGracePeriod && intent === "UPGRADE") return;
     setBillingIntent(intent);
     if (intent === "RENEWAL") {
       if (currentPlan) setSelectedPlan(currentPlan);
@@ -452,26 +477,35 @@ export default function SubscribePage() {
         </div>
       ) : null}
 
-      {isActivePaidSubscription ? (
+      {hasRenewablePaidSubscription ? (
         <section className="border border-border bg-surface p-5 sm:p-6" aria-labelledby="billing-intent-heading">
           <p className="text-[11px] font-bold uppercase tracking-[.14em] text-brand">Choose your subscription change</p>
           <h2 id="billing-intent-heading" className="mt-1 text-lg font-semibold text-foreground">
-            Your {currentSchoolPlan} plan is active until {currentExpiry?.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
+            {isInRenewalGracePeriod
+              ? `Your ${currentSchoolPlan} plan has expired. Renew within the grace period to avoid interruption.`
+              : `Your ${currentSchoolPlan} plan is active until ${currentExpiry?.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`}
           </h2>
-          <p className="mt-2 text-sm text-muted">Select whether this payment renews your current plan or upgrades it. We will show the applicable amount before checkout.</p>
+          <p className="mt-2 text-sm text-muted">
+            {isInRenewalGracePeriod
+              ? "Renew your current plan now. The next 90-day billing term starts after successful payment."
+              : "Select whether this payment renews your current plan or upgrades it. We will show the applicable amount before checkout."}
+          </p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="flex cursor-pointer gap-3 border border-border p-4 hover:border-brand">
               <input
                 type="radio"
                 name="billing-intent"
                 value="RENEWAL"
-                checked={billingIntent === "RENEWAL"}
+                checked={selectedBillingIntent === "RENEWAL"}
                 onChange={() => chooseBillingIntent("RENEWAL")}
                 className="mt-1 accent-brand"
               />
               <span>
                 <span className="block font-semibold text-foreground">Renew my current plan</span>
-                <span className="mt-1 block text-sm text-muted">Pay the full one-term price for {currentSchoolPlan}. Any remaining time is preserved.</span>
+                <span className="mt-1 block text-sm text-muted">
+                  Pay the full 90-day billing-term price for {currentSchoolPlan}.
+                  {isInRenewalGracePeriod ? " The new term starts after successful payment." : " Any remaining time is preserved."}
+                </span>
               </span>
             </label>
             <label className="flex cursor-pointer gap-3 border border-border p-4 hover:border-brand">
@@ -481,15 +515,20 @@ export default function SubscribePage() {
                 value="UPGRADE"
                 checked={billingIntent === "UPGRADE"}
                 onChange={() => chooseBillingIntent("UPGRADE")}
+                disabled={!isUpgradeEligible}
                 className="mt-1 accent-brand"
               />
               <span>
                 <span className="block font-semibold text-foreground">Upgrade to a higher plan</span>
-                <span className="mt-1 block text-sm text-muted">Pay the prorated difference for the remaining {remainingDays} day(s). The current expiry date stays unchanged.</span>
+                <span className="mt-1 block text-sm text-muted">
+                  {isUpgradeEligible
+                    ? `Pay the prorated difference for the remaining ${remainingDays} day(s). The current expiry date stays unchanged.`
+                    : "Plan upgrades are available while your subscription is active."}
+                </span>
               </span>
             </label>
           </div>
-          {!billingIntent ? <p className="mt-3 text-sm font-medium text-amber-800">Choose one option before selecting a plan or continuing to payment.</p> : null}
+          {!selectedBillingIntent ? <p className="mt-3 text-sm font-medium text-amber-800">Choose one option before selecting a plan or continuing to payment.</p> : null}
         </section>
       ) : (
         <div className="border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
@@ -570,7 +609,7 @@ export default function SubscribePage() {
                         : "border border-border bg-background text-foreground hover:border-brand hover:text-brand"
                     }`}
                 >
-                  {selectedPlan.id === plan.id ? "Selected" : isActivePaidSubscription && billingIntent === "UPGRADE" ? "Upgrade to this plan" : "Select"}
+                  {selectedPlan.id === plan.id ? "Selected" : hasRenewablePaidSubscription && selectedBillingIntent === "UPGRADE" ? "Upgrade to this plan" : "Select"}
                 </button>
               )}
             </div>
@@ -624,11 +663,11 @@ export default function SubscribePage() {
                 <p className="mt-2 text-lg font-bold text-foreground">
                   {formatAmount(checkoutAmountMinor, currency)}
                   <span className="ml-2 text-xs font-medium text-muted">
-                    {effectiveBillingIntent === "UPGRADE" ? `for ${remainingDays} remaining days` : "for one term"}
+                    {effectiveBillingIntent === "UPGRADE" ? `for ${remainingDays} remaining days` : "for 90 days"}
                   </span>
                 </p>
               ) : null}
-              {isActivePaidSubscription && effectiveBillingIntent === "UPGRADE" ? (
+              {hasRenewablePaidSubscription && effectiveBillingIntent === "UPGRADE" ? (
                 <p className="mt-1 text-xs text-muted">The upgrade takes effect after payment; your current expiry date is retained.</p>
               ) : null}
               <p className="mt-2 text-sm text-muted">
@@ -671,7 +710,7 @@ export default function SubscribePage() {
           {!checkoutAvailable ? (
             <p className="mt-4 text-sm text-muted">Online checkout is not enabled for this billing market yet. Contact SchoolBase to discuss payment options.</p>
           ) : null}
-          {isActivePaidSubscription && billingIntent === "UPGRADE" && checkoutAmountMinor <= 0 ? (
+          {hasRenewablePaidSubscription && selectedBillingIntent === "UPGRADE" && checkoutAmountMinor <= 0 ? (
             <p className="mt-4 text-sm text-amber-800">An online upgrade price is unavailable for this plan. Please contact SchoolBase for a confirmed quote; no estimated charge will be applied.</p>
           ) : null}
         </section>

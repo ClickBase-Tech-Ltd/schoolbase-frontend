@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import SharedLayout from '@/components/shared-layout';
 import PendingSchoolModal from '@/components/pending-school-modal';
 import SubscriptionModal from '@/components/subscription-modal';
@@ -57,6 +58,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [subscriptionBlocked, setSubscriptionBlocked] = useState<{ reason: string } | null>(null);
@@ -215,11 +217,12 @@ export default function AdminLayout({
     );
   }
 
-  if (subscriptionBlocked) {
+  const isBillingRoute = pathname === "/admin/subscribe" || pathname === "/admin/subscription";
+  if (subscriptionBlocked && !isBillingRoute) {
     return <SubscriptionModal reason={subscriptionBlocked.reason} />;
   }
 
-  if (error || !session || !school) {
+  if (error || !session || (!school && !isBillingRoute)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -240,19 +243,20 @@ export default function AdminLayout({
   }
 
   const navItems = baseNav;
+  const layoutSchool = school ?? { name: session.name || "School administrator", status: "SUSPENDED" };
 
   return (
     <>
       <SharedLayout
         navItems={navItems}
-        school={school}
+        school={layoutSchool}
         session={session}
         setupProgress={setupProgress}
         logoHref="/admin"
         logoutRedirectUrl="/login"
       >
-        <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} />
-        {showGettingStarted && <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} />}
+        {school ? <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} /> : null}
+        {school && showGettingStarted ? <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} /> : null}
         {session.role === 'SCHOOL_ADMIN' ? <AdmissionNotificationCenter /> : null}
         <AdminRouteHelpGuide />
         {children}

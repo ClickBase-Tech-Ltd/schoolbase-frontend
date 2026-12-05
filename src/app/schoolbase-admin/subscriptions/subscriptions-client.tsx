@@ -93,6 +93,10 @@ export interface SubscriptionSchoolRecord {
   createdAt: string;
   planAssignedAt: string | null;
   subscriptionExpiresAt: string | null;
+  lastManualReminderAt?: string | null;
+  lastManualReminderOutcome?: string | null;
+  manualReminderAvailableAt?: string | null;
+  activeSchoolAdminCount: number;
   subscriptionState: string;
   planListPriceMinor: number | null;
   planPriceCurrency: string;
@@ -172,10 +176,22 @@ export default function SubscriptionsPageClient({
   const [isPending, startTransition] = useTransition();
   const [savingCustomPayment, setSavingCustomPayment] = useState(false);
   const [sendingReceiptId, setSendingReceiptId] = useState<string | null>(null);
+  const [sendingRenewalReminderId, setSendingRenewalReminderId] = useState<string | null>(null);
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<SubscriptionFeedback | null>(null);
   const [loadErrorDismissed, setLoadErrorDismissed] = useState(false);
   const [customSchoolId, setCustomSchoolId] = useState("");
   const [customSchoolName, setCustomSchoolName] = useState("");
+
+  const isManualReminderCoolingDown = (availableAt?: string | null) =>
+    currentTime === null || Boolean(availableAt && new Date(availableAt).getTime() > currentTime);
+
+  useEffect(() => {
+    const updateCurrentTime = () => setCurrentTime(Date.now());
+    updateCurrentTime();
+    const intervalId = window.setInterval(updateCurrentTime, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -232,6 +248,74 @@ export default function SubscriptionsPageClient({
       return false;
     } finally {
       setSavingExpiry(false);
+    }
+  };
+
+  const handleSendRenewalReminder = async (school: SubscriptionSchoolRecord) => {
+    const recipientCount = school.activeSchoolAdminCount;
+    if (recipientCount < 1) {
+      setFeedback({
+        type: "error",
+        title: "No administrator email available",
+        message: "Add an active school administrator with a valid email address before sending a reminder.",
+      });
+      return;
+    }
+
+    const cooldownUntil = school.manualReminderAvailableAt
+      ? new Date(school.manualReminderAvailableAt)
+      : null;
+    if (cooldownUntil && cooldownUntil.getTime() > Date.now()) {
+      setFeedback({
+        type: "error",
+        title: "Reminder cooldown is active",
+        message: `A manual reminder can next be attempted ${cooldownUntil.toLocaleString()}.`,
+      });
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Send a renewal reminder to ${recipientCount} active school administrator${recipientCount === 1 ? "" : "s"} at ${school.name}? A 24-hour cooldown starts with this attempt, even if an email cannot be delivered.`,
+    );
+    if (!confirmed) return;
+
+    setFeedback(null);
+    setSendingRenewalReminderId(school.id);
+    try {
+      const response = await fetch(
+        `${getBackendUrl()}/schoolbase-admin/api/schools/${encodeURIComponent(school.id)}/subscription-reminders`,
+        { method: "POST", credentials: "include" },
+      );
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        const retryAt = typeof data?.retryAt === "string"
+          ? ` Next attempt is available ${new Date(data.retryAt).toLocaleString()}.`
+          : "";
+        throw new Error(`${data?.message || "Could not send renewal reminder."}${retryAt}`);
+      }
+
+      const refreshed = await onDataRefresh();
+      setFeedback(data.failedCount > 0
+        ? {
+            type: "error",
+            title: "Reminder partially delivered",
+            message: `${data.message} Check the school audit history for delivery details.${refreshed ? "" : " The billing list could not be refreshed."}`,
+          }
+        : {
+            type: "success",
+            title: "Renewal reminder sent",
+            message: `${data.message}${refreshed ? "" : " The billing list could not be refreshed."}`,
+          });
+    } catch (error) {
+      console.error("Failed to send manual subscription reminder:", error);
+      setFeedback({
+        type: "error",
+        title: "Could not send renewal reminder",
+        message: error instanceof Error ? error.message : "The reminder request failed. Check the school audit history before retrying.",
+      });
+      await onDataRefresh();
+    } finally {
+      setSendingRenewalReminderId(null);
     }
   };
 
@@ -883,7 +967,7 @@ export default function SubscriptionsPageClient({
           <div className="overflow-hidden border border-border bg-surface">
             <div className="border-b border-border px-5 py-4">
               <h2 className="text-lg font-semibold text-foreground">Current paid-plan subscriptions</h2>
-              <p className="mt-1 text-sm text-muted">Live school subscription status and expiry dates. This roster is separate from the historical payment ledger.</p>
+              <p className="mt-1 text-sm text-muted">Live school subscription status and expiry dates. Manual reminders go to all active school administrators, with a 24-hour cooldown per school.</p>
             </div>
             {visibleSubscriptions.length ? (
               <div className="overflow-x-auto">
@@ -897,6 +981,7 @@ export default function SubscriptionsPageClient({
                       <th className="px-4 py-3 font-semibold">Plan value / term</th>
                       <th className="px-4 py-3 font-semibold">Plan assigned</th>
                       <th className="px-4 py-3 font-semibold">Expires</th>
+                      <th className="px-4 py-3 font-semibold">Manual reminder</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -922,6 +1007,35 @@ export default function SubscriptionsPageClient({
                         <td className="px-4 py-3 text-muted">{subscription.planListPriceMinor ? formatMinorAmount(subscription.planListPriceMinor, subscription.planPriceCurrency) : "Custom / unpriced"}</td>
                         <td className="px-4 py-3 text-muted">{subscription.planAssignedAt ? new Date(subscription.planAssignedAt).toLocaleDateString() : "Assignment date not recorded"}</td>
                         <td className="px-4 py-3 text-muted">{subscription.subscriptionExpiresAt ? new Date(subscription.subscriptionExpiresAt).toLocaleDateString() : "No expiry date recorded"}</td>
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() => handleSendRenewalReminder(subscription)}
+                            disabled={
+                              sendingRenewalReminderId === subscription.id ||
+                              subscription.activeSchoolAdminCount < 1 ||
+                              !["ACTIVE", "SUSPENDED"].includes(subscription.status) ||
+                              isManualReminderCoolingDown(subscription.manualReminderAvailableAt)
+                            }
+                            title={subscription.activeSchoolAdminCount < 1
+                              ? "No active school administrator email is available"
+                              : "Send a manual renewal reminder to all active school administrators"}
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border border-brand/30 px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            {sendingRenewalReminderId === subscription.id ? "Sending…" : "Send reminder"}
+                          </button>
+                          <p className="mt-1 whitespace-nowrap text-[11px] text-muted">
+                            {subscription.lastManualReminderAt
+                              ? `Last attempt ${new Date(subscription.lastManualReminderAt).toLocaleString()} · ${subscription.lastManualReminderOutcome?.replace(/_/g, " ").toLowerCase() || "status unknown"}`
+                              : "No manual attempts recorded"}
+                          </p>
+                          {currentTime !== null && isManualReminderCoolingDown(subscription.manualReminderAvailableAt) ? (
+                            <p className="mt-1 whitespace-nowrap text-[11px] text-muted">
+                              Available {new Date(subscription.manualReminderAvailableAt).toLocaleString()}
+                            </p>
+                          ) : null}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -15,6 +15,7 @@ import TeacherClassAlert from "@/components/teacher-class-alert";
 import BellScheduler from "@/components/bell-scheduler";
 import SupportChatWidget from "@/components/support-chat-widget";
 import SessionExpiryGuard from "@/components/session-expiry-guard";
+import SubscriptionRenewalNotice from "@/components/subscription-renewal-notice";
 
 const SchoolBaseAssistant = dynamic(
   () => import("@/components/assistant/schoolbase-assistant"),
@@ -867,7 +868,10 @@ export default function SharedLayout({
           </div>
         </div>
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-background p-4 sm:p-6 md:p-8 print:overflow-visible print:p-0">{children}</main>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-background p-4 sm:p-6 md:p-8 print:overflow-visible print:p-0">
+          {logoHref === "/admin" ? <SubscriptionRenewalNotice enabled={!pathname?.startsWith("/admin/subscription") && !pathname?.startsWith("/admin/subscribe")} /> : null}
+          {children}
+        </main>
         {logoHref !== "/schoolbase-admin" && session?.role === "SCHOOL_ADMIN" ? <SupportChatWidget /> : null}
         {session?.role === "SCHOOL_ADMIN" || session?.role === "PLATFORM_ADMIN" ? (
           <SchoolBaseAssistant

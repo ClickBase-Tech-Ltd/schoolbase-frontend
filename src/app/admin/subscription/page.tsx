@@ -15,9 +15,16 @@ interface SubscriptionStatus {
   trialEndsAt: string | null;
   subscriptionExpiresAt: string | null;
   daysRemaining: number;
+  gracePeriodDays: number;
+  daysUntilSuspension: number;
   message: string;
   canRenew: boolean;
   canUpgrade: boolean;
+  renewalNotice: {
+    type: "EXPIRING" | "GRACE_PERIOD" | "SUSPENDED";
+    title: string;
+    message: string;
+  } | null;
 }
 
 interface SubscriptionReceipt {
@@ -95,24 +102,25 @@ const statusConfig: Record<string, { icon: React.ReactNode; color: string; badge
 
 const HELP_GUIDE: PageHelpGuide = {
   title: "Managing Your Subscription",
-  overview: "View and manage your school's subscription plan, billing dates, and renewal status. Paid subscriptions are billed per term.",
+  overview: "View and manage your school's subscription plan, billing dates, and renewal status. Paid plans are billed in 90-day terms, with a 3-day renewal grace period.",
   steps: [
     "Check your current subscription status and plan details.",
     "Monitor your subscription expiry date and days remaining.",
-    "Renew your subscription before the current term expires to maintain access.",
+    "Renew during the 14-day reminder window or within the 3-day grace period to maintain access.",
+    "Active school administrators receive renewal reminders at 14, 7, 3, and 1 day before expiry, on expiry day, and one day before the grace period ends.",
     "Upgrade to a higher plan for more features and capacity.",
     "Contact support if you have questions about your subscription.",
   ],
   commonTasks: [
     {
       title: "Renew Your Subscription",
-      description: "Extend your school's access for one additional term.",
+      description: "Extend your school's access by one additional 90-day billing term.",
       tips: [
         "Click 'Renew Subscription' button on this page",
         "Select your plan and payment method",
         "Complete payment to activate the renewal",
-        "Renewing before expiry adds one term to the existing expiry date",
-        "Renewing after expiry starts a new term from the payment date",
+        "Renewing before expiry adds 90 days to the existing expiry date",
+        "Renewing after expiry starts a new 90-day billing term from the payment date",
       ],
     },
     {
@@ -140,11 +148,11 @@ const HELP_GUIDE: PageHelpGuide = {
   faqs: [
     {
       question: "What happens when my subscription expires?",
-      answer: "Your school will lose access to all SchoolBase features including student management, fees, attendance, and results publishing. You'll need to renew your subscription to regain access.",
+      answer: "Your school can continue using SchoolBase during the 3-day grace period after expiry. If payment is not completed by the end of that period, access is suspended until the subscription is renewed.",
     },
     {
       question: "How long does a subscription last?",
-      answer: "Each paid subscription lasts one term. Renewing before expiry preserves the remaining time and adds one term; renewing after expiry starts a new term from the payment date.",
+      answer: "Each paid subscription lasts 90 days (one billing term). Renewing before expiry preserves the remaining time and adds another 90 days; renewing after expiry starts a new 90-day term from the payment date.",
     },
     {
       question: "What's the difference between plans?",
@@ -447,6 +455,24 @@ export default function SubscriptionPage() {
                 {status.replace(/_/g, " ")}
               </span>
             </div>
+            {subscription.renewalNotice ? (
+              <div
+                role={subscription.renewalNotice.type === "EXPIRING" ? "status" : "alert"}
+                className={`mt-4 border px-4 py-3 ${
+                  subscription.renewalNotice.type === "EXPIRING"
+                    ? "border-blue-200 bg-blue-50 text-blue-950"
+                    : "border-amber-300 bg-amber-50 text-amber-950"
+                }`}
+              >
+                <p className="font-semibold">{subscription.renewalNotice.title}</p>
+                <p className="mt-1 text-sm leading-5">{subscription.renewalNotice.message}</p>
+                {subscription.canRenew ? (
+                  <Link href="/admin/subscribe" className="mt-3 inline-flex text-sm font-semibold underline underline-offset-2">
+                    Renew subscription
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
