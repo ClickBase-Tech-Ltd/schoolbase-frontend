@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, ArrowLeft, Building2, ChevronDown, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingUp, Users, X } from "lucide-react";
+import { Activity, AlertTriangle, ArrowLeft, Building2, ChevronDown, Copy, Download, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, TrendingUp, Users, X } from "lucide-react";
 import { Pagination } from "@/components/ui/pagination";
 import type { ActivitySummary, AuditLog } from "./audit-types";
 
@@ -29,7 +29,8 @@ type AuditReportViewProps = {
   setActorFilter: (value: string) => void;
   outcomeFilter: string;
   setOutcomeFilter: (value: string) => void;
-  setEventFilter: (filter: { events: string[]; eventPrefixes: string[] } | null) => void;
+  setEventFilter: (filter: { events: string[]; eventPrefixes: string[]; label?: string } | null) => void;
+  eventFilterLabel: string | null;
   timeFilter: string;
   setTimeFilter: (value: string) => void;
   selectedDay: string | null;
@@ -37,6 +38,9 @@ type AuditReportViewProps = {
   loading: boolean;
   refreshing: boolean;
   error: string | null;
+  exporting: boolean;
+  exportStatus: string;
+  onExport: () => void;
   onRefresh: () => void;
   onReset: () => void;
 };
@@ -55,8 +59,8 @@ function formatDate(value?: string | null, compact = false) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Time unavailable";
   return date.toLocaleString("en-NG", compact
-    ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-    : { dateStyle: "medium", timeStyle: "short" });
+    ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" }
+    : { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
 }
 
 function categoryTone(category: string) {
@@ -92,6 +96,7 @@ function Kpi({ label, value, detail, icon: Icon, tone }: { label: string; value:
 
 export default function AuditReportView(props: AuditReportViewProps) {
   const [expandedLogIds, setExpandedLogIds] = useState<Set<string>>(new Set());
+  const [copyStatus, setCopyStatus] = useState("");
   const activeRange = ranges.find((range) => range.value === props.timeFilter)?.label || "90 days";
   const schools = props.summary?.schoolActivity || [];
   const activeFilters = [
@@ -119,12 +124,23 @@ export default function AuditReportView(props: AuditReportViewProps) {
     });
   }
 
+  async function copyReference(label: string, value: string) {
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard access is unavailable in this browser.");
+      await navigator.clipboard.writeText(value);
+      setCopyStatus(`${label} copied.`);
+    } catch (error) {
+      console.error(`Could not copy audit ${label.toLowerCase()}:`, error);
+      setCopyStatus(`Could not copy ${label.toLowerCase()}. Check browser clipboard permissions.`);
+    }
+  }
+
   return <main className="mx-auto w-full max-w-7xl space-y-5 px-3 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:px-10">
     <style>{`@keyframes support-page-pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgb(10 102 194 / .4) } 50% { opacity: .55; box-shadow: 0 0 0 7px rgb(10 102 194 / 0) } } @keyframes support-page-scan { from { transform: translateX(-100%) } to { transform: translateX(100%) } } .support-page-hero { position: relative; overflow: hidden; } .support-page-scan { position: absolute; inset: 0 auto 0 0; width: 33%; background: linear-gradient(to right, transparent, rgb(10 102 194 / .10), transparent); animation: support-page-scan 3.2s linear infinite; pointer-events: none; } .support-page-pulse { animation: support-page-pulse 0.9s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .support-page-scan, .support-page-pulse { animation: none; } }`}</style>
     <header className="support-page-hero relative overflow-hidden border border-border bg-surface px-6 pb-8 pt-8 sm:px-8 sm:pb-10 sm:pt-10">
       <div aria-hidden="true" className="support-page-scan" />
       <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <div className="min-w-0"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-brand"><span className="support-page-pulse h-2.5 w-2.5 rounded-full bg-brand" />Platform operations</div><h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{props.categoryFilter === "COUNTRY_OPERATIONS" ? "Country admin activity" : "Audit trail"}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Investigate administrative changes, access events, and operational outcomes. Country-admin events exclude message and follow-up note contents.</p></div>
+        <div className="min-w-0"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-brand"><span className="support-page-pulse h-2.5 w-2.5 rounded-full bg-brand" />Platform operations</div><h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{props.categoryFilter === "COUNTRY_OPERATIONS" ? "Country admin activity" : "Audit trail"}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Investigate administrative changes, access events, and operational outcomes. Timestamps and daily activity are shown in UTC. Country-admin events exclude message and follow-up note contents.</p></div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="sr-only" htmlFor="audit-range">Audit date range</label>
           <select id="audit-range" value={props.timeFilter} onChange={(event) => { props.setTimeFilter(event.target.value); props.setEventFilter(null); props.setPage(1); }} className="h-11 min-w-36 border border-border bg-background px-3 text-sm font-semibold text-foreground outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15">{ranges.map((range) => <option key={range.value} value={range.value}>Last {range.label}</option>)}</select>
@@ -140,6 +156,10 @@ export default function AuditReportView(props: AuditReportViewProps) {
       <Kpi label="Verification events" value={props.summary?.totals.verificationEvents ?? 0} detail={`Verification-related · ${activeRange}`} icon={ShieldCheck} tone="bg-amber-100 text-amber-900" />
       <Kpi label="Schools with events" value={props.summary?.totals.schoolsWithEvents ?? 0} detail={`Of ${props.summary?.totals.schools ?? 0} schools · ${activeRange}`} icon={Building2} tone="bg-cyan-100 text-cyan-800" />
     </section> : props.summaryError ? <div role="alert" className="border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{props.summaryError}</div> : <div role="status" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">{[1, 2, 3, 4].map((item) => <div key={item} className="h-28 animate-pulse border border-border bg-surface" />)}</div>}
+
+    {props.summary ? <p className="border-l-2 border-brand/40 px-3 py-2 text-xs leading-5 text-muted">
+      Summary metrics, trends, and action breakdown are platform-wide for the selected date range. Filters below apply to the event list only.
+    </p> : null}
 
     {props.summary ? <section className="grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(250px,.8fr)]">
       <article className="min-w-0 border border-border bg-surface p-4 sm:p-5">
@@ -163,10 +183,11 @@ export default function AuditReportView(props: AuditReportViewProps) {
         <label className="sr-only" htmlFor="audit-actor-role">Actor role</label><select id="audit-actor-role" value={props.actorRoleFilter} onChange={(event) => { props.setActorRoleFilter(event.target.value); props.setPage(1); }} className="h-10 min-w-0 border border-border bg-background px-3 text-sm text-foreground"><option value="ALL">All actor roles</option>{["COUNTRY_REP", "PLATFORM_ADMIN", "SYSTEM"].map((role) => <option key={role} value={role}>{humanize(role)}</option>)}</select>
         <label className="flex h-10 min-w-0 items-center gap-2 border border-border bg-background px-3"><input value={props.actorFilter} onChange={(event) => { props.setActorFilter(event.target.value); props.setPage(1); }} placeholder="Representative name or email" aria-label="Filter by actor name or email" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none" /></label>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-background px-4 py-2.5 text-xs text-muted sm:px-5"><span aria-live="polite">{props.totalEvents.toLocaleString()} matching events</span><label className="flex items-center gap-2">Rows<select value={props.pageSize} onChange={(event) => { props.setPageSize(Number(event.target.value)); props.setPage(1); }} className="h-8 border border-border bg-surface px-2 text-xs text-foreground">{[25, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}</select></label></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-background px-4 py-2.5 text-xs text-muted sm:px-5"><span aria-live="polite">{props.totalEvents.toLocaleString()} matching events</span><div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2">Rows<select value={props.pageSize} onChange={(event) => { props.setPageSize(Number(event.target.value)); props.setPage(1); }} className="h-8 border border-border bg-surface px-2 text-xs text-foreground">{[25, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}</select></label><button type="button" onClick={props.onExport} disabled={!props.totalEvents || props.loading || props.exporting} title="Export matching audit events, up to 5,000 rows. Sanitized metadata is included; sensitive details and actor email addresses are excluded." className="inline-flex h-8 items-center gap-1.5 border border-border bg-surface px-2.5 text-xs font-semibold text-brand hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-3.5 w-3.5" />{props.exporting ? "Exporting…" : "Export filtered (max 5,000)"}</button></div></div>
     </section>
 
-    {activeFilters.length ? <div role="status" className="flex flex-wrap items-center gap-2 border border-brand/20 bg-brand-light/40 px-4 py-3 text-xs text-foreground"><span className="font-semibold">Active filters:</span>{activeFilters.map((filter) => <span key={filter} className="border border-border bg-surface px-2 py-1">{filter}</span>)}<button type="button" onClick={props.onReset} className="ml-auto font-semibold text-brand underline underline-offset-2">Clear all filters</button></div> : null}
+    {activeFilters.length || props.eventFilterLabel ? <div role="status" className="flex flex-wrap items-center gap-2 border border-brand/20 bg-brand-light/40 px-4 py-3 text-xs text-foreground"><span className="font-semibold">Active filters:</span>{activeFilters.map((filter) => <span key={filter} className="border border-border bg-surface px-2 py-1">{filter}</span>)}{props.eventFilterLabel ? <span className="inline-flex items-center gap-1 border border-border bg-surface py-1 pl-2 pr-1">Action: {props.eventFilterLabel}<button type="button" onClick={() => { props.setEventFilter(null); props.setPage(1); }} aria-label="Remove action filter" title="Remove action filter" className="p-0.5 text-muted hover:text-foreground"><X className="h-3.5 w-3.5" /></button></span> : null}<button type="button" onClick={props.onReset} className="ml-auto font-semibold text-brand underline underline-offset-2">Clear all filters</button></div> : null}
+    {props.exportStatus || copyStatus ? <p role="status" aria-live="polite" className="text-xs text-muted">{[props.exportStatus, copyStatus].filter(Boolean).join(" ")}</p> : null}
 
     {props.loading ? <div role="status" className="flex min-h-40 items-center justify-center gap-3 border border-border bg-surface text-sm text-muted"><RefreshCw className="h-4 w-4 animate-spin" />Loading audit events…</div> : props.error ? <div role="alert" className="flex flex-col items-start gap-3 border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900"><p>{props.error}</p><button type="button" onClick={props.onRefresh} className="font-semibold underline underline-offset-2">Retry loading events</button></div> : props.logs.length === 0 ? <div className="border border-border bg-surface px-4 py-12 text-center"><p className="font-semibold text-foreground">No matching events</p><p className="mt-1 text-sm text-muted">Try another date range or clear one or more filters.</p></div> : <section aria-label="Audit events" className="overflow-hidden border border-border bg-surface">
       <div className="hidden grid-cols-[minmax(240px,1.7fr)_minmax(130px,.8fr)_minmax(130px,.8fr)_minmax(150px,1fr)_36px] items-center gap-3 border-b border-border bg-background px-4 py-3 text-[10px] font-bold uppercase tracking-wide text-muted lg:grid"><span>Event</span><span>Actor</span><span>School</span><span>When</span><span /></div>
@@ -187,8 +208,8 @@ export default function AuditReportView(props: AuditReportViewProps) {
               <div><p className="font-bold uppercase tracking-wide text-muted">Recorded</p><p className="mt-1 text-foreground">{formatDate(log.createdAt)}</p></div>
               <div><p className="font-bold uppercase tracking-wide text-muted">Actor</p><p className="mt-1 break-words text-foreground">{actorName}{log.user?.email && log.user.name ? ` · ${log.user.email}` : ""}{log.actorRole ? ` · ${humanize(log.actorRole)}` : ""}</p></div>
               <div><p className="font-bold uppercase tracking-wide text-muted">School</p><p className="mt-1 break-words text-foreground">{log.school?.name || "Platform-wide event"}</p></div>
-              {log.resourceId ? <div><p className="font-bold uppercase tracking-wide text-muted">Resource reference</p><p className="mt-1 break-all font-mono text-foreground">{log.resourceId}</p></div> : null}
-              <div><p className="font-bold uppercase tracking-wide text-muted">Request reference</p><p className="mt-1 break-all font-mono text-foreground">{log.requestId || "Not recorded for this event"}</p></div>
+              {log.resourceId ? <div><p className="font-bold uppercase tracking-wide text-muted">Resource reference</p><div className="mt-1 flex items-start gap-2"><p className="min-w-0 break-all font-mono text-foreground">{log.resourceId}</p><button type="button" onClick={() => void copyReference("Resource reference", log.resourceId!)} aria-label="Copy resource reference" title="Copy resource reference" className="shrink-0 rounded p-1 text-muted hover:bg-white hover:text-brand"><Copy className="h-3.5 w-3.5" /></button></div></div> : null}
+              <div><p className="font-bold uppercase tracking-wide text-muted">Request reference</p>{log.requestId ? <div className="mt-1 flex items-start gap-2"><p className="min-w-0 break-all font-mono text-foreground">{log.requestId}</p><button type="button" onClick={() => void copyReference("Request reference", log.requestId!)} aria-label="Copy request reference" title="Copy request reference" className="shrink-0 rounded p-1 text-muted hover:bg-white hover:text-brand"><Copy className="h-3.5 w-3.5" /></button></div> : <p className="mt-1 text-foreground">Not recorded for this event</p>}</div>
               {log.details ? <div className="sm:col-span-2 lg:col-span-4"><p className="font-bold uppercase tracking-wide text-muted">Sanitized event context</p><p className="mt-1 break-words text-foreground">{log.details}</p></div> : null}
             </div> : null}
           </article>;
@@ -198,7 +219,7 @@ export default function AuditReportView(props: AuditReportViewProps) {
     </section>}
 
     <div className="grid gap-3 lg:grid-cols-2">
-      {props.summary ? <section className="border border-border bg-surface p-4 sm:p-5"><h2 className="flex items-center gap-2 text-sm font-bold text-foreground"><Activity className="h-4 w-4 text-brand" />Most frequent actions</h2><p className="mt-1 text-xs text-muted">Select an action to find its audit events.</p><div className="mt-4 divide-y divide-border">{props.summary.actionBreakdown.slice(0, 6).map((item) => <button key={`${item.category}-${item.action}-${item.summary}`} type="button" onClick={() => { props.setSchoolFilter("ALL"); props.setCategoryFilter(item.category); props.setOutcomeFilter("ALL"); props.setSelectedDay(null); props.setEventFilter({ events: item.events, eventPrefixes: item.eventPrefixes }); }} className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"><span className="min-w-0 truncate text-foreground">{item.summary}</span><span className="shrink-0 font-semibold tabular-nums text-muted">{item.count.toLocaleString()}</span></button>)}</div></section> : null}
+      {props.summary ? <section className="border border-border bg-surface p-4 sm:p-5"><h2 className="flex items-center gap-2 text-sm font-bold text-foreground"><Activity className="h-4 w-4 text-brand" />Most frequent actions</h2><p className="mt-1 text-xs text-muted">Select an action to find its audit events.</p><div className="mt-4 divide-y divide-border">{props.summary.actionBreakdown.slice(0, 6).map((item) => <button key={`${item.category}-${item.action}-${item.summary}`} type="button" onClick={() => { props.setSchoolFilter("ALL"); props.setCategoryFilter(item.category); props.setOutcomeFilter("ALL"); props.setSelectedDay(null); props.setEventFilter({ events: item.events, eventPrefixes: item.eventPrefixes, label: item.summary }); }} className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"><span className="min-w-0 truncate text-foreground">{item.summary}</span><span className="shrink-0 font-semibold tabular-nums text-muted">{item.count.toLocaleString()}</span></button>)}</div></section> : null}
       {props.summary ? <section className="border border-border bg-surface p-4 sm:p-5"><h2 className="flex items-center gap-2 text-sm font-bold text-foreground"><AlertTriangle className="h-4 w-4 text-amber-700" />Schools with no recorded events</h2><p className="mt-1 text-xs text-muted">No audit entries in the selected period; this is not a measure of school usage or health.</p><div className="mt-3 divide-y divide-border">{schools.filter((school) => school.eventCount === 0).slice(0, 6).map((school) => <button key={school.id} type="button" onClick={() => { props.setSchoolFilter(school.id); props.setPage(1); }} className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm hover:text-brand"><span className="min-w-0 truncate text-foreground">{school.name}</span><span className="shrink-0 text-xs text-muted">{school.status || "Status unknown"}</span></button>)}{props.summary.totals.schoolsWithoutEvents === 0 ? <p className="py-3 text-sm text-muted">All schools have at least one audit event in this period.</p> : null}</div></section> : null}
     </div>
 

@@ -2,6 +2,7 @@ export interface AuditLog {
   id: string;
   category: string;
   action: string;
+  event?: string;
   outcome: string;
   resourceType: string;
   resourceId?: string | null;

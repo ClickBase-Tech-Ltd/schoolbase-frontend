@@ -177,6 +177,7 @@ export default function SubscriptionsPageClient({
   const [savingCustomPayment, setSavingCustomPayment] = useState(false);
   const [sendingReceiptId, setSendingReceiptId] = useState<string | null>(null);
   const [sendingRenewalReminderId, setSendingRenewalReminderId] = useState<string | null>(null);
+  const [renewalReminderConfirmation, setRenewalReminderConfirmation] = useState<SubscriptionSchoolRecord | null>(null);
   const [currentTime, setCurrentTime] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<SubscriptionFeedback | null>(null);
   const [loadErrorDismissed, setLoadErrorDismissed] = useState(false);
@@ -251,7 +252,7 @@ export default function SubscriptionsPageClient({
     }
   };
 
-  const handleSendRenewalReminder = async (school: SubscriptionSchoolRecord) => {
+  const handleSendRenewalReminder = (school: SubscriptionSchoolRecord) => {
     const recipientCount = school.activeSchoolAdminCount;
     if (recipientCount < 1) {
       setFeedback({
@@ -274,11 +275,10 @@ export default function SubscriptionsPageClient({
       return;
     }
 
-    const confirmed = window.confirm(
-      `Send a renewal reminder to ${recipientCount} active school administrator${recipientCount === 1 ? "" : "s"} at ${school.name}? A 24-hour cooldown starts with this attempt, even if an email cannot be delivered.`,
-    );
-    if (!confirmed) return;
+    setRenewalReminderConfirmation(school);
+  };
 
+  const sendRenewalReminder = async (school: SubscriptionSchoolRecord) => {
     setFeedback(null);
     setSendingRenewalReminderId(school.id);
     try {
@@ -770,6 +770,27 @@ export default function SubscriptionsPageClient({
         message={feedback?.message || loadError || ""}
         type={feedback?.type || "error"}
         confirmLabel={feedback?.type === "success" ? "Done" : "Okay"}
+      />
+      <ErrorModal
+        isOpen={Boolean(renewalReminderConfirmation)}
+        onClose={() => setRenewalReminderConfirmation(null)}
+        type="confirmation"
+        title="Send renewal reminder?"
+        message={renewalReminderConfirmation
+          ? `Send a renewal reminder to ${renewalReminderConfirmation.activeSchoolAdminCount} active school administrator${renewalReminderConfirmation.activeSchoolAdminCount === 1 ? "" : "s"} at ${renewalReminderConfirmation.name}? A 24-hour cooldown starts with this attempt, even if an email cannot be delivered.`
+          : ""}
+        action={{
+          label: "Cancel",
+          onClick: () => setRenewalReminderConfirmation(null),
+        }}
+        confirmLabel="Send reminder"
+        onConfirm={async () => {
+          if (!renewalReminderConfirmation) return false;
+          const school = renewalReminderConfirmation;
+          setRenewalReminderConfirmation(null);
+          await sendRenewalReminder(school);
+          return false;
+        }}
       />
       <style>{`@media print { @page { size: A4 landscape; margin: 14mm; } body * { visibility: hidden !important; } .subscription-revenue-print, .subscription-revenue-print * { visibility: visible !important; } .subscription-revenue-print { display: block !important; position: absolute; inset: 0 auto auto 0; width: 100%; background: #fff; color: #0f172a; z-index: 9999; font-size: 10px; } .no-print { display: none !important; } .subscription-revenue-print thead { display: table-header-group; } .subscription-revenue-print tr { break-inside: avoid; } }`}</style>
       <style>{`@keyframes support-page-pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgb(10 102 194 / .4) } 50% { opacity: .55; box-shadow: 0 0 0 7px rgb(10 102 194 / 0) } } @keyframes support-page-scan { from { transform: translateX(-100%) } to { transform: translateX(100%) } } .support-page-hero { position: relative; overflow: hidden; } .support-page-scan { position: absolute; inset: 0 auto 0 0; width: 33%; background: linear-gradient(to right, transparent, rgb(10 102 194 / .10), transparent); animation: support-page-scan 3.2s linear infinite; pointer-events: none; } .support-page-pulse { animation: support-page-pulse 0.9s ease-in-out infinite; }`}</style>
