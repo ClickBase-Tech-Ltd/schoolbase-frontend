@@ -65,6 +65,8 @@ function getActivityTitle(log: any) {
     PAYMENT_RECORDED: "Payment recorded",
     ATTENDANCE_RECORDED: "Attendance recorded",
     RESULTS_PUBLISHED: "Results published",
+    PUBLIC_RESULT_CHECK: "Public result access requested",
+    PUBLIC_RESULT_PDF_DOWNLOAD: "Public report card requested",
   };
 
   if (labels[raw]) return labels[raw];
@@ -106,6 +108,7 @@ function getActivityDetails(log: any) {
 interface ActivitySummary {
   totals: { events: number; schools: number; schoolsWithEvents: number; schoolsWithoutEvents: number; failedEvents: number; verificationEvents: number };
   schoolActivity: { id: string; name: string; eventCount: number; status?: string | null }[];
+  actionBreakdown?: { action: string; count: number }[];
 }
 
 function getSchoolInitials(name?: string) {
@@ -156,6 +159,12 @@ export default function PlatformOverviewPage() {
     trials: false,
     support: false,
   });
+  const publicResultChecks = activitySummary?.actionBreakdown
+    ?.filter((item) => item.action === "results.public_lookup")
+    .reduce((total, item) => total + item.count, 0) ?? 0;
+  const publicReportDownloads = activitySummary?.actionBreakdown
+    ?.filter((item) => item.action === "results.public_report_download")
+    .reduce((total, item) => total + item.count, 0) ?? 0;
 
   useEffect(() => {
     async function loadData() {
@@ -654,6 +663,16 @@ export default function PlatformOverviewPage() {
                       <div className="bg-rose-50 p-3"><p className="text-xl font-semibold text-rose-800">{activitySummary.totals.failedEvents.toLocaleString()}</p><p className="mt-1 text-[11px] text-muted">Failed or denied</p></div>
                       <div className="bg-[#f1f7f4] p-3"><p className="text-xl font-semibold text-foreground">{activitySummary.totals.schoolsWithEvents}</p><p className="mt-1 text-[11px] text-muted">Schools with events</p></div>
                       <div className="bg-[#fff7e8] p-3"><p className="text-xl font-semibold text-foreground">{activitySummary.totals.schoolsWithoutEvents}</p><p className="mt-1 text-[11px] text-muted">No events recorded</p></div>
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <Link href="/schoolbase-admin/audit?category=ACADEMICS&range=30D&search=Requested%20public%20result%20access" className="bg-indigo-50 p-3 transition hover:bg-indigo-100">
+                        <p className="text-xl font-semibold text-indigo-900">{publicResultChecks.toLocaleString()}</p>
+                        <p className="mt-1 text-[11px] text-indigo-800">Public result checks · 30 days</p>
+                      </Link>
+                      <Link href="/schoolbase-admin/audit?category=ACADEMICS&range=30D&search=Requested%20a%20public%20report%20card" className="bg-indigo-50 p-3 transition hover:bg-indigo-100">
+                        <p className="text-xl font-semibold text-indigo-900">{publicReportDownloads.toLocaleString()}</p>
+                        <p className="mt-1 text-[11px] text-indigo-800">Public report cards · 30 days</p>
+                      </Link>
                     </div>
                     {activitySummary.totals.schoolsWithoutEvents > 0 ? (
                       <div className="mt-4 border-t border-border pt-3">
