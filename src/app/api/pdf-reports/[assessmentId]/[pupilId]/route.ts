@@ -29,8 +29,9 @@ export async function GET(
     );
 
     if (!response.ok) {
+      const errorPayload = await response.json().catch(() => null);
       return NextResponse.json(
-        { error: `Backend returned ${response.status}` },
+        { error: errorPayload?.error || `Backend returned ${response.status}` },
         { status: response.status }
       );
     }
@@ -43,10 +44,10 @@ export async function GET(
         'Content-Disposition': response.headers.get('content-disposition') || `attachment; filename="report-${assessmentId}-${pupilId}.pdf"`,
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error downloading PDF:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to download PDF' },
+      { error: error instanceof Error ? error.message : 'Failed to download PDF' },
       { status: 500 }
     );
   }
