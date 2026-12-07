@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { getBackendUrl } from '@/lib/backend-url';
 import { Badge } from "@/components/ui/badge";
-import { FileText, User, Printer } from "lucide-react";
+import { FileText, User, Printer, Download } from "lucide-react";
 import { ReportCardViewer } from "./report-card-viewer";
 import { resolveFileUrl } from "@/lib/api-client";
 
@@ -42,6 +42,8 @@ export function AdminReportsTab({ assessmentId, pupils, status }: ReportsTabProp
   const [selectedPupilDetails, setSelectedPupilDetails] = useState<StudentDetails | null>(null);
   
   const [loadingPupilDetails, setLoadingPupilDetails] = useState(false);
+  const [preparingPdf, setPreparingPdf] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (pupils.length === 0) {
@@ -133,6 +135,34 @@ export function AdminReportsTab({ assessmentId, pupils, status }: ReportsTabProp
 
   const photoUrl = selectedPupilDetails ? resolveFileUrl(selectedPupilDetails.photoUrl, selectedPupilDetails.id) : null;
 
+  const handleSavePdf = async () => {
+    const reportCard = document.querySelector<HTMLElement>(".report-card-document");
+    if (!reportCard) {
+      setDownloadError("Wait for the report card preview to finish loading, then try again.");
+      return;
+    }
+
+    setPreparingPdf(true);
+    setDownloadError(null);
+    try {
+      await document.fonts.ready;
+      await Promise.all(
+        Array.from(reportCard.querySelectorAll("img")).map(async (image) => {
+          if (image.complete) return;
+          await new Promise<void>((resolve) => {
+            image.addEventListener("load", () => resolve(), { once: true });
+            image.addEventListener("error", () => resolve(), { once: true });
+          });
+        })
+      );
+      window.print();
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : "Unable to prepare the report card for PDF.");
+    } finally {
+      setPreparingPdf(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Student Selector and Details - Side by Side */}
@@ -203,16 +233,36 @@ export function AdminReportsTab({ assessmentId, pupils, status }: ReportsTabProp
                 {status === "PUBLISHED" && (
                   <Badge variant="success">Published</Badge>
                 )}
-                <Button
-                  variant="outline"
-                  onClick={() => window.print()}
-                  className="gap-2 whitespace-nowrap"
-                >
-                  <Printer className="w-4 h-4" />
-                  Print Report Card
-                </Button>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => window.print()}
+                    className="gap-2 whitespace-nowrap"
+                  >
+                    <Printer className="w-4 h-4" />
+                    Print Report Card
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={handleSavePdf}
+                    disabled={preparingPdf}
+                    className="gap-2 whitespace-nowrap"
+                    title="Opens the print dialog; choose Save as PDF for an exact match to the print preview."
+                  >
+                    <Download className="w-4 h-4" />
+                    {preparingPdf ? "Preparing..." : "Save as PDF"}
+                  </Button>
+                </div>
               </div>
             </div>
+            <p className="mt-3 text-right text-xs text-muted">
+              Choose “Save as PDF” in the print dialog to save the exact print-preview layout.
+            </p>
+            {downloadError ? (
+              <p role="alert" className="mt-3 text-right text-sm text-error">
+                {downloadError}
+              </p>
+            ) : null}
           </div>
         )}
 
