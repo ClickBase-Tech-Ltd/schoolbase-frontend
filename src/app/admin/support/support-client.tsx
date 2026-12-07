@@ -93,7 +93,7 @@ function attachmentUrl(url: string) {
   return /^https?:\/\//i.test(normalizedUrl) ? normalizedUrl : `${getBackendUrl()}${normalizedUrl.startsWith("/") ? "" : "/"}${normalizedUrl}`;
 }
 
-const SUPPORT_FAQS = [
+export const SUPPORT_FAQS = [
   {
     category: "Getting started",
     question: "How do I register a new student?",

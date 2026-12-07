@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MessageCircle, Paperclip, RefreshCw, Send } from "lucide-react";
+import { buildApiUrl } from "@/lib/api-client";
 
 type Attachment = { id: string; originalName: string; mimeType: string; size: number; url: string };
 type Message = { id: string; senderRole: string; senderName: string; body: string; createdAt: string; readAt?: string | null; attachments?: Attachment[] };
@@ -36,6 +37,7 @@ export default function PlatformSupportChatClient() {
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(true);
+  const [liveConnected, setLiveConnected] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -79,15 +81,24 @@ export default function PlatformSupportChatClient() {
 
   useEffect(() => { void Promise.resolve().then(loadConversations); }, [loadConversations]);
   useEffect(() => {
-    const timer = window.setInterval(() => { if (!document.hidden) void loadConversations(); }, 10000);
-    return () => window.clearInterval(timer);
-  }, [loadConversations]);
-  useEffect(() => {
     if (!selectedId) return;
     void Promise.resolve().then(() => loadConversation(selectedId));
-    const timer = window.setInterval(() => { if (!document.hidden) void loadConversation(selectedId, false); }, 5000);
-    return () => window.clearInterval(timer);
   }, [loadConversation, selectedId]);
+  useEffect(() => {
+    const eventUrl = buildApiUrl("/schoolbase-admin/api/support-chat/events")
+      .replace("/api/schoolbase-admin/api/", "/schoolbase-admin/api/");
+    const stream = new EventSource(eventUrl, { withCredentials: true });
+    stream.onopen = () => setLiveConnected(true);
+    stream.onerror = () => setLiveConnected(false);
+    stream.addEventListener("support-update", () => {
+      void loadConversations();
+      if (selectedId) void loadConversation(selectedId, false);
+    });
+    return () => {
+      stream.close();
+      setLiveConnected(false);
+    };
+  }, [loadConversation, loadConversations, selectedId]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [selected?.messages.length]);
 
   async function sendReply(event: FormEvent) {
@@ -139,7 +150,7 @@ export default function PlatformSupportChatClient() {
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.14em] text-brand"><MessageCircle className="h-4 w-4" /> In-app support</div>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">School conversations</h2>
-          <p className="mt-1 text-sm text-muted">{unreadTotal} unread customer {unreadTotal === 1 ? "message" : "messages"}</p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted"><span className={`h-2 w-2 rounded-full ${liveConnected ? "bg-emerald-500" : "bg-amber-500"}`} />{liveConnected ? "Live updates connected" : "Reconnecting…"} <span aria-hidden="true">·</span> {unreadTotal} unread customer {unreadTotal === 1 ? "message" : "messages"}</p>
         </div>
         <button type="button" onClick={() => void loadConversations()} className="inline-flex items-center justify-center gap-2 border border-border bg-surface px-3 py-2 text-sm font-semibold text-foreground hover:border-brand hover:text-brand"><RefreshCw className="h-4 w-4" /> Refresh</button>
       </header>

@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { LifeBuoy, Maximize2, MessageCircle, Minimize2, Paperclip, Send, X } from "lucide-react";
 import { playBellTone, playCloseTone, playOpenTone } from "@/lib/sounds";
+import { buildApiUrl } from "@/lib/api-client";
 
 type ChatAttachment = { id: string; originalName: string; mimeType: string; size: number; url: string };
 type ChatMessage = { id: string; senderRole: string; senderName: string; body: string; createdAt: string; readAt?: string | null; attachments?: ChatAttachment[] };
 type Conversation = { id: string; subject: string; status: string; lastMessageAt: string; unreadCount: number; messages: ChatMessage[] };
+type ChatIdentity = { name: string; email: string | null; role: string; schoolName: string };
 
 const topics = ["Student Records", "Fees & Payments", "Results", "Attendance", "Parents & Portal", "ID Card", "WhatsApp", "Account & Subscription", "Other"];
 const whatsappHref = "https://wa.me/2349032250338";
@@ -19,12 +21,14 @@ export default function SupportChatWidget() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [identity, setIdentity] = useState<ChatIdentity | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Conversation | null>(null);
   const [topic, setTopic] = useState("Other");
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [liveConnected, setLiveConnected] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -75,16 +79,41 @@ export default function SupportChatWidget() {
 
   useEffect(() => {
     void Promise.resolve().then(refreshList);
-    const timer = window.setInterval(() => { if (!document.hidden) void refreshList(); }, 20000);
-    return () => window.clearInterval(timer);
   }, [refreshList]);
 
   useEffect(() => {
     if (!open || !selectedId) return;
     void Promise.resolve().then(() => loadConversation(selectedId));
-    const timer = window.setInterval(() => { if (!document.hidden) void loadConversation(selectedId, false); }, 5000);
-    return () => window.clearInterval(timer);
   }, [loadConversation, open, selectedId]);
+
+  useEffect(() => {
+    if (!open || identity) return;
+    let active = true;
+    void fetch("/api/support/identity", { credentials: "include", cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to load account details.");
+        if (active) setIdentity(data as ChatIdentity);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : "Unable to load account details.");
+      });
+    return () => { active = false; };
+  }, [identity, open]);
+
+  useEffect(() => {
+    const stream = new EventSource(buildApiUrl("/support-chat/events"), { withCredentials: true });
+    stream.onopen = () => setLiveConnected(true);
+    stream.onerror = () => setLiveConnected(false);
+    stream.addEventListener("support-update", () => {
+      void refreshList();
+      if (open && selectedId) void loadConversation(selectedId, false);
+    });
+    return () => {
+      stream.close();
+      setLiveConnected(false);
+    };
+  }, [loadConversation, open, refreshList, selectedId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -180,7 +209,7 @@ export default function SupportChatWidget() {
           <header className="flex shrink-0 items-center justify-between border-b border-border bg-[#f3f9fe] px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand text-white"><LifeBuoy className="h-4.5 w-4.5" /></div>
-              <div className="min-w-0"><h2 className="truncate text-sm font-semibold text-foreground">SchoolBase Support</h2><p className="text-xs text-muted">We’re here to help.</p></div>
+              <div className="min-w-0"><h2 className="truncate text-sm font-semibold text-foreground">SchoolBase Support</h2><p className="flex items-center gap-1.5 text-xs text-muted"><span className={`h-1.5 w-1.5 rounded-full ${liveConnected ? "bg-emerald-500" : "bg-amber-500"}`} />{liveConnected ? "Live updates connected" : "Reconnecting to live chat…"}</p></div>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => { setSelectedId(null); setSelected(null); setDraft(""); setError(""); }} className="px-2 py-1.5 text-xs font-semibold text-brand hover:bg-white" aria-label="Start a new support conversation">New</button>
@@ -194,7 +223,7 @@ export default function SupportChatWidget() {
           {selected ? (
             <>
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-                <div className="min-w-0"><p className="truncate text-xs font-semibold text-foreground">{selected.subject}</p><p className="mt-0.5 text-[10px] uppercase tracking-wide text-muted">{selected.status.replaceAll("_", " ")}</p></div>
+                <div className="min-w-0"><p className="truncate text-xs font-semibold text-foreground">{selected.subject}</p><p className="mt-0.5 text-[10px] uppercase tracking-wide text-muted">{selected.status.replaceAll("_", " ")}</p><p className="mt-1 truncate text-[10px] text-muted">{selected.status === "WAITING_FOR_CUSTOMER" ? "Our team replied. Send a message if you need more help." : ["RESOLVED", "CLOSED"].includes(selected.status) ? "This conversation is complete. Reopen it to continue." : "Messages are saved here, so you can leave and return when our team replies."}</p></div>
                 {selected.status === "RESOLVED" || selected.status === "CLOSED" ? (
                   <button type="button" onClick={() => void changeStatus("OPEN")} className="shrink-0 border border-border px-2.5 py-1.5 text-xs font-semibold text-brand hover:bg-brand-light">Reopen</button>
                 ) : (
@@ -220,11 +249,19 @@ export default function SupportChatWidget() {
           ) : (
             <div className="flex-1 overflow-y-auto bg-background/70 p-4">
               <div className="border border-border bg-white p-4">
-                <h3 className="text-sm font-semibold text-foreground">How can we help you today?</h3>
-                <p className="mt-1 text-xs leading-5 text-muted">Choose a topic or start typing your message.</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {topics.map((item) => <button key={item} type="button" onClick={() => setTopic(item)} className={`border px-2.5 py-1.5 text-[10px] font-semibold ${topic === item ? "border-brand bg-brand text-white" : "border-border bg-background text-muted hover:border-brand hover:text-brand"}`}>{item}</button>)}
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"><LifeBuoy className="h-4 w-4" /></div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-foreground">{identity ? `Hello, ${identity.name.split(" ")[0]}` : "Welcome to SchoolBase Support"}</h3>
+                    <p className="mt-1 text-xs leading-5 text-muted">Tell us what you need help with. Your message is linked to your account and saved as a support conversation.</p>
+                    {identity ? <p className="mt-2 truncate text-[10px] font-medium text-muted">{identity.schoolName} · {identity.role.replaceAll("_", " ").toLowerCase()}{identity.email ? ` · ${identity.email}` : ""}</p> : null}
+                  </div>
                 </div>
+                <p className="mt-4 text-[10px] font-bold uppercase tracking-wide text-muted">Choose a topic</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {topics.map((item) => <button key={item} type="button" onClick={() => setTopic(item)} aria-pressed={topic === item} className={`border px-2.5 py-1.5 text-[10px] font-semibold transition ${topic === item ? "border-brand bg-brand text-white" : "border-border bg-background text-muted hover:border-brand hover:text-brand"}`}>{item}</button>)}
+                </div>
+                <p className="mt-3 text-[10px] leading-4 text-muted">Your message is saved to your support inbox, so you can leave and return when the team replies.</p>
               </div>
               {conversations.length ? (
                 <div className="mt-4 space-y-2">
@@ -232,6 +269,9 @@ export default function SupportChatWidget() {
                   {conversations.map((conversation) => <button key={conversation.id} type="button" onClick={() => { setSelectedId(conversation.id); void loadConversation(conversation.id); }} className="w-full border border-border bg-white p-3 text-left hover:border-brand/40"><span className="block truncate text-xs font-semibold text-foreground">{conversation.subject}</span><span className="mt-1 flex justify-between gap-2 text-[10px] text-muted"><span>{conversation.status.replaceAll("_", " ")}</span><span>{formatTime(conversation.lastMessageAt)}</span></span></button>)}
                 </div>
               ) : null}
+              <a href={whatsappHref} target="_blank" rel="noreferrer" className="mt-4 block border border-border bg-white p-3 text-xs text-muted hover:border-brand/40">
+                Prefer WhatsApp? <span className="font-semibold text-brand underline">Contact SchoolBase support</span>
+              </a>
             </div>
           )}
 
@@ -241,13 +281,13 @@ export default function SupportChatWidget() {
               {!selected ? <label className="mb-2 block text-[10px] font-semibold uppercase tracking-wide text-muted">Topic: {topic}</label> : null}
               {(canReply || !selected) && (
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <input ref={fileRef} type="file" multiple className="hidden" onChange={(event) => setFiles(Array.from(event.target.files || []))} />
+                  <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple className="hidden" onChange={(event) => setFiles(Array.from(event.target.files || []))} />
                   <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"><Paperclip className="h-3.5 w-3.5" /> Attach files</button>
                   {files.length ? <span className="max-w-[190px] truncate text-[10px] text-muted">{files.map((file) => file.name).join(", ")}</span> : null}
                 </div>
               )}
               <div className="flex items-end gap-2">
-                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} rows={2} maxLength={20000} placeholder="Type your message..." className="max-h-28 min-h-11 flex-1 resize-y border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand" aria-label="Type your support message" />
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={handleComposerKeyDown} rows={2} maxLength={20000} placeholder={selected ? "Reply to SchoolBase Support…" : "What can we help you with?"} className="max-h-28 min-h-11 flex-1 resize-y border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand" aria-label="Type your support message" />
                 <button type="submit" disabled={sending || (!draft.trim() && !files.length)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-brand text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50" aria-label="Send message">{sending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Send className="h-4 w-4" />}</button>
               </div>
               <a href={whatsappHref} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[10px] text-muted underline hover:text-brand">Prefer WhatsApp? Continue on WhatsApp</a>
