@@ -464,7 +464,6 @@ html[data-theme="dark"] .border-slate-100 {
     min-height: 0 !important;
     margin: 0 auto !important;
     break-inside: auto;
-    zoom: var(--report-card-print-scale, 1);
   }
 
   .report-card-content {

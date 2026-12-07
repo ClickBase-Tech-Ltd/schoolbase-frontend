@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getBackendUrl } from '@/lib/backend-url';
 
 interface ReportCardSubject {
@@ -159,7 +159,6 @@ export function ReportCardDocument({
   loadSchoolConfig = true,
 }: ReportCardDocumentProps) {
   const [schoolConfig, setSchoolConfig] = useState<SchoolConfig | null>(null);
-  const reportCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!loadSchoolConfig) return;
@@ -189,26 +188,6 @@ export function ReportCardDocument({
       active = false;
     };
   }, [loadSchoolConfig, reportCard?.school?.principalSignatureUrl, reportCard?.school?.principalName, reportCard?.principalRemark, reportCard?.teacherRemark]);
-
-  useEffect(() => {
-    const fitReportCardToPage = () => {
-      const reportCardElement = reportCardRef.current;
-      if (!reportCardElement) return;
-      const availableHeight = (286 * 96) / 25.4;
-      const fitScale = availableHeight / reportCardElement.getBoundingClientRect().height;
-      const scale = fitScale < 1 ? fitScale * 0.8 : 1;
-      reportCardElement.style.setProperty('--report-card-print-scale', String(scale));
-    };
-    const resetReportCardScale = () => {
-      reportCardRef.current?.style.removeProperty('--report-card-print-scale');
-    };
-    window.addEventListener('beforeprint', fitReportCardToPage);
-    window.addEventListener('afterprint', resetReportCardScale);
-    return () => {
-      window.removeEventListener('beforeprint', fitReportCardToPage);
-      window.removeEventListener('afterprint', resetReportCardScale);
-    };
-  }, []);
 
   const school = reportCard.school ?? {};
   const student = reportCard.student ?? {};
@@ -254,7 +233,7 @@ export function ReportCardDocument({
       ]);
 
   return (
-    <div ref={reportCardRef} className={`report-card-document mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%' }}>
+    <div className={`report-card-document mx-auto bg-white ${className ?? ''}`} style={{ width: '210mm', maxWidth: '100%' }}>
       <div className="report-card-content border border-gray-300 p-5 print:border-0" style={{ fontFamily: 'Arial, sans-serif' }}>
         <div className="report-card-header mb-4 border-b border-gray-800 pb-2 text-center">
           {school.logoUrl ? (
