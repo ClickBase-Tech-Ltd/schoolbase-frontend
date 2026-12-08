@@ -136,6 +136,21 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const normalizedReason = reason.trim();
+    if (normalizedReason.length < 8 || normalizedReason.length > 1000) {
+      setError('Provide an update reason between 8 and 1,000 characters.');
+      return;
+    }
+    if (!event.currentTarget.checkValidity()) {
+      const invalidField = event.currentTarget.querySelector(':invalid');
+      if (invalidField instanceof HTMLInputElement || invalidField instanceof HTMLSelectElement || invalidField instanceof HTMLTextAreaElement) {
+        setError(invalidField.validationMessage);
+        invalidField.focus();
+      } else {
+        setError('Review the required fields and correct any invalid values.');
+      }
+      return;
+    }
     if (accountRole === 'TEACHER' && !assignmentOptionsLoaded) {
       setError('Wait for the school classes and subjects to load before saving teacher assignments.');
       return;
@@ -156,7 +171,7 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
         credentials: 'include',
         body: (() => {
           const formData = new FormData();
-          const values: Record<string, string> = { firstName, middleName, lastName, email, phone, jobTitle, department, classification, employmentType, startDate, emergencyContactName, emergencyContactPhone, reason };
+          const values: Record<string, string> = { firstName, middleName, lastName, email, phone, jobTitle, department, classification, employmentType, startDate, emergencyContactName, emergencyContactPhone, reason: normalizedReason };
           if (employee && ['STAFF', 'TEACHER', 'BURSAR'].includes(employee.user.role)) values.role = accountRole;
           if (newPassword) values.password = newPassword;
           if (accountRole === 'TEACHER') {
@@ -208,18 +223,41 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
   }
 
   if (loading) return <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-muted">Loading staff profile…</main>;
-  if (error && !employee) return <main className="mx-auto max-w-5xl px-4 py-8"><div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div></main>;
+  if (error && !employee) {
+    return (
+      <main className="mx-auto max-w-5xl space-y-4 px-4 py-8">
+        <p className="text-sm text-muted">The staff profile could not be loaded.</p>
+        <Link href="/admin/staff" className="text-sm font-semibold text-brand hover:underline">Return to staff directory</Link>
+        <ErrorModal
+          isOpen
+          onClose={() => setError(null)}
+          title="Unable to load staff profile"
+          message={error}
+          type="error"
+          confirmLabel="Okay"
+        />
+      </main>
+    );
+  }
   if (!employee) return null;
 
   return (
     <main className="min-h-screen pb-12">
       <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-8 sm:py-8 lg:px-12">
         <ErrorModal
-          isOpen={Boolean(successMessage)}
+          isOpen={Boolean(successMessage) && !error}
           onClose={() => setSuccessMessage(null)}
           title={successTitle}
           message={successMessage || ''}
           type="success"
+          confirmLabel="Okay"
+        />
+        <ErrorModal
+          isOpen={Boolean(error)}
+          onClose={() => setError(null)}
+          title="Unable to update staff profile"
+          message={error || ''}
+          type="error"
           confirmLabel="Okay"
         />
         <header className="relative overflow-hidden border border-border bg-surface px-5 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-10">
@@ -237,15 +275,13 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
             <span className={`inline-flex w-fit border px-3 py-1.5 text-xs font-semibold ${employee.employmentStatus === 'ACTIVE' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-border bg-background text-muted'}`}>{employee.employmentStatus}</span>
           </div>
         </header>
-        {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
-        {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
 
         <div className="flex flex-wrap gap-1 border-b border-border" role="tablist" aria-label="Staff profile views">
           {([['DETAILS', 'Employment details'], ['HISTORY', 'History']] as const).map(([tab, label]) => <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`border-b-2 px-4 py-2.5 text-sm font-medium ${activeTab === tab ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-foreground'}`}>{label}{tab === 'HISTORY' ? ` (${employee.employmentEvents.length})` : ''}</button>)}
         </div>
 
         {activeTab === 'DETAILS' ? <>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form noValidate onSubmit={handleSubmit} className="space-y-6">
           <section className="space-y-4 border border-border bg-surface p-4 sm:p-6">
             <div><h2 className="text-lg font-semibold text-foreground">Personal details</h2><p className="mt-1 text-sm text-muted">Emergency contact details are restricted and excluded from the directory.</p></div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

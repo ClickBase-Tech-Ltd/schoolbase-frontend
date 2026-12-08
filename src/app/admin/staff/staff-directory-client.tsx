@@ -146,8 +146,6 @@ export default function StaffDirectoryClient() {
           </div>
         </header>
 
-        {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
-
         <section aria-label="Staff records" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <div className="inline-flex max-w-full overflow-x-auto border border-border bg-surface" role="tablist" aria-label="Staff records">
@@ -202,7 +200,7 @@ export default function StaffDirectoryClient() {
         </section>
       </div>
       <ErrorModal
-        isOpen={saved || Boolean(successMessage)}
+        isOpen={(saved || Boolean(successMessage)) && !error}
         onClose={() => {
           setSuccessMessage(null);
           if (saved) router.replace('/admin/staff', { scroll: false });
@@ -210,6 +208,14 @@ export default function StaffDirectoryClient() {
         title={saved ? 'Staff member registered' : successTitle}
         message={saved ? 'The employee record and school account were created or linked successfully.' : successMessage || ''}
         type="success"
+        confirmLabel="Okay"
+      />
+      <ErrorModal
+        isOpen={Boolean(error)}
+        onClose={() => setError(null)}
+        title="Staff action could not be completed"
+        message={error || ''}
+        type="error"
         confirmLabel="Okay"
       />
     </main>

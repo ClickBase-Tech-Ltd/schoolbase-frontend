@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ArrowLeft, Loader2, Upload, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ErrorModal } from '@/components/ui/error-modal';
 import { getBackendUrl } from '@/lib/backend-url';
 
 type LinkableUser = { id: string; name: string; email: string; role: string };
@@ -84,6 +85,16 @@ export default function StaffRegistrationClient({ requestedUserId = '' }: { requ
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!event.currentTarget.checkValidity()) {
+      const invalidField = event.currentTarget.querySelector(':invalid');
+      if (invalidField instanceof HTMLInputElement || invalidField instanceof HTMLSelectElement || invalidField instanceof HTMLTextAreaElement) {
+        setError(invalidField.validationMessage);
+        invalidField.focus();
+      } else {
+        setError('Review the required fields and correct any invalid values.');
+      }
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -130,9 +141,7 @@ export default function StaffRegistrationClient({ requestedUserId = '' }: { requ
           <div className="mt-3 flex items-start gap-3"><UserPlus className="mt-1 h-5 w-5 text-brand" /><div><h1 className="text-3xl font-semibold text-foreground">Register staff member</h1><p className="mt-1 text-sm text-muted">Create the employee record and school account together, or link an existing account.</p></div></div>
         </header>
 
-        {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form noValidate onSubmit={handleSubmit} className="space-y-6">
           <section className="space-y-4 border border-border bg-surface p-4 sm:p-6">
             <div><h2 className="text-lg font-semibold text-foreground">Personal details</h2><p className="mt-1 text-sm text-muted">Employee identity and contact information.</p></div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -184,6 +193,14 @@ export default function StaffRegistrationClient({ requestedUserId = '' }: { requ
           <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row"><Link href="/admin/staff" className="inline-flex h-11 items-center justify-center border border-border px-4 text-sm font-semibold text-foreground">Cancel</Link><Button type="submit" disabled={submitting || (accountMode === 'link' && (!userId || !confirmedAccount))} className="h-11 min-w-44 gap-2">{submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Registering…</> : 'Register staff member'}</Button></div>
         </form>
       </div>
+      <ErrorModal
+        isOpen={Boolean(error)}
+        onClose={() => setError(null)}
+        title="Staff registration could not be completed"
+        message={error || ''}
+        type="error"
+        confirmLabel="Okay"
+      />
     </main>
   );
 }
