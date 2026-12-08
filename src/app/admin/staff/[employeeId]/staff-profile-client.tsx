@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Loader2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ErrorModal } from '@/components/ui/error-modal';
 import { getBackendUrl } from '@/lib/backend-url';
 import { resolveFileUrl } from '@/lib/api-client';
 
@@ -70,7 +71,9 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [profileRefreshVersion, setProfileRefreshVersion] = useState(0);
+  const [successTitle, setSuccessTitle] = useState('Staff profile updated');
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!photoFile) {
@@ -112,7 +115,7 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
       .catch((loadError: unknown) => { if (active) setError(loadError instanceof Error ? loadError.message : 'Unable to load this staff profile.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [employeeId, notice]);
+  }, [employeeId, profileRefreshVersion]);
 
   useEffect(() => {
     if (accountRole !== 'TEACHER') return;
@@ -143,9 +146,10 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
     }
     const roleChanged = employee?.user.role !== accountRole;
     const emailChanged = employee?.user.email !== email.trim().toLowerCase();
+    const passwordChanged = Boolean(newPassword);
     setSaving(true);
     setError(null);
-    setNotice(null);
+    setSuccessMessage(null);
     try {
       const response = await fetch(`${getBackendUrl()}/api/admin/staff/${encodeURIComponent(employeeId)}`, {
         method: 'PATCH',
@@ -168,11 +172,15 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
       if (!response.ok) throw new Error(data?.error || 'Unable to update staff profile.');
       setEmployee((current) => current ? { ...current, ...data.employee } : current);
       setEmail(data.employee.user.email);
-      setNotice(roleChanged
+      setSuccessTitle(roleChanged || emailChanged || passwordChanged ? 'Staff account updated' : 'Staff profile updated');
+      setSuccessMessage(roleChanged
         ? 'Profile updated. The staff member must sign in again for their new account access to take effect.'
         : emailChanged
           ? 'Login email updated and recorded in staff history. The staff member must use the new email for their next sign-in.'
+          : passwordChanged
+            ? 'The staff member’s password was updated. They must use the new password for their next sign-in.'
           : 'Profile updated and history recorded.');
+      setProfileRefreshVersion((version) => version + 1);
       setReason('');
       setPhotoFile(null);
       setNewPassword('');
@@ -206,6 +214,14 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
   return (
     <main className="min-h-screen pb-12">
       <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-8 sm:py-8 lg:px-12">
+        <ErrorModal
+          isOpen={Boolean(successMessage)}
+          onClose={() => setSuccessMessage(null)}
+          title={successTitle}
+          message={successMessage || ''}
+          type="success"
+          confirmLabel="Okay"
+        />
         <header className="relative overflow-hidden border border-border bg-surface px-5 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-10">
           <div className="absolute right-0 top-0 h-full w-1/3 bg-brand-light/40 [clip-path:polygon(35%_0,100%_0,100%_100%,0_100%)]" />
           <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -221,9 +237,8 @@ export default function StaffProfileClient({ employeeId }: { employeeId: string 
             <span className={`inline-flex w-fit border px-3 py-1.5 text-xs font-semibold ${employee.employmentStatus === 'ACTIVE' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-border bg-background text-muted'}`}>{employee.employmentStatus}</span>
           </div>
         </header>
-
         {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
-        {notice ? <div role="status" className="border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{notice}</div> : null}
+        {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
 
         <div className="flex flex-wrap gap-1 border-b border-border" role="tablist" aria-label="Staff profile views">
           {([['DETAILS', 'Employment details'], ['HISTORY', 'History']] as const).map(([tab, label]) => <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`border-b-2 px-4 py-2.5 text-sm font-medium ${activeTab === tab ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-foreground'}`}>{label}{tab === 'HISTORY' ? ` (${employee.employmentEvents.length})` : ''}</button>)}

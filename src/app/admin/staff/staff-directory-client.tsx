@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, UserPlus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ErrorModal } from '@/components/ui/error-modal';
 import { getBackendUrl } from '@/lib/backend-url';
 import { resolveFileUrl } from '@/lib/api-client';
 
@@ -46,6 +47,8 @@ export default function StaffDirectoryClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
+  const [successTitle, setSuccessTitle] = useState('Staff record updated');
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -115,6 +118,8 @@ export default function StaffDirectoryClient() {
       } : employee));
       setReloadVersion((version) => version + 1);
       setError(null);
+      setSuccessTitle('Employment status updated');
+      setSuccessMessage(`${employee.firstName} ${employee.lastName} is now ${employmentStatus.toLowerCase()}. School account access has been updated.`);
     } catch (statusError: unknown) {
       setError(statusError instanceof Error ? statusError.message : 'Unable to update staff status.');
     }
@@ -141,7 +146,6 @@ export default function StaffDirectoryClient() {
           </div>
         </header>
 
-        {saved ? <div role="status" className="border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Staff record registered.</div> : null}
         {error ? <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{error}</div> : null}
 
         <section aria-label="Staff records" className="space-y-4">
@@ -197,6 +201,17 @@ export default function StaffDirectoryClient() {
           )}
         </section>
       </div>
+      <ErrorModal
+        isOpen={saved || Boolean(successMessage)}
+        onClose={() => {
+          setSuccessMessage(null);
+          if (saved) router.replace('/admin/staff', { scroll: false });
+        }}
+        title={saved ? 'Staff member registered' : successTitle}
+        message={saved ? 'The employee record and school account were created or linked successfully.' : successMessage || ''}
+        type="success"
+        confirmLabel="Okay"
+      />
     </main>
   );
 }
