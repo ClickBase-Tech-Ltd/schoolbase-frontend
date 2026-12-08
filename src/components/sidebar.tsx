@@ -134,6 +134,16 @@ export default function Sidebar({
   const pathname = usePathname();
   const [failedSchoolLogo, setFailedSchoolLogo] = useState<string | null>(null);
   const [communicationsUnread, setCommunicationsUnread] = useState(0);
+  const isPlatformAdminSidebar = logoHref.startsWith("/schoolbase-admin");
+  const sectionNames = [...new Set(navItems.map((item) => item.section).filter((section): section is string => Boolean(section)))];
+  const activeSection = navItems.find((item) => {
+    const itemActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+    const childActive = item.children?.some((child) => pathname === child.href || pathname.startsWith(`${child.href}/`));
+    return itemActive || childActive;
+  })?.section;
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(sectionNames.map((section) => [section, section === activeSection])),
+  );
   const resolvedSchoolLogo = school?.logoUrl ? resolveSchoolAssetUrl(school.logoUrl) : null;
   const schoolLogo = resolvedSchoolLogo && resolvedSchoolLogo !== failedSchoolLogo ? resolvedSchoolLogo : null;
   const schoolName = school?.name || "SchoolBase";
@@ -236,18 +246,40 @@ export default function Sidebar({
             ? communicationsUnread > 0 ? String(communicationsUnread > 99 ? "99+" : communicationsUnread) : null
             : badge;
 
+          const sectionExpanded = !isPlatformAdminSidebar || !sectionLabel || expandedSections[sectionLabel] === true;
+
           return (
             <div key={href}>
               {showSection ? (
-                <div className="px-2 pb-2 pt-4 text-[10px] font-bold uppercase tracking-[.18em] text-muted first:pt-0">
-                  {sectionLabel}
-                </div>
+                isPlatformAdminSidebar ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!sectionLabel) return;
+                      setExpandedSections((current) => ({ ...current, [sectionLabel]: !current[sectionLabel] }));
+                    }}
+                    aria-expanded={sectionExpanded}
+                    className="flex w-full items-center justify-between px-2 pb-2 pt-4 text-left text-[10px] font-bold uppercase tracking-[.18em] text-muted transition hover:text-foreground first:pt-0"
+                  >
+                    {sectionLabel}
+                    <span aria-hidden="true" className="text-sm leading-none">{sectionExpanded ? "−" : "+"}</span>
+                  </button>
+                ) : (
+                  <div className="px-2 pb-2 pt-4 text-[10px] font-bold uppercase tracking-[.18em] text-muted first:pt-0">
+                    {sectionLabel}
+                  </div>
+                )
               ) : null}
-              <div>
+              <div hidden={!sectionExpanded}>
                 <Link
                   href={href}
                   data-assistant-target={href}
-                  onClick={handleNavClick}
+                  onClick={() => {
+                    if (isPlatformAdminSidebar && sectionLabel) {
+                      setExpandedSections((current) => ({ ...current, [sectionLabel]: true }));
+                    }
+                    handleNavClick();
+                  }}
                   aria-current={isParentActive ? "page" : undefined}
                   className={`group relative flex cursor-pointer items-center gap-3 border-l-2 px-3 py-2.5 text-sm font-medium transition-colors ${
                     isParentActive

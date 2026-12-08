@@ -8,6 +8,7 @@ const portalCases = [
   ['/parent/invoices', 'PARENT'],
   ['/schoolbase-admin/audit', 'PLATFORM_ADMIN'],
   ['/country-admin', 'COUNTRY_REP'],
+  ['/country-admin/renewals', 'COUNTRY_REP'],
 ] as const;
 
 for (const [path, allowedRole] of portalCases) {

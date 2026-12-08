@@ -119,7 +119,7 @@ export default function CountryRepresentativesPage() {
       <header className="border border-border bg-surface p-6 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">Access management</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Country administrators</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">Invite trusted local administrators to support schools in a specific country. They can view school contact and onboarding details and respond to support requests in their assigned country, but cannot access platform administration, academic records, staff or pupil data, or billing.</p>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">Invite trusted local administrators to support schools in a specific country. They can view school contact and onboarding details, see read-only subscription plans and expiry dates, respond to support requests, and follow up on renewals in their assigned country. They cannot access platform administration, academic records, staff or pupil data, or billing controls.</p>
       </header>
 
       {error && <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}

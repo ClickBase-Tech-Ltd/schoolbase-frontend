@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, ClipboardCheck, LifeBuoy, Search, Send, Users, X } from "lucide-react";
+import { Building2, ClipboardCheck, CreditCard, LifeBuoy, Search, Send, Users, X } from "lucide-react";
 
 type CountryAdminSection = "overview" | "schools" | "support";
 type FollowUpStage = "NEW" | "CONTACTED" | "ONBOARDING" | "BLOCKED" | "OPERATIONAL";
@@ -299,9 +299,10 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
 
       {section === "overview" ? (
         <>
-          <section className="grid gap-4 md:grid-cols-3">
+          <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {[
               { href: "/country-admin/schools", title: "Schools & onboarding", description: "Review school contacts, setup progress, and onboarding needs.", icon: Building2 },
+              { href: "/country-admin/renewals", title: "Subscription renewals", description: "Track country schools with expired or soon-to-expire subscriptions and send renewal reminders.", icon: CreditCard },
               { href: "/country-admin/support", title: "Support inbox", description: `${dashboard?.summary.openSupport ?? 0} open requests need attention.`, icon: LifeBuoy },
               { href: "/country-admin/reports", title: "Country reports", description: "View country-only school, onboarding, and signup summaries.", icon: Users },
             ].map(({ href, title, description, icon: Icon }) => (
