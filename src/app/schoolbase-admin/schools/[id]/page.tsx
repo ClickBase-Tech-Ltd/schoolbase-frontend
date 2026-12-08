@@ -37,7 +37,7 @@ type SchoolDetail = {
   admissionsCapabilityEnabled?: boolean;
   admissionsEnabled?: boolean;
   tuitionFinancingParticipationEnabled?: boolean;
-  enabledPhases?: string[];
+  phasesInUse: string[];
   academicWorkflow?: {
     assessmentCount: number;
     resultRecordCount: number;
@@ -62,6 +62,14 @@ function formatDate(value?: string | null) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "Not recorded"
+    : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function formatPublishedDate(value?: string | null) {
+  if (!value) return "No results published";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "No results published"
     : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
@@ -245,9 +253,9 @@ export default async function Page({ params }: { params?: Record<string, string>
           accent="bg-emerald-50 text-emerald-700"
         />
         <ProfileMetric
-          label="Latest publication"
-          value={formatDate(school.academicWorkflow?.latestPublishedAt)}
-          detail="Most recent published result"
+          label="Latest results published"
+          value={formatPublishedDate(school.academicWorkflow?.latestPublishedAt)}
+          detail="Date of the latest published result record"
           icon={CalendarDays}
           accent="bg-violet-50 text-violet-700"
         />
@@ -280,13 +288,14 @@ export default async function Page({ params }: { params?: Record<string, string>
 
           <div className="mt-5 grid gap-3 border-t border-border pt-4 sm:grid-cols-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[.13em] text-muted">Enabled phases</p>
+              <p className="text-[10px] font-bold uppercase tracking-[.13em] text-muted">Phases in use</p>
+              <p className="mt-1 text-[10px] text-muted">Based on phases assigned to classes.</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {school.enabledPhases?.length
-                  ? school.enabledPhases.map((phase) => (
+                {school.phasesInUse.length
+                  ? school.phasesInUse.map((phase) => (
                     <span key={phase} className="border border-brand/15 bg-brand/5 px-2 py-1 text-xs font-semibold text-brand">{statusLabel(phase)}</span>
                   ))
-                  : <span className="text-sm text-muted">None recorded</span>}
+                  : <span className="text-sm text-muted">No classes using a school phase</span>}
               </div>
             </div>
             <div>
