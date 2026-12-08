@@ -49,7 +49,7 @@ type InsightSchool = {
   admissionsCapabilityEnabled: boolean;
   admissionsEnabled: boolean;
   tuitionFinancingParticipationEnabled: boolean;
-  enabledPhases: string[];
+  phasesInUse: string[];
   assessmentCount: number;
   resultRecordCount: number;
   publishedResultRecordCount: number;
@@ -273,10 +273,10 @@ function SchoolCard({ school }: { school: InsightSchool }) {
             <span className={`border px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${school.status === "ACTIVE" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
               {statusLabel(school.status)}
             </span>
-            {school.enabledPhases.map((phase) => (
+            {school.phasesInUse.map((phase) => (
               <span key={phase} className="border border-brand/15 bg-brand/5 px-2 py-1 text-[10px] font-semibold text-brand">{statusLabel(phase)}</span>
             ))}
-            {!school.enabledPhases.length ? <span className="text-xs text-muted">No phases configured</span> : null}
+            {!school.phasesInUse.length ? <span className="text-xs text-muted">No classes using a school phase</span> : null}
           </div>
         </div>
         <ChevronDown aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
@@ -557,15 +557,16 @@ export default function SchoolInsightsPage() {
           </div>
           <div className="mt-5 border-t border-border pt-4">
             <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-muted">
-              <Globe2 className="h-3.5 w-3.5" /> School phases
+              <Globe2 className="h-3.5 w-3.5" /> Phases in use
             </p>
+            <p className="mb-3 text-xs text-muted">Based on phases assigned to each school’s classes.</p>
             <div className="flex flex-wrap gap-2">
               {(data?.summary.phaseCounts ?? []).map(({ phase, count }) => (
                 <span key={phase} className="border border-brand/15 bg-brand/5 px-3 py-1.5 text-xs font-semibold text-brand">
-                  {statusLabel(phase)} <strong className="ml-1">{count}</strong>
+                  {statusLabel(phase)} <strong className="ml-1">{count} schools</strong>
                 </span>
               ))}
-              {data?.summary.phaseCounts.length === 0 ? <span className="text-sm text-muted">No phase configuration recorded.</span> : null}
+              {data?.summary.phaseCounts.length === 0 ? <span className="text-sm text-muted">No class phases are in use for these schools.</span> : null}
             </div>
           </div>
         </section>
