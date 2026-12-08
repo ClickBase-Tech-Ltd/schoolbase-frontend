@@ -11,6 +11,7 @@ import {
   Building2,
   CalendarRange,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Globe2,
@@ -28,8 +29,9 @@ import {
 type WorkflowMetric = {
   status: string;
   count: number;
-  averageCompletion: number | null;
-  latestPublishedAt: string | null;
+  resultCount?: number;
+  publishedResultCount?: number;
+  latestPublishedAt?: string | null;
 };
 
 type InsightSchool = {
@@ -48,7 +50,9 @@ type InsightSchool = {
   admissionsEnabled: boolean;
   tuitionFinancingParticipationEnabled: boolean;
   enabledPhases: string[];
-  resultSheets: number;
+  assessmentCount: number;
+  resultRecordCount: number;
+  publishedResultRecordCount: number;
   schoolCounts: {
     pupils: number;
     activePupils: number;
@@ -63,7 +67,7 @@ type InsightSchool = {
     academicYears: number;
     resultSheets: number;
   };
-  resultWorkflow: WorkflowMetric[];
+  assessmentWorkflow: WorkflowMetric[];
 };
 
 type SchoolCommunity = InsightSchool["schoolCounts"];
@@ -80,9 +84,10 @@ type InsightsResponse = {
       financingEnabled: number;
     };
     phaseCounts: Array<{ phase: string; count: number }>;
-    resultWorkflow: {
-      sheetCount: number;
-      averageCompletion: number | null;
+    academicWorkflow: {
+      assessmentCount: number;
+      resultRecordCount: number;
+      publishedResultRecordCount: number;
       latestPublishedAt: string | null;
       statuses: WorkflowMetric[];
     };
@@ -102,11 +107,6 @@ function formatDate(value: string | null) {
 
 function statusLabel(status: string) {
   return status.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function completionValue(value: number | null) {
-  if (value == null || !Number.isFinite(value)) return null;
-  return Math.max(0, Math.min(100, Math.round(value)));
 }
 
 function MetricCard({
@@ -179,17 +179,17 @@ function SettingIndicator({ label, enabled }: { label: string; enabled: boolean 
 
 function WorkflowList({ metrics }: { metrics: WorkflowMetric[] }) {
   if (!metrics.length) {
-    return <p className="text-sm text-muted">No result sheets have been recorded.</p>;
+    return <p className="text-sm text-muted">No assessments have been recorded.</p>;
   }
 
   const total = metrics.reduce((sum, metric) => sum + metric.count, 0);
   return (
     <div className="space-y-3">
-      <div className="flex h-2 overflow-hidden bg-background" aria-label="Result sheets by status">
+      <div className="flex h-2 overflow-hidden bg-background" aria-label="Assessments by workflow status">
         {metrics.map((metric, index) => (
           <span
             key={metric.status}
-            title={`${statusLabel(metric.status)}: ${metric.count}`}
+            title={`${statusLabel(metric.status)}: ${metric.count} assessments`}
             className={index % 2 === 0 ? "bg-brand" : "bg-sky-300"}
             style={{ width: `${total ? (metric.count / total) * 100 : 0}%` }}
           />
@@ -197,24 +197,17 @@ function WorkflowList({ metrics }: { metrics: WorkflowMetric[] }) {
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {metrics.map((metric) => {
-          const completion = completionValue(metric.averageCompletion);
           return (
             <div key={metric.status} className="border border-border bg-background p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-foreground">{statusLabel(metric.status)}</span>
-                <span className="text-sm font-bold text-foreground">{metric.count}</span>
+                <span className="text-sm font-bold text-foreground">{metric.count.toLocaleString()}</span>
               </div>
-              {completion != null ? (
-                <div className="mt-2">
-                  <div className="mb-1 flex justify-between text-[10px] text-muted">
-                    <span>Average completion</span>
-                    <span>{completion}%</span>
-                  </div>
-                  <div className="h-1.5 bg-border">
-                    <div className="h-full bg-brand transition-all" style={{ width: `${completion}%` }} />
-                  </div>
-                </div>
-              ) : null}
+              <p className="mt-1 text-[10px] text-muted">
+                {metric.resultCount == null
+                  ? `${metric.count.toLocaleString()} assessments`
+                  : `${metric.resultCount.toLocaleString()} result records · ${(metric.publishedResultCount ?? 0).toLocaleString()} published`}
+              </p>
             </div>
           );
         })}
@@ -267,79 +260,83 @@ function SchoolCard({ school }: { school: InsightSchool }) {
   ];
 
   return (
-    <article className="border border-border bg-surface p-4 shadow-sm sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <SchoolLogo school={school} />
-          <div className="min-w-0">
-            <Link
-              href={`/schoolbase-admin/schools/${encodeURIComponent(school.id)}`}
-              className="break-words font-semibold text-foreground transition hover:text-brand"
-            >
-              {school.name}
-            </Link>
-            <p className="mt-1 text-xs text-muted">
-              {school.country} <span aria-hidden="true">·</span> {school.currency} <span aria-hidden="true">·</span> {school.termCount} terms/year
+    <details className="group border border-border bg-surface shadow-sm">
+      <summary className="flex cursor-pointer list-none items-start gap-3 p-4 [&::-webkit-details-marker]:hidden sm:p-5">
+        <SchoolLogo school={school} />
+        <div className="min-w-0 flex-1">
+          <h3 className="break-words font-semibold text-foreground transition group-hover:text-brand">{school.name}</h3>
+          <p className="mt-1 text-xs text-muted">
+            {school.country} <span aria-hidden="true">·</span> {school.currency} <span aria-hidden="true">·</span> {school.termCount} terms/year
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="border border-border bg-background px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-foreground">{statusLabel(school.plan)}</span>
+            <span className={`border px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${school.status === "ACTIVE" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
+              {statusLabel(school.status)}
+            </span>
+            {school.enabledPhases.map((phase) => (
+              <span key={phase} className="border border-brand/15 bg-brand/5 px-2 py-1 text-[10px] font-semibold text-brand">{statusLabel(phase)}</span>
+            ))}
+            {!school.enabledPhases.length ? <span className="text-xs text-muted">No phases configured</span> : null}
+          </div>
+        </div>
+        <ChevronDown aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+
+      <div className="border-t border-border px-4 pb-4 sm:px-5 sm:pb-5">
+        <div className="flex justify-end pt-3">
+          <Link
+            href={`/schoolbase-admin/schools/${encodeURIComponent(school.id)}`}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"
+          >
+            View profile <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 pt-4 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9">
+          {footprint.map(({ label, value, detail, icon: Icon }) => (
+            <div key={label} className="flex min-w-0 items-center gap-2 bg-background px-2.5 py-2">
+              <Icon className="h-3.5 w-3.5 shrink-0 text-muted" />
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+                <p className="truncate text-sm font-bold text-foreground" title={`${value} ${detail}`}>{value}</p>
+                <p className="truncate text-[10px] text-muted">{detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5 grid gap-5 border-t border-border pt-4 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-muted">
+              <Settings2 className="h-3.5 w-3.5" /> Saved configuration
             </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <span className="border border-border bg-background px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-foreground">{statusLabel(school.plan)}</span>
-              <span className={`border px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${school.status === "ACTIVE" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-                {statusLabel(school.status)}
+            <div className="grid gap-2 sm:grid-cols-2">
+              <SettingIndicator label="Website" enabled={school.websiteEnabled} />
+              <SettingIndicator label="Admissions" enabled={school.admissionsEnabled} />
+              <SettingIndicator label="Financing" enabled={school.tuitionFinancingParticipationEnabled} />
+              <SettingIndicator label="Show positions" enabled={school.showPositions} />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Admissions capability: {school.admissionsCapabilityEnabled ? "available" : "not available"}
+            </p>
+          </div>
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-muted">
+                <BookOpenCheck className="h-3.5 w-3.5" /> Academic workflow
+              </p>
+              <span className="text-right text-xs font-semibold text-foreground">
+                {school.assessmentCount.toLocaleString()} assessments
+                <span className="block text-[10px] font-normal text-muted">
+                  {school.resultRecordCount.toLocaleString()} result records · {school.publishedResultRecordCount.toLocaleString()} published
+                </span>
               </span>
-              {school.enabledPhases.map((phase) => (
-                <span key={phase} className="border border-brand/15 bg-brand/5 px-2 py-1 text-[10px] font-semibold text-brand">{statusLabel(phase)}</span>
-              ))}
-              {!school.enabledPhases.length ? <span className="text-xs text-muted">No phases configured</span> : null}
             </div>
+            <WorkflowList metrics={school.assessmentWorkflow} />
           </div>
         </div>
-        <Link
-          href={`/schoolbase-admin/schools/${encodeURIComponent(school.id)}`}
-          className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-semibold text-brand hover:underline"
-        >
-          View profile <ArrowRight className="h-4 w-4" />
-        </Link>
       </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9">
-        {footprint.map(({ label, value, detail, icon: Icon }) => (
-          <div key={label} className="flex min-w-0 items-center gap-2 bg-background px-2.5 py-2">
-            <Icon className="h-3.5 w-3.5 shrink-0 text-muted" />
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-              <p className="truncate text-sm font-bold text-foreground" title={`${value} ${detail}`}>{value}</p>
-              <p className="truncate text-[10px] text-muted">{detail}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-5 grid gap-5 border-t border-border pt-4 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-        <div>
-          <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-muted">
-            <Settings2 className="h-3.5 w-3.5" /> Saved configuration
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <SettingIndicator label="Website" enabled={school.websiteEnabled} />
-            <SettingIndicator label="Admissions" enabled={school.admissionsEnabled} />
-            <SettingIndicator label="Financing" enabled={school.tuitionFinancingParticipationEnabled} />
-            <SettingIndicator label="Show positions" enabled={school.showPositions} />
-          </div>
-          <p className="mt-2 text-xs text-muted">
-            Admissions capability: {school.admissionsCapabilityEnabled ? "available" : "not available"}
-          </p>
-        </div>
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-muted">
-              <BookOpenCheck className="h-3.5 w-3.5" /> Academic workflow
-            </p>
-            <span className="text-xs font-semibold text-foreground">{school.resultSheets} result sheets</span>
-          </div>
-          <WorkflowList metrics={school.resultWorkflow} />
-        </div>
-      </div>
-    </article>
+    </details>
   );
 }
 
@@ -408,7 +405,7 @@ export default function SchoolInsightsPage() {
   const totalSchools = data?.summary.schoolCount ?? 0;
   const community = data?.summary.schoolCommunity;
   const configuration = data?.summary.configuration;
-  const workflow = data?.summary.resultWorkflow;
+  const workflow = data?.summary.academicWorkflow;
   const hasFilters = Boolean(searchInput.trim() || country || status !== "ALL");
 
   const setFilterLoading = () => setLoading(true);
@@ -499,9 +496,9 @@ export default function SchoolInsightsPage() {
           accent="bg-amber-50 text-amber-700"
         />
         <MetricCard
-          label="Result sheets"
-          value={workflow?.sheetCount ?? "—"}
-          detail={`${completionValue(workflow?.averageCompletion ?? null) == null ? "No completion data" : `${completionValue(workflow?.averageCompletion ?? null)}% average completion`} · latest ${formatDate(workflow?.latestPublishedAt ?? null)}`}
+          label="Result records"
+          value={workflow?.resultRecordCount.toLocaleString() ?? "—"}
+          detail={`${workflow?.publishedResultRecordCount.toLocaleString() ?? "—"} published · ${workflow?.assessmentCount.toLocaleString() ?? "—"} assessments`}
           icon={BookOpenCheck}
           accent="bg-sky-50 text-sky-700"
         />
@@ -581,18 +578,27 @@ export default function SchoolInsightsPage() {
               </span>
               <div>
                 <h2 className="font-semibold text-foreground">Academic workflow</h2>
-                <p className="mt-1 text-sm leading-5 text-muted">Result-sheet progress aggregated across matching schools.</p>
+                <p className="mt-1 text-sm leading-5 text-muted">Assessment progress and saved result records aggregated across matching schools.</p>
               </div>
             </div>
             <span className="border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground">
-              {completionValue(workflow?.averageCompletion ?? null) == null ? "No completion data" : `${completionValue(workflow?.averageCompletion ?? null)}% avg. completion`}
+              {workflow?.assessmentCount.toLocaleString() ?? "—"} assessments
             </span>
           </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-xs">
+            <span className="border border-border bg-background px-3 py-2 text-foreground">
+              <strong>{workflow?.resultRecordCount.toLocaleString() ?? "—"}</strong> result records
+            </span>
+            <span className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800">
+              <strong>{workflow?.publishedResultRecordCount.toLocaleString() ?? "—"}</strong> published records
+            </span>
+          </div>
+          <p className="mt-4 text-[10px] font-bold uppercase tracking-[.13em] text-muted">Assessments by workflow status</p>
           <div className="mt-5">
             <WorkflowList metrics={workflow?.statuses ?? []} />
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted">
-            <span>Latest published result: {formatDate(workflow?.latestPublishedAt ?? null)}</span>
+            <span>Latest published result record: {formatDate(workflow?.latestPublishedAt ?? null)}</span>
             <span>No pupil marks or individual records shown</span>
           </div>
         </section>
