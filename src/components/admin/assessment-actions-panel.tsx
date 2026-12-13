@@ -227,6 +227,26 @@ export function AssessmentActionsPanel({
           typeof issue?.message === 'string'
       )
     : [];
+  const validationBlockerFields = new Set(
+    (validationResult?.blockers ?? []).map((issue) => issue.field)
+  );
+  const validationNextSteps = [
+    validationBlockerFields.has('electiveParticipation')
+      ? 'Marking a subject as elective sets its class policy only. In Scores > Subject participation, open each elective and record every pupil as taking or not taking.'
+      : null,
+    validationBlockerFields.has('subjectCoverage') || validationBlockerFields.has('coreParticipation')
+      ? 'Have the assigned teachers enter the missing core subject results in their score-entry screen.'
+      : null,
+    validationBlockerFields.has('totalScores')
+      ? 'Have teachers complete the missing component scores before calculating results.'
+      : null,
+    validationBlockerFields.has('grades')
+      ? 'After score entry is complete, run Calculate Grades.'
+      : null,
+    validationBlockerFields.has('positions')
+      ? 'Then run Calculate Positions and validate again.'
+      : null,
+  ].filter((step): step is string => step !== null);
 
   const modalMessage = message?.text ?? (
     validationResult
@@ -234,7 +254,10 @@ export function AssessmentActionsPanel({
         ? validationWarnings.length > 0
           ? `The results passed critical checks with ${validationWarnings.length} coverage review note${validationWarnings.length === 1 ? '' : 's'}. Unrecorded pupils or subjects may be intentional; review the details before approval. These notes do not block approval.`
           : 'Validation passed. The assessment is ready for the next step.'
-        : 'This assessment is not ready yet. Please ask teachers to complete the pending steps below before results can proceed.'
+        : [
+            'This assessment is not ready yet. Complete the steps below, then validate again.',
+            ...validationNextSteps,
+          ].join(' ')
       : ''
   );
 
