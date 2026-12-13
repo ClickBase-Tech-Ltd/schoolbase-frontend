@@ -1294,19 +1294,22 @@ export default function StudentsPageClient({ pupils, classes }: { pupils: any[];
       ) : null}
 
       {isImportModalOpen ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-4">
           <style>{`
             @keyframes students_import_modal_enter { from { transform: translateX(36px) scale(.98); opacity: 0 } to { transform: translateX(0) scale(1); opacity: 1 } }
           `}</style>
 
           <div
-            className="w-full max-w-2xl overflow-hidden rounded-md border border-border bg-surface shadow-[0_16px_50px_rgba(10,102,194,0.16)]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-import-title"
+            className="flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-border bg-surface shadow-[0_16px_50px_rgba(10,102,194,0.16)]"
             style={{ animation: `students_import_modal_enter 320ms cubic-bezier(.2,.9,.2,1)` }}
           >
-            <div className="border-b border-border bg-brand/10 px-4 py-4 sm:px-6 sm:py-5">
+            <div className="shrink-0 border-b border-border bg-brand/10 px-4 py-4 sm:px-6 sm:py-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-foreground">Import students from CSV</h2>
+                  <h2 id="student-import-title" className="text-2xl font-bold text-foreground">Import students from CSV</h2>
                   <p className="mt-1 text-sm text-muted">Upload a CSV file to add students without changing the existing manual registration flow.</p>
                 </div>
                 <button
@@ -1324,7 +1327,7 @@ export default function StudentsPageClient({ pupils, classes }: { pupils: any[];
               </div>
             </div>
 
-            <div className="space-y-5 px-4 py-4 sm:px-6 sm:py-6">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-6">
               <div className="rounded-md border border-border bg-background p-4 text-sm text-muted">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -1388,7 +1391,7 @@ export default function StudentsPageClient({ pupils, classes }: { pupils: any[];
               {importErrors.length > 0 ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
                   <p className="font-semibold">We found issues in the file.</p>
-                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                  <ul className="mt-2 max-h-36 list-disc space-y-1 overflow-y-auto overscroll-contain pl-5">
                     {importErrors.map((error) => (
                       <li key={error}>{error}</li>
                     ))}
@@ -1398,16 +1401,10 @@ export default function StudentsPageClient({ pupils, classes }: { pupils: any[];
 
               {importPreviewRows.length > 0 ? (
                 <div>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <h4 className="text-sm font-semibold text-foreground">Preview</h4>
-                    <Button type="button" onClick={handleConfirmImport} disabled={isImporting}>
-                      <Users className="h-4 w-4" aria-hidden="true" />
-                      {isImporting ? 'Importing...' : 'Import students'}
-                    </Button>
-                  </div>
-                  <div className="mt-3 overflow-hidden rounded-xl border border-border">
+                  <h4 className="text-sm font-semibold text-foreground">Preview</h4>
+                  <div className="mt-3 max-h-64 overflow-auto overscroll-contain rounded-xl border border-border">
                     <table className="min-w-full text-left text-sm">
-                      <thead className="bg-slate-50 text-muted">
+                      <thead className="sticky top-0 bg-slate-50 text-muted">
                         <tr>
                           <th className="px-3 py-2">Name</th>
                           <th className="px-3 py-2">Admission No.</th>
@@ -1428,6 +1425,16 @@ export default function StudentsPageClient({ pupils, classes }: { pupils: any[];
                 </div>
               ) : null}
             </div>
+
+            {importPreviewRows.length > 0 ? (
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3 sm:px-6">
+                <p className="text-sm text-muted">{importPreviewRows.length} students ready to import</p>
+                <Button type="button" onClick={handleConfirmImport} disabled={isImporting}>
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  {isImporting ? 'Importing...' : 'Import students'}
+                </Button>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
