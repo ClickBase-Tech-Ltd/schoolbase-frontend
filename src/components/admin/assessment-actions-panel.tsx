@@ -227,23 +227,33 @@ export function AssessmentActionsPanel({
           typeof issue?.message === 'string'
       )
     : [];
-  const validationBlockerFields = new Set(
-    (validationResult?.blockers ?? []).map((issue) => issue.field)
+  const validationReviewFields = new Set(
+    [
+      ...(validationResult?.blockers ?? []),
+      ...(validationResult?.warnings ?? []),
+      ...(validationResult?.errors ?? []),
+    ].map((issue) => issue.field)
   );
   const validationNextSteps = [
-    validationBlockerFields.has('electiveParticipation')
+    validationReviewFields.has('results') || validationReviewFields.has('studentCoverage')
+      ? 'Confirm that the pupils without result rows are intentionally excluded; the system will not create scores or zeroes for them.'
+      : null,
+    validationReviewFields.has('electiveParticipation')
       ? 'Marking a subject as elective sets its class policy only. In Scores > Subject participation, open each elective and record every pupil as taking or not taking.'
       : null,
-    validationBlockerFields.has('subjectCoverage') || validationBlockerFields.has('coreParticipation')
+    validationReviewFields.has('subjectCoverage')
       ? 'Have the assigned teachers enter the missing core subject results in their score-entry screen.'
       : null,
-    validationBlockerFields.has('totalScores')
+    validationReviewFields.has('coreParticipation')
+      ? 'Correct the core-subject participation records; core subjects cannot be marked as not taken.'
+      : null,
+    validationReviewFields.has('totalScores')
       ? 'Have teachers complete the missing component scores before calculating results.'
       : null,
-    validationBlockerFields.has('grades')
+    validationReviewFields.has('grades')
       ? 'After score entry is complete, run Calculate Grades.'
       : null,
-    validationBlockerFields.has('positions')
+    validationReviewFields.has('positions')
       ? 'Then run Calculate Positions and validate again.'
       : null,
   ].filter((step): step is string => step !== null);
@@ -252,7 +262,7 @@ export function AssessmentActionsPanel({
     validationResult
       ? validationResult.isValid
         ? validationWarnings.length > 0
-          ? `The results passed critical checks with ${validationWarnings.length} coverage review note${validationWarnings.length === 1 ? '' : 's'}. Unrecorded pupils or subjects may be intentional; review the details before approval. These notes do not block approval.`
+          ? `The results passed data-integrity checks with ${validationWarnings.length} review item${validationWarnings.length === 1 ? '' : 's'}. You may continue after reviewing; missing scores remain blank and can affect reported averages and positions.`
           : 'Validation passed. The assessment is ready for the next step.'
         : [
             'This assessment is not ready yet. Complete the steps below, then validate again.',
@@ -307,10 +317,10 @@ export function AssessmentActionsPanel({
         isOpen={showFeedbackModal}
         onClose={handleModalClose}
         type={modalType}
-        title={validationResult ? (validationResult.isValid ? (validationWarnings.length > 0 ? 'Validation Passed — Review Notes' : 'Validation Passed') : 'Pending Action Required') : (message?.type === 'success' ? 'Completed Successfully' : undefined)}
+        title={validationResult ? (validationResult.isValid ? (validationWarnings.length > 0 ? 'Validation Passed — Review Before Approval' : 'Validation Passed') : 'Pending Action Required') : (message?.type === 'success' ? 'Completed Successfully' : undefined)}
         message={modalMessage}
         details={modalDetails}
-        confirmLabel={validationResult && validationResult.isValid ? 'Understood' : (message?.type === 'success' ? 'Understood' : 'Review items')}
+        confirmLabel={validationResult && validationResult.isValid && validationWarnings.length > 0 ? 'I understand — continue' : (validationResult && validationResult.isValid ? 'Understood' : (message?.type === 'success' ? 'Understood' : 'Review items'))}
       />
 
       <ErrorModal
