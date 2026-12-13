@@ -2,9 +2,10 @@ import { getStaffSession } from "@/lib/auth";
 
 import { buildApiUrl } from "@/lib/api-client";
 
-export async function POST(
+async function forwardAssessmentAction(
   req: Request,
-  { params }: { params: Promise<{ id: string; action: string }> }
+  { params }: { params: Promise<{ id: string; action: string }> },
+  method: "POST" | "PATCH",
 ) {
   try {
     const session = await getStaffSession();
@@ -17,11 +18,13 @@ export async function POST(
     const response = await fetch(
       buildApiUrl(`/admin/assessments/${id}/${action}`),
       {
-        method: "POST",
+        method,
         headers: {
           "x-school-id": session.schoolId,
+          ...(method === "PATCH" ? { "Content-Type": "application/json" } : {}),
           cookie: req.headers.get('cookie') || '',
         },
+        ...(method === "PATCH" ? { body: await req.text() } : {}),
       }
     );
 
@@ -43,4 +46,18 @@ export async function POST(
     console.error("Error performing assessment action:", error);
     return Response.json({ error: "Action failed" }, { status: 500 });
   }
+}
+
+export async function POST(
+  req: Request,
+  context: { params: Promise<{ id: string; action: string }> }
+) {
+  return forwardAssessmentAction(req, context, "POST");
+}
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string; action: string }> }
+) {
+  return forwardAssessmentAction(req, context, "PATCH");
 }
