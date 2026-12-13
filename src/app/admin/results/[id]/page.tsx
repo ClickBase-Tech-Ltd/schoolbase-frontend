@@ -39,7 +39,9 @@ interface Assessment {
     phase: string;
   } | null;
   results: Array<{
+    classId?: string | null;
     pupilId: string;
+    subjectId?: string | null;
     caScore: number | null;
     testScore: number | null;
     examScore: number | null;
@@ -47,6 +49,7 @@ interface Assessment {
     scores?: string | null;
     grade: string | null;
     classPosition?: number | null;
+    participationStatus?: "ENROLLED" | "NOT_TAKING";
     lockedAt?: string | null;
     pupil: {
       id: string;
@@ -87,11 +90,23 @@ interface Assessment {
     }>;
   } | null;
   _count: { results: number };
+  participationClasses?: Array<{
+    id: string;
+    name: string;
+    arm?: string | null;
+    pupils: Array<{ id: string; firstName: string; lastName: string; admissionNo?: string | null }>;
+    subjectClasses: Array<{
+      subjectId: string;
+      isElective: boolean;
+      subject: { id: string; name: string };
+    }>;
+  }>;
 }
 
 interface SubjectScore {
   subjectId: string;
   totalScore: number | null;
+  participationStatus?: "ENROLLED" | "NOT_TAKING";
   partialScores: Array<{ name: string; score: number; maxScore: number }>;
 }
 
@@ -194,6 +209,7 @@ interface PupilBroadsheetRow {
 }
 
 interface ClassBroadsheetGroup {
+  classId: string;
   className: string;
   subjects: Array<{ subjectId: string; subjectName: string }>;
   pupils: PupilBroadsheetRow[];
@@ -246,16 +262,22 @@ export default function AssessmentDetailPage({
   const [saveModalType, setSaveModalType] = useState<"success" | "error">("success");
   const [saveModalTitle, setSaveModalTitle] = useState("Historical totals saved");
   const [saveModalMessage, setSaveModalMessage] = useState("");
+  const [participationSavingKey, setParticipationSavingKey] = useState<string | null>(null);
+  const [participationFeedback, setParticipationFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [workflowRevision, setWorkflowRevision] = useState(0);
 
-  const fetchAssessment = async () => {
+  const fetchAssessment = async (): Promise<boolean> => {
     try {
       setLoading(true);
       const response = await fetch(`/api/admin/results/${id}`);
       if (!response.ok) throw new Error("Failed to fetch assessment");
       const data = await response.json();
       setAssessment(data);
+      setError(null);
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -285,7 +307,9 @@ export default function AssessmentDetailPage({
       const data = await response.json();
       if (!response.ok) {
         if (response.status === 409) {
-          await fetchAssessment();
+          if (!(await fetchAssessment())) {
+            throw new Error("The assessment could not be renamed, and its latest state could not be loaded. Reload the page before continuing.");
+          }
         }
         throw new Error(data.error || "Failed to rename assessment.");
       }
@@ -317,6 +341,7 @@ export default function AssessmentDetailPage({
     const groups = new Map<
       string,
       {
+        classId: string;
         className: string;
         subjects: Map<string, string>;
         pupils: Map<
@@ -337,6 +362,7 @@ export default function AssessmentDetailPage({
       const className = result.pupil.class
         ? `${result.pupil.class.name}${result.pupil.class.arm ? ` ${result.pupil.class.arm}` : ''}`
         : 'Class not assigned';
+      const classId = result.pupil.class?.id ?? result.classId ?? `unassigned:${className}`;
 
       const subjectId = result.subjectRef?.id ?? null;
       const subjectName = result.subjectRef?.name || result.subject || 'General';
@@ -344,7 +370,8 @@ export default function AssessmentDetailPage({
       const isInactive =
         result.pupil.isActive === false || result.pupil.status?.trim().toUpperCase() === 'INACTIVE';
 
-      const group = groups.get(className) ?? {
+      const group = groups.get(classId) ?? {
+        classId,
         className,
         subjects: new Map(),
         pupils: new Map(),
@@ -365,7 +392,7 @@ export default function AssessmentDetailPage({
 
       pupil.resultsBySubject.set(subjectKey, result);
       group.pupils.set(result.pupilId, pupil);
-      groups.set(className, group);
+      groups.set(classId, group);
     });
 
     const classGroups = Array.from(groups.values())
@@ -381,17 +408,27 @@ export default function AssessmentDetailPage({
               const result = pupil.resultsBySubject.get(subject.subjectId);
               return {
                 subjectId: subject.subjectId,
-                totalScore: result ? resolveResultTotal(result) : null,
+                totalScore: result && result.participationStatus !== "NOT_TAKING" ? resolveResultTotal(result) : null,
+                participationStatus: result?.participationStatus,
                 partialScores: result ? getPartialScores(result, components) : [],
               };
             });
 
-            const totals = subjectScores
+            const classSubjectPolicy = assessment.participationClasses
+              ?.find((classRecord) => classRecord.id === group.classId)
+              ?.subjectClasses;
+            const coreTotals = subjectScores
+              .filter((score) => !classSubjectPolicy?.some((assignment) =>
+                assignment.isElective && (
+                  score.subjectId === `id:${assignment.subjectId}` ||
+                  score.subjectId === `name:${assignment.subject.name}`
+                )
+              ))
               .map((score) => score.totalScore)
               .filter((value): value is number => value !== null);
 
-            const total = totals.length > 0 ? totals.reduce((sum, value) => sum + value, 0) : null;
-            const average = totals.length > 0 ? total! / totals.length : null;
+            const total = coreTotals.length > 0 ? coreTotals.reduce((sum, value) => sum + value, 0) : null;
+            const average = coreTotals.length > 0 ? total! / coreTotals.length : null;
 
             return {
               pupilId: pupil.pupilId,
@@ -440,6 +477,7 @@ export default function AssessmentDetailPage({
             : null;
 
         return {
+          classId: group.classId,
           className: group.className,
           subjects,
           pupils,
@@ -509,6 +547,75 @@ export default function AssessmentDetailPage({
       setError(err instanceof Error ? err.message : "Failed to return to draft");
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const updateElectivePolicy = async (classId: string, subjectId: string, isElective: boolean) => {
+    const key = `${classId}:${subjectId}:policy`;
+    setParticipationSavingKey(key);
+    setParticipationFeedback(null);
+    try {
+      const response = await fetch(`/api/admin/assessments/${id}/subject-class-policy`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ classId, subjectId, isElective }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to update the subject policy.");
+      if (!(await fetchAssessment())) {
+        throw new Error("The subject policy was saved, but the assessment could not be refreshed. Reload the page before continuing.");
+      }
+      setWorkflowRevision((revision) => revision + 1);
+      setParticipationFeedback({
+        type: "success",
+        message: `${data.isElective ? "Elective" : "Core"} subject policy saved for this class. This curriculum setting applies to future assessments too.`,
+      });
+    } catch (policyError) {
+      setParticipationFeedback({
+        type: "error",
+        message: policyError instanceof Error ? policyError.message : "Unable to update the subject policy.",
+      });
+    } finally {
+      setParticipationSavingKey(null);
+    }
+  };
+
+  const updateSubjectParticipation = async (
+    classId: string,
+    pupilId: string,
+    subjectId: string,
+    participationStatus: "ENROLLED" | "NOT_TAKING",
+  ) => {
+    const key = `${classId}:${subjectId}:${pupilId}`;
+    setParticipationSavingKey(key);
+    setParticipationFeedback(null);
+    try {
+      const response = await fetch(`/api/admin/assessments/${id}/subject-participation`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ classId, pupilId, subjectId, participationStatus }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to update subject participation.");
+      if (!(await fetchAssessment())) {
+        throw new Error("Participation was saved, but the assessment could not be refreshed. Reload the page before continuing.");
+      }
+      setWorkflowRevision((revision) => revision + 1);
+      setParticipationFeedback({
+        type: "success",
+        message: participationStatus === "NOT_TAKING"
+          ? "The pupil is recorded as not taking this elective. This is not treated as a zero score."
+          : "The pupil is recorded as taking this subject. A result row is ready for marks.",
+      });
+    } catch (participationError) {
+      setParticipationFeedback({
+        type: "error",
+        message: participationError instanceof Error ? participationError.message : "Unable to update subject participation.",
+      });
+    } finally {
+      setParticipationSavingKey(null);
     }
   };
 
@@ -634,7 +741,9 @@ export default function AssessmentDetailPage({
   const reportSectionsClasses = Array.from(reportSectionsClassNames, ([classId, name]) => ({ classId, name }));
   const reportSectionsTermId = assessment.term.id;
   const pupils = Array.from(
-    new Map(assessment.results.map((r) => [r.pupil.id, r.pupil])).values()
+    new Map(assessment.results
+      .filter((result) => result.participationStatus !== "NOT_TAKING")
+      .map((r) => [r.pupil.id, r.pupil])).values()
   );
   const reportPupils = pupils.map((pupil) => ({
     ...pupil,
@@ -902,6 +1011,7 @@ export default function AssessmentDetailPage({
               )) : null}
             </div>
             <AssessmentActionsPanel
+              key={`${assessment.id}:${workflowRevision}`}
               assessmentId={id}
               status={assessment.status}
               schoolId={assessment.schoolId}
@@ -1126,6 +1236,120 @@ export default function AssessmentDetailPage({
       )}
 
       {/* Results Summary Table */}
+      {activeTab === "scores" && assessment.status === "DRAFT" && (assessment.participationClasses?.length ?? 0) > 0 && (
+        <section className="mt-6 space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6">
+          <div>
+            <h2 className="text-lg font-semibold">Subject participation</h2>
+            <p className="mt-1 max-w-4xl text-sm leading-6 text-muted">
+              Class positions use core subjects only. Mark optional subjects as electives, then explicitly confirm which pupils take each elective. A pupil marked “Not taking” is excluded from that subject and is not given a zero.
+            </p>
+          </div>
+          <div className="space-y-4">
+            {assessment.participationClasses?.map((classRecord) => (
+              <details key={classRecord.id} className="border border-border bg-background">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-foreground">
+                  {classRecord.name}{classRecord.arm ? ` ${classRecord.arm}` : ""} · {classRecord.subjectClasses.length} subject{classRecord.subjectClasses.length === 1 ? "" : "s"}
+                </summary>
+                <div className="divide-y divide-border border-t border-border">
+                  {classRecord.subjectClasses.map((assignment) => {
+                    const policyKey = `${classRecord.id}:${assignment.subjectId}:policy`;
+                    return (
+                      <div key={assignment.subjectId} className="space-y-3 p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <h3 className="font-medium text-foreground">{assignment.subject.name}</h3>
+                            <p className="text-xs text-muted">
+                              {assignment.isElective ? "Elective · excluded from overall class position" : "Core · included in overall class position"}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={Boolean(participationSavingKey)}
+                            onClick={() => updateElectivePolicy(classRecord.id, assignment.subjectId, !assignment.isElective)}
+                            className="h-9"
+                          >
+                            {participationSavingKey === policyKey
+                              ? "Saving…"
+                              : assignment.isElective ? "Mark as core" : "Mark as elective"}
+                          </Button>
+                        </div>
+                        {assignment.isElective ? (
+                          <details className="rounded border border-border bg-surface">
+                            <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-foreground">
+                              Review pupil participation ({classRecord.pupils.length})
+                            </summary>
+                            <div className="divide-y divide-border border-t border-border">
+                              {classRecord.pupils.map((pupil) => {
+                                const result = assessment.results.find((item) =>
+                                  item.pupilId === pupil.id &&
+                                  (item.subjectId === assignment.subjectId ||
+                                    (!item.subjectId && item.subject?.trim().toLowerCase() === assignment.subject.name.trim().toLowerCase()))
+                                );
+                                const participationStatus = result?.participationStatus ?? "UNCONFIRMED";
+                                const participationKey = `${classRecord.id}:${assignment.subjectId}:${pupil.id}`;
+                                const hasMarks = Boolean(result && (
+                                  [result.caScore, result.testScore, result.examScore, result.totalScore]
+                                    .some((score) => score !== null && score !== undefined) ||
+                                  result.scores
+                                ));
+                                return (
+                                  <div key={pupil.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
+                                    <div className="min-w-48">
+                                      <p className="text-sm font-medium text-foreground">{pupil.lastName} {pupil.firstName}</p>
+                                      <p className="text-xs text-muted">
+                                        {pupil.admissionNo ? `${pupil.admissionNo} · ` : ""}
+                                        {participationStatus === "NOT_TAKING"
+                                          ? "Not taking"
+                                          : participationStatus === "ENROLLED"
+                                            ? hasMarks ? "Taking · marks recorded" : "Taking · marks pending"
+                                            : "Participation not confirmed"}
+                                      </p>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                      {participationStatus !== "ENROLLED" ? (
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          disabled={Boolean(participationSavingKey)}
+                                          onClick={() => updateSubjectParticipation(classRecord.id, pupil.id, assignment.subjectId, "ENROLLED")}
+                                          className="h-8 text-xs"
+                                        >
+                                          {participationSavingKey === participationKey ? "Saving…" : "Confirm taking"}
+                                        </Button>
+                                      ) : null}
+                                      {participationStatus !== "NOT_TAKING" ? (
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          disabled={Boolean(participationSavingKey) || hasMarks}
+                                          title={hasMarks ? "This pupil already has marks. Review or clear them before changing participation." : undefined}
+                                          onClick={() => updateSubjectParticipation(classRecord.id, pupil.id, assignment.subjectId, "NOT_TAKING")}
+                                          className="h-8 text-xs"
+                                        >
+                                          {participationSavingKey === participationKey ? "Saving…" : "Mark not taking"}
+                                        </Button>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </details>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            ))}
+          </div>
+          <p className="text-xs leading-5 text-muted">
+            Elective classification is a class curriculum setting and carries forward to future assessments. Confirm every elective pupil before validation; enrolled pupils still need complete marks.
+          </p>
+        </section>
+      )}
+
       {activeTab === "scores" && broadsheetGroups.length > 0 && (
         <div className="mt-6 space-y-8">
           <h2 className="text-lg font-semibold">Scores Entered</h2>
@@ -1137,7 +1361,7 @@ export default function AssessmentDetailPage({
                     <p className="text-sm font-semibold text-brand">Class: {group.className}</p>
                     <p className="text-sm text-muted">{group.pupils.length} student{group.pupils.length === 1 ? "" : "s"}</p>
                   </div>
-                  <p className="text-sm text-muted">Totals and averages are calculated from stored subject scores.</p>
+                  <p className="text-sm text-muted">Overall totals, averages and class positions use core subjects. Electives are ranked within their own subject.</p>
                 </div>
               </div>
 
@@ -1153,9 +1377,9 @@ export default function AssessmentDetailPage({
                           {subject.subjectName}
                         </th>
                       ))}
-                      <th className="px-3 py-2 font-medium text-center sm:px-4">Total</th>
-                      <th className="px-3 py-2 font-medium text-center sm:px-4">Avg</th>
-                      <th className="px-3 py-2 font-medium text-center sm:px-4">Pos</th>
+                      <th className="px-3 py-2 font-medium text-center sm:px-4">Core total</th>
+                      <th className="px-3 py-2 font-medium text-center sm:px-4">Core avg</th>
+                      <th className="px-3 py-2 font-medium text-center sm:px-4">Core pos</th>
                       <th className="px-3 py-2 font-medium text-center sm:px-4">Grade</th>
                     </tr>
                   </thead>
@@ -1170,7 +1394,9 @@ export default function AssessmentDetailPage({
                         <td className="px-3 py-2 text-muted sm:px-4">{row.admissionNo ?? '—'}</td>
                         {row.subjectScores.map((score) => (
                           <td key={score.subjectId} className="px-3 py-2 text-center sm:px-4">
-                            {score.totalScore !== null ? (
+                            {score.participationStatus === "NOT_TAKING" ? (
+                              <span className="text-xs text-muted">Not taking</span>
+                            ) : score.totalScore !== null ? (
                               Math.round(score.totalScore)
                             ) : score.partialScores.length > 0 ? (
                               <span
@@ -1233,6 +1459,14 @@ export default function AssessmentDetailPage({
         message={saveModalMessage}
         type={saveModalType}
         confirmLabel={saveModalType === "success" ? "Done" : "Review"}
+      />
+      <ErrorModal
+        isOpen={Boolean(participationFeedback)}
+        onClose={() => setParticipationFeedback(null)}
+        title={participationFeedback?.type === "success" ? "Participation updated" : "Unable to update participation"}
+        message={participationFeedback?.message ?? ""}
+        type={participationFeedback?.type ?? "error"}
+        confirmLabel="Okay"
       />
 
       {/* Statistics Tab */}

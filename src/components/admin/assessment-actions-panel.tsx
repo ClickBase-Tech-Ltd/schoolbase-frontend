@@ -240,7 +240,7 @@ export function AssessmentActionsPanel({
 
   const modalDetails = validationIssues.length > 0
     ? validationIssues.map((issue) => {
-        const samples = issue.field === 'subjectCoverage'
+        const samples = issue.field === 'subjectCoverage' || issue.field === 'electiveParticipation' || issue.field === 'coreParticipation'
           ? (issue.details?.samples ?? []).flatMap((sample) =>
               sample.pupilName && sample.subjectName
                 ? [`${sample.pupilName} - ${sample.subjectName}`]
