@@ -303,6 +303,7 @@ export default function SchoolBaseAssistant({
   const pendingGreetingRef = useRef<string | null>(null);
   const greetedSpeechReplyRef = useRef<{ original: string; decorated: string } | null>(null);
   const seenPageCoachRoutesRef = useRef(new Set<string>());
+  const pageCoachDismissedRef = useRef<string | null>(null);
   const currentPageGuide = useMemo(
     () => activePageGuide ?? getPageGuide(pathname),
     [activePageGuide, pathname],
@@ -313,6 +314,10 @@ export default function SchoolBaseAssistant({
   const pageCoachStorageKey = portalRoot && userId && pathname
     ? `schoolbase-ai-page-coach:${portalRoot}:${userId}:${pathname}`
     : null;
+  const pageCoachDismissalStorageKey = portalRoot && userId
+    ? `schoolbase-ai-page-coach-dismissed:${portalRoot}:${userId}`
+    : null;
+  const pageCoachDismissalMemoryKey = pageCoachDismissalStorageKey ?? (portalRoot ? `${portalRoot}:anonymous` : null);
   const pageCoachMemoryKey = portalRoot && pathname
     ? pageCoachStorageKey ?? `${portalRoot}:${pathname}`
     : null;
@@ -1225,9 +1230,15 @@ export default function SchoolBaseAssistant({
   useEffect(() => {
     const memoryKey = pageCoachMemoryKey;
     let shouldShow = false;
-    if (memoryKey && !seenPageCoachRoutesRef.current.has(memoryKey)) {
+    if (memoryKey && pageCoachDismissedRef.current !== pageCoachDismissalMemoryKey && !seenPageCoachRoutesRef.current.has(memoryKey)) {
       let alreadySeen = false;
       try {
+        if (
+          pageCoachDismissalStorageKey !== null
+          && window.localStorage.getItem(pageCoachDismissalStorageKey) === "dismissed"
+        ) {
+          pageCoachDismissedRef.current = pageCoachDismissalMemoryKey;
+        }
         alreadySeen = pageCoachStorageKey !== null
           && window.localStorage.getItem(pageCoachStorageKey) === "seen";
       } catch (error) {
@@ -1235,7 +1246,7 @@ export default function SchoolBaseAssistant({
       }
 
       seenPageCoachRoutesRef.current.add(memoryKey);
-      shouldShow = !alreadySeen;
+      shouldShow = pageCoachDismissedRef.current !== pageCoachDismissalMemoryKey && !alreadySeen;
       if (shouldShow) {
         try {
           if (pageCoachStorageKey) window.localStorage.setItem(pageCoachStorageKey, "seen");
@@ -1246,7 +1257,19 @@ export default function SchoolBaseAssistant({
     }
     const frame = window.requestAnimationFrame(() => setPageCoachNudgeKey(shouldShow ? memoryKey : null));
     return () => window.cancelAnimationFrame(frame);
-  }, [pageCoachMemoryKey, pageCoachStorageKey]);
+  }, [pageCoachDismissalMemoryKey, pageCoachDismissalStorageKey, pageCoachMemoryKey, pageCoachStorageKey]);
+
+  const dismissPageCoach = useCallback(() => {
+    pageCoachDismissedRef.current = pageCoachDismissalMemoryKey;
+    setPageCoachNudgeKey(null);
+    try {
+      if (pageCoachDismissalStorageKey) {
+        window.localStorage.setItem(pageCoachDismissalStorageKey, "dismissed");
+      }
+    } catch (error) {
+      console.warn("Could not save the page-coach dismissal:", error);
+    }
+  }, [pageCoachDismissalMemoryKey, pageCoachDismissalStorageKey]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setPageTourIndex(null));
@@ -2281,7 +2304,7 @@ export default function SchoolBaseAssistant({
             <div className="mt-3 flex items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setPageCoachNudgeKey(null)}
+                onClick={dismissPageCoach}
                 className="rounded-lg px-2.5 py-2 text-xs font-medium text-muted hover:bg-background hover:text-foreground"
               >
                 Not now
