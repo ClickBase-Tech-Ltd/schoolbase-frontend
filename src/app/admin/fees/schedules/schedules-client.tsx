@@ -748,17 +748,17 @@ export default function FeeSchedulesPageClient({
 
       {/* Create Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 px-2 py-2 sm:px-4 sm:py-4">
           <style>{`
             @keyframes classes_modal_enter { from { transform: translateX(36px) scale(.98); opacity: 0 } to { transform: translateX(0) scale(1); opacity: 1 } }
             @keyframes classes_modal_exit  { from { transform: translateX(0) scale(1); opacity: 1 } to { transform: translateX(36px) scale(.98); opacity: 0 } }
           `}</style>
 
           <div
-            className="w-full max-w-2xl overflow-hidden rounded-md border border-border bg-surface shadow-[0_16px_50px_rgba(10,102,194,0.16)]"
+            className="flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-border bg-surface shadow-[0_16px_50px_rgba(10,102,194,0.16)] sm:max-h-[calc(100dvh-2rem)]"
             style={{ animation: `classes_modal_enter 320ms cubic-bezier(.2,.9,.2,1)` }}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-border/70 bg-brand/10 px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border/70 bg-brand/10 px-4 py-4 sm:px-6 sm:py-5">
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-brand">
                   <CalendarDays size={15} /> Academic operations
@@ -784,8 +784,9 @@ export default function FeeSchedulesPageClient({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-5 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
+                <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-foreground">Term *</label>
                   <select name="termId" required className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-brand">
@@ -882,9 +883,9 @@ export default function FeeSchedulesPageClient({
                   <input type="number" name="amount" required={createDraftItems.length === 0} readOnly={createDraftItems.length > 0} value={createDraftItems.length > 0 ? getDraftItemsTotal(createDraftItems) : createAmount} onChange={(e) => setCreateAmount(e.target.value)} min="0" step="0.01" placeholder={createDraftItems.length > 0 ? "Complete fee items to calculate" : "0.00"} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder-muted outline-none transition focus:border-brand read-only:bg-background" />
                   <p className="mt-1 text-xs text-muted">{createDraftItems.length > 0 ? "The schedule total is calculated from the fee items below." : "Enter a total or add itemized charges below."}</p>
                 </div>
-              </div>
+                </div>
 
-              <div className="space-y-3">
+                <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">Fee items</h3>
@@ -941,15 +942,16 @@ export default function FeeSchedulesPageClient({
                     </div>
                   ))
                 )}
+                </div>
+
+                {error && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+                    <p className="text-sm text-red-800">{error}</p>
+                  </div>
+                )}
               </div>
 
-              {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3">
-                  <p className="text-sm text-red-800">{error}</p>
-                </div>
-              )}
-
-              <div className="flex justify-end gap-3 border-t border-border pt-4">
+              <div className="flex shrink-0 justify-end gap-3 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
                 <button type="button" onClick={() => { playCloseTone(); setShowModal(false); setError(null); setCreateDraftItems([]); setCreateAmount(""); setCreateTarget(""); setCreatePhase(""); setCreateClassId(""); }} disabled={submitting} className="flex-1 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-background disabled:opacity-50">Cancel</button>
                 <button type="submit" disabled={submitting} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50">
                   {submitting ? (<><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />Creating...</>) : (<>Create Schedule</>)}
@@ -962,17 +964,17 @@ export default function FeeSchedulesPageClient({
 
       {/* Edit Modal */}
       {editingId && editFormData && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 px-2 py-2 sm:px-4 sm:py-4">
           <style>{`
             @keyframes classes_modal_enter { from { transform: translateX(36px) scale(.98); opacity: 0 } to { transform: translateX(0) scale(1); opacity: 1 } }
             @keyframes classes_modal_exit  { from { transform: translateX(0) scale(1); opacity: 1 } to { transform: translateX(36px) scale(.98); opacity: 0 } }
           `}</style>
 
           <div
-            className="w-full max-w-2xl overflow-hidden rounded-md border border-border bg-surface shadow-[0_16px_50px_rgba(10,102,194,0.16)]"
+            className="flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-border bg-surface shadow-[0_16px_50px_rgba(10,102,194,0.16)] sm:max-h-[calc(100dvh-2rem)]"
             style={{ animation: `classes_modal_enter 320ms cubic-bezier(.2,.9,.2,1)` }}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-border/70 bg-brand/10 px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border/70 bg-brand/10 px-4 py-4 sm:px-6 sm:py-5">
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-brand">
                   <CalendarDays size={15} /> Academic operations
@@ -998,25 +1000,26 @@ export default function FeeSchedulesPageClient({
               </button>
             </div>
 
-            {editScheduleContext && (
-              <div className="mx-4 mt-4 grid gap-3 rounded-md border border-border bg-background p-3 sm:mx-6 sm:mt-6 sm:grid-cols-3 sm:p-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-muted">Term</p>
-                  <p className="mt-2 text-sm font-semibold text-foreground">{editScheduleContext.termName}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-muted">Academic year</p>
-                  <p className="mt-2 text-sm font-semibold text-foreground">{editScheduleContext.academicYearName}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-muted">Applies to</p>
-                  <p className="mt-2 text-sm font-semibold text-foreground">{getEditTargetLabel()}</p>
-                </div>
-              </div>
-            )}
+            <form onSubmit={handleEditSubmit} noValidate aria-busy={editItemsLoading} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
+                {editScheduleContext && (
+                  <div className="grid gap-3 rounded-md border border-border bg-background p-3 sm:grid-cols-3 sm:p-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">Term</p>
+                      <p className="mt-2 text-sm font-semibold text-foreground">{editScheduleContext.termName}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">Academic year</p>
+                      <p className="mt-2 text-sm font-semibold text-foreground">{editScheduleContext.academicYearName}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">Applies to</p>
+                      <p className="mt-2 text-sm font-semibold text-foreground">{getEditTargetLabel()}</p>
+                    </div>
+                  </div>
+                )}
 
-            <form onSubmit={handleEditSubmit} noValidate aria-busy={editItemsLoading} className="space-y-5 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-6">
-              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-foreground">Target *</label>
                   <select
@@ -1116,9 +1119,9 @@ export default function FeeSchedulesPageClient({
                   />
                   <p className="mt-1 text-xs text-muted">{editDraftItems.length > 0 ? "The schedule total is calculated from the fee items below." : "Enter a total or add itemized charges below."}</p>
                 </div>
-              </div>
+                </div>
 
-              <div className="space-y-3">
+                <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">Fee items</h3>
@@ -1192,15 +1195,16 @@ export default function FeeSchedulesPageClient({
                     </div>
                   ))
                 )}
+                </div>
+
+                {editError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+                    <p className="text-sm text-red-800">{editError}</p>
+                  </div>
+                )}
               </div>
 
-              {editError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3">
-                  <p className="text-sm text-red-800">{editError}</p>
-                </div>
-              )}
-
-              <div className="flex gap-3 border-t border-border bg-surface/80 px-6 py-4">
+              <div className="flex shrink-0 gap-3 border-t border-border bg-surface/80 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
                 <button
                   type="button"
                   onClick={() => {
