@@ -1019,31 +1019,33 @@ export default function FeesPageClient({
         {/* Mobile Summary Cards hidden, using single grid layout above */}
 
         {/* Actions & Search Bar */}
-        <section className="border border-border bg-surface p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <section className="min-w-0 border border-border bg-surface p-3 sm:p-4">
+        <div className="grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
           {/* Buttons - Right */}
-          <div className="flex flex-wrap gap-2 items-center">
+          <div className="contents">
             {/* Animated Search Panel - slides out on same line */}
-            <div className={`overflow-hidden transition-all duration-300 ease-out flex-shrink-0 ${isSearchOpen ? "w-72 opacity-100 translate-x-0" : "w-0 opacity-0 translate-x-full"}`}>
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search by student name, invoice number, or class..."
-                value={searchQuery}
-                onChange={handleSearchChange}
-                className="w-full rounded-md border border-brand bg-background px-4 py-2 text-sm text-foreground placeholder-muted focus:outline-none focus:ring-2 focus:ring-brand/20"
-              />
-            </div>
+            {isSearchOpen ? (
+              <div className="col-span-2 min-w-0 overflow-hidden sm:col-span-1 sm:w-72 sm:flex-none">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="Search by student name, invoice number, or class..."
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  className="w-full min-w-0 rounded-md border border-brand bg-background px-3 py-2 text-sm text-foreground placeholder-muted focus:outline-none focus:ring-2 focus:ring-brand/20 sm:px-4"
+                />
+              </div>
+            ) : null}
             <Button
               type="button"
               variant="primary"
               onClick={() => setIsSearchOpen((open) => !open)}
               aria-label={isSearchOpen ? "Close search" : "Search invoices"}
               title={isSearchOpen ? "Close search" : "Search invoices"}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:py-2"
+              className="inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-brand px-2 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:w-auto sm:px-3 sm:py-2"
             >
-              <Search className="h-4 w-4" />
-              <span>{isSearchOpen ? "Close search" : "Search"}</span>
+              <Search className="h-4 w-4 shrink-0" />
+              <span>{isSearchOpen ? "Close" : "Search"}</span>
             </Button>
             <Button
               type="button"
@@ -1069,7 +1071,7 @@ export default function FeesPageClient({
                 setDuplicatesOnly(!duplicatesOnly);
                 setCurrentPage(1);
               }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-none sm:px-3 ${
+              className={`inline-flex h-9 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold shadow-none sm:px-3 ${
                 duplicateInvoiceIds.size > 0
                   ? "border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
                   : "border border-border bg-background text-muted"
@@ -1083,10 +1085,10 @@ export default function FeesPageClient({
                 {duplicateInvoiceIds.size}
               </span>
             </Button>
-            <form onSubmit={handleIssueBillsSubmit} className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-none">
-              <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground sm:flex-none">
+            <form onSubmit={handleIssueBillsSubmit} className="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-none">
+              <div className="col-span-2 flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground sm:flex-none">
                 <CalendarDays className="h-4 w-4 text-[#0A66C2]" />
-                <div className="flex min-w-0 items-center gap-1.5">
+                <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   <select
                     value={selectedAcademicYearId}
                     onChange={(e) => {
@@ -1124,13 +1126,13 @@ export default function FeesPageClient({
                 type="submit"
                 disabled={issuingBills}
                 variant="primary"
-                className="inline-flex items-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover"
+                className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-brand px-2 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:gap-2 sm:px-3 sm:text-sm"
               >
-                <ReceiptText className="h-4 w-4" />
-                <span>{issuingBills ? "Issuing bills..." : "Issue bills"}</span>
+                <ReceiptText className="h-4 w-4 shrink-0" />
+                <span className="truncate">{issuingBills ? "Issuing..." : "Issue bills"}</span>
               </Button>
               <label
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-background px-2 text-xs text-muted transition hover:border-brand hover:text-brand sm:h-auto sm:py-2"
+                className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-md border border-border bg-background px-1.5 text-[11px] text-muted transition hover:border-brand hover:text-brand sm:h-auto sm:gap-1.5 sm:px-2 sm:py-2 sm:text-xs"
                 title="Approve WhatsApp delivery to eligible guardians for this invoice run"
               >
                 <input
@@ -1144,29 +1146,29 @@ export default function FeesPageClient({
               </label>
             </form>
 
-            <form onSubmit={handleSendRemindersSubmit}>
+            <form onSubmit={handleSendRemindersSubmit} className="col-span-2 min-w-0 sm:col-span-1">
               <Button
                 type="submit"
                 disabled={sendingReminders}
                 variant="primary"
-                className="inline-flex items-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover"
+                className="inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:w-auto"
               >
-                <SendHorizonal className="h-4 w-4" />
-                <span>{sendingReminders ? "Sending reminders..." : "Send reminders"}</span>
+                <SendHorizonal className="h-4 w-4 shrink-0" />
+                <span className="truncate">{sendingReminders ? "Sending reminders..." : "Send reminders"}</span>
               </Button>
             </form>
 
-            {studentInvoiceRecovery}
+            <div className="col-span-2 min-w-0 sm:contents">{studentInvoiceRecovery}</div>
 
             <Button
               href={feeSchedulesHref}
               variant="primary"
               aria-label="Manage fee schedules"
               title="Manage fee schedules"
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:py-2"
+              className="col-span-2 inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:col-span-1 sm:h-auto sm:w-auto sm:py-2"
             >
               <ScrollText className="h-4 w-4" />
-              <span>Schedules</span>
+              <span>Fee schedules</span>
             </Button>
           </div>
         </div>
@@ -1363,8 +1365,8 @@ export default function FeesPageClient({
                         <p className="text-xs font-semibold text-foreground">{formatStatMoney(balance)}</p>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Link href={`${basePath}/${inv.id}`} aria-label={`View invoice for ${pupilFullName}`} title="View invoice" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-brand bg-brand px-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover">
+                    <div className="flex min-w-0 flex-wrap gap-2">
+                      <Link href={`${basePath}/${inv.id}`} aria-label={`View invoice for ${pupilFullName}`} title="View invoice" className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-md border border-brand bg-brand px-3 text-xs font-semibold text-white transition hover:bg-brand-hover">
                         <Eye className="h-3.5 w-3.5" />
                         <span>View</span>
                       </Link>
@@ -1376,7 +1378,7 @@ export default function FeesPageClient({
                             disabled={sendingReminderInvoiceId === inv.id}
                             aria-label={`Send reminder for ${pupilFullName}`}
                             title="Send reminder"
-                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-2.5 text-xs font-semibold text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-3 text-xs font-semibold text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <Bell className="h-3.5 w-3.5" />
                             <span>Remind</span>
@@ -1386,7 +1388,7 @@ export default function FeesPageClient({
                             onClick={() => selectInvoiceForPayment(inv)}
                             aria-label={`Record payment for ${pupilFullName}`}
                             title="Record payment"
-                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-2.5 text-xs font-semibold text-brand transition hover:bg-brand/5"
+                            className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-3 text-xs font-semibold text-brand transition hover:bg-brand/5"
                           >
                             <CreditCard className="h-3.5 w-3.5" />
                             <span>Payment</span>
