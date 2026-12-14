@@ -493,6 +493,18 @@ export default function SupportRequestsClient({
 
   const quickReplies = [
     {
+      label: "Welcome",
+      text: "Hello {schoolName} team,\n\nWelcome to SchoolBase! We’re glad to have you with us. If you have any questions or need help getting started, just reply here and our support team will be happy to help.",
+    },
+    {
+      label: "Welcome back",
+      text: "Hello {schoolName} team,\n\nWelcome back! We’re here to help you get the most out of SchoolBase. Let us know what you need assistance with.",
+    },
+    {
+      label: "Message received",
+      text: "Hello {schoolName} team,\n\nWe’ve received your message and our support team is looking into it. We’ll follow up here with an update.",
+    },
+    {
       label: "Need more details",
       text: "Thanks for reporting this. Could you please share a bit more detail about the issue, including screenshots, steps to reproduce, and the impact on your school operations?",
     },
@@ -515,6 +527,14 @@ export default function SupportRequestsClient({
     {
       label: "Escalated",
       text: "We have escalated this request to our technical team. You will receive an update as soon as we have more information.",
+    },
+    {
+      label: "Following up",
+      text: "Hello {schoolName} team,\n\nWe’re following up on your support request. Please let us know if the issue is still occurring or if you need any further assistance.",
+    },
+    {
+      label: "Anything else?",
+      text: "Is there anything else we can help you with? We’re happy to assist.",
     },
   ];
 
@@ -1025,7 +1045,14 @@ export default function SupportRequestsClient({
                         <button
                           key={template.label}
                           type="button"
-                          onClick={() => setReplyDrafts((current) => ({ ...current, [selectedRequest.id]: `${current[selectedRequest.id] ?? ""}${current[selectedRequest.id] ? "\n\n" : ""}${template.text}`.trim() }))}
+                          onClick={() => {
+                            const schoolName = selectedRequest.school?.name || "your school";
+                            const text = template.text.replaceAll("{schoolName}", schoolName);
+                            setReplyDrafts((current) => ({
+                              ...current,
+                              [selectedRequest.id]: `${current[selectedRequest.id] ?? ""}${current[selectedRequest.id] ? "\n\n" : ""}${text}`.trim(),
+                            }));
+                          }}
                           className="rounded-full border border-border bg-background px-3 py-1 text-xs text-muted transition hover:border-brand hover:text-brand"
                         >
                           {template.label}
