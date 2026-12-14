@@ -1040,10 +1040,10 @@ export default function FeesPageClient({
               onClick={() => setIsSearchOpen((open) => !open)}
               aria-label={isSearchOpen ? "Close search" : "Search invoices"}
               title={isSearchOpen ? "Close search" : "Search invoices"}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-brand p-0 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:w-auto sm:gap-2 sm:px-3 sm:py-2"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:py-2"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden sm:inline">{isSearchOpen ? "Close" : "Search"}</span>
+              <span>{isSearchOpen ? "Close search" : "Search"}</span>
             </Button>
             <Button
               type="button"
@@ -1127,8 +1127,7 @@ export default function FeesPageClient({
                 className="inline-flex items-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
                 <ReceiptText className="h-4 w-4" />
-                <span className="sm:hidden">{issuingBills ? "..." : "Issue"}</span>
-                <span className="hidden sm:inline">{issuingBills ? "Issuing..." : "Issue Bills"}</span>
+                <span>{issuingBills ? "Issuing bills..." : "Issue bills"}</span>
               </Button>
               <label
                 className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-background px-2 text-xs text-muted transition hover:border-brand hover:text-brand sm:h-auto sm:py-2"
@@ -1153,8 +1152,7 @@ export default function FeesPageClient({
                 className="inline-flex items-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
                 <SendHorizonal className="h-4 w-4" />
-                <span className="sm:hidden">{sendingReminders ? "..." : "Remind"}</span>
-                <span className="hidden sm:inline">{sendingReminders ? "Sending..." : "Send Reminders"}</span>
+                <span>{sendingReminders ? "Sending reminders..." : "Send reminders"}</span>
               </Button>
             </form>
 
@@ -1165,10 +1163,10 @@ export default function FeesPageClient({
               variant="primary"
               aria-label="Manage fee schedules"
               title="Manage fee schedules"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-brand p-0 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:w-auto sm:gap-2 sm:px-3 sm:py-2"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover sm:h-auto sm:py-2"
             >
               <ScrollText className="h-4 w-4" />
-              <span className="hidden sm:inline">Fee Schedules</span>
+              <span>Schedules</span>
             </Button>
           </div>
         </div>
@@ -1366,8 +1364,9 @@ export default function FeesPageClient({
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Link href={`${basePath}/${inv.id}`} aria-label={`View invoice for ${pupilFullName}`} title="View invoice" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-brand bg-brand text-white transition hover:bg-brand-hover">
+                      <Link href={`${basePath}/${inv.id}`} aria-label={`View invoice for ${pupilFullName}`} title="View invoice" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-brand bg-brand px-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover">
                         <Eye className="h-3.5 w-3.5" />
+                        <span>View</span>
                       </Link>
                       {balance > 0 ? (
                         <>
@@ -1377,18 +1376,20 @@ export default function FeesPageClient({
                             disabled={sendingReminderInvoiceId === inv.id}
                             aria-label={`Send reminder for ${pupilFullName}`}
                             title="Send reminder"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-brand bg-white text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-2.5 text-xs font-semibold text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <Bell className="h-3.5 w-3.5" />
+                            <span>Remind</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => selectInvoiceForPayment(inv)}
                             aria-label={`Record payment for ${pupilFullName}`}
                             title="Record payment"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-brand bg-white text-brand transition hover:bg-brand/5"
+                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-2.5 text-xs font-semibold text-brand transition hover:bg-brand/5"
                           >
                             <CreditCard className="h-3.5 w-3.5" />
+                            <span>Payment</span>
                           </button>
                         </>
                       ) : null}
