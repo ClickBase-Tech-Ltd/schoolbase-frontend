@@ -61,7 +61,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [subscriptionBlocked, setSubscriptionBlocked] = useState<{ reason: string } | null>(null);
+  const [subscriptionBlocked, setSubscriptionBlocked] = useState<{ reason: string; schoolName?: string } | null>(null);
   const [session, setSession] = useState<{ id?: string; email?: string; name?: string; role?: string } | null>(null);
   const [school, setSchool] = useState<{ name?: string; status?: string; [key: string]: unknown } | null>(null);
   const [showGettingStarted, setShowGettingStarted] = useState(true);
@@ -138,6 +138,21 @@ export default function AdminLayout({
           role: sessionData.session.role,
         });
 
+        const subscription = sessionData.subscription;
+        if (subscription && subscription.isActive === false) {
+          const blockedReason = subscription.reason || 'Your school subscription is not active';
+          const subscriptionSchoolName = subscription.school?.name;
+          setSubscriptionBlocked({ reason: blockedReason, schoolName: subscriptionSchoolName });
+          setSchool(subscription.school
+            ? { name: subscription.school.name, status: subscription.school.status }
+            : { name: sessionData.session.name || 'Your School', status: 'SUSPENDED' });
+
+          setLoading(false);
+          return;
+        }
+
+        setSubscriptionBlocked(null);
+
         const sessionRole = sessionData.session?.role;
         if (sessionRole === 'PLATFORM_ADMIN') {
           console.log('[AdminLayout] Platform admin session detected; redirecting to platform admin portal.');
@@ -207,7 +222,7 @@ export default function AdminLayout({
     }
 
     loadData();
-  }, []);
+  }, [pathname]);
 
   if (loading) {
     return (
@@ -217,9 +232,16 @@ export default function AdminLayout({
     );
   }
 
-  const isBillingRoute = pathname === "/admin/subscribe" || pathname === "/admin/subscription";
+  const isBillingRoute = pathname === '/admin/subscribe'
+    || pathname === '/admin/subscription'
+    || pathname.startsWith('/admin/support');
   if (subscriptionBlocked && !isBillingRoute) {
-    return <SubscriptionModal reason={subscriptionBlocked.reason} />;
+    return (
+      <SubscriptionModal
+        reason={subscriptionBlocked.reason}
+        schoolName={subscriptionBlocked.schoolName}
+      />
+    );
   }
 
   if (error || !session || (!school && !isBillingRoute)) {

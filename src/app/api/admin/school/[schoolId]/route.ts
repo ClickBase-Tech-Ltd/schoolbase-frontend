@@ -31,10 +31,10 @@ export async function GET(
     console.log('[api/admin/school/:schoolId] Response status:', response.status);
 
     if (!response.ok) {
-      const text = await response.text();
-      console.error('[api/admin/school/:schoolId] Backend error:', text);
+      const body = await response.json().catch(() => null);
+      console.error('[api/admin/school/:schoolId] Backend error:', body);
       return Response.json(
-        { error: `Backend error: ${response.status}` },
+        body || { error: `Backend error: ${response.status}` },
         { status: response.status }
       );
     }
