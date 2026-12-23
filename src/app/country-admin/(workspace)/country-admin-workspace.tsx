@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Building2, CheckCircle2, CircleAlert, ClipboardCheck, Clock3, CreditCard, LifeBuoy, LogIn, MessageCircle, Search, Send, ShieldCheck, Users, X } from "lucide-react";
+import { Building2, ClipboardCheck, CreditCard, LifeBuoy, LogIn, Search, ShieldCheck, Users, X } from "lucide-react";
 import { ErrorModal } from "@/components/ui/error-modal";
 import { resolveSchoolAssetUrl } from "@/lib/asset-urls";
 
-type CountryAdminSection = "overview" | "schools" | "support";
+type CountryAdminSection = "overview" | "schools";
 type FollowUpStage = "NEW" | "CONTACTED" | "ONBOARDING" | "BLOCKED" | "OPERATIONAL";
 
 type FollowUpOwner = { id: string; name: string };
@@ -41,26 +41,6 @@ type School = {
   } | null;
 };
 
-type SupportItem = {
-  id: string;
-  subject: string;
-  status: string;
-  priority: string;
-  requesterName: string | null;
-  requesterEmail: string | null;
-  lastMessageAt: string;
-  school: { id: string; name: string };
-  assignedCountryRep: FollowUpOwner | null;
-  latestMessage: { body: string; senderRole: string } | null;
-};
-
-type SupportSummary = {
-  total: number;
-  open: number;
-  waiting: number;
-  urgent: number;
-};
-
 type DashboardData = {
   country: { countryCode: string; countryName: string; currency: string };
   representative: { name: string; email: string; followUpRemindersEnabled: boolean };
@@ -74,10 +54,6 @@ type DashboardData = {
   };
   schools: School[];
   pagination: { page: number; pages: number; total: number };
-};
-
-type SupportDetail = SupportItem & {
-  messages: Array<{ id: string; senderRole: string; senderName: string; body: string; createdAt: string }>;
 };
 
 function formatDate(value: string) {
@@ -102,15 +78,6 @@ function describeChange(value: unknown) {
 
 export default function CountryAdminWorkspace({ section }: { section: CountryAdminSection }) {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [support, setSupport] = useState<SupportItem[]>([]);
-  const [supportSummary, setSupportSummary] = useState<SupportSummary>({ total: 0, open: 0, waiting: 0, urgent: 0 });
-  const [supportPage, setSupportPage] = useState(1);
-  const [supportSearch, setSupportSearch] = useState("");
-  const [supportStatus, setSupportStatus] = useState("ALL");
-  const [supportPriority, setSupportPriority] = useState("ALL");
-  const [supportPagination, setSupportPagination] = useState({ page: 1, pages: 1, total: 0 });
-  const [selectedSupport, setSelectedSupport] = useState<SupportDetail | null>(null);
-  const activeTab = section === "support" ? "support" : "schools";
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [followUpStage, setFollowUpStage] = useState("");
@@ -129,8 +96,6 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [reply, setReply] = useState("");
-  const [sending, setSending] = useState(false);
   const [impersonatingSchoolId, setImpersonatingSchoolId] = useState<string | null>(null);
   const [impersonationTarget, setImpersonationTarget] = useState<{ schoolId: string; schoolName: string } | null>(null);
 
@@ -143,84 +108,22 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
       if (status) query.set("status", status);
       if (followUpStage) query.set("followUpStage", followUpStage);
       if (followUpFilter) query.set("followUpFilter", followUpFilter);
-      const supportQuery = new URLSearchParams({ page: String(supportPage), limit: "25" });
-      if (supportSearch.trim()) supportQuery.set("search", supportSearch.trim());
-      if (supportStatus !== "ALL") supportQuery.set("status", supportStatus);
-      if (supportPriority !== "ALL") supportQuery.set("priority", supportPriority);
-      const [dashboardResponse, supportResponse] = await Promise.all([
-        fetch(`/country-admin/api/overview?${query}`, { cache: "no-store" }),
-        fetch(`/country-admin/api/support?${supportQuery}`, { cache: "no-store" }),
-      ]);
-      const [dashboardBody, supportBody] = await Promise.all([dashboardResponse.json(), supportResponse.json()]);
+      const dashboardResponse = await fetch(`/country-admin/api/overview?${query}`, { cache: "no-store" });
+      const dashboardBody = await dashboardResponse.json();
       if (!dashboardResponse.ok) throw new Error(dashboardBody.error || "Could not load country schools.");
-      if (!supportResponse.ok) throw new Error(supportBody.error || "Could not load support requests.");
       setDashboard(dashboardBody);
-      setSupport(supportBody.requests);
-      setSupportSummary(supportBody.summary || { total: supportBody.pagination?.total || 0, open: 0, waiting: 0, urgent: 0 });
-      setSupportPagination(supportBody.pagination || { page: 1, pages: 1, total: 0 });
     } catch (reason) {
       console.error("Country dashboard load failed:", reason);
       setError(reason instanceof Error ? reason.message : "Could not load the country dashboard.");
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, followUpStage, followUpFilter, supportPage, supportSearch, supportStatus, supportPriority]);
+  }, [page, search, status, followUpStage, followUpFilter]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadData(); }, 250);
     return () => window.clearTimeout(timer);
   }, [loadData]);
-
-  async function openSupport(requestId: string) {
-    try {
-      const response = await fetch(`/country-admin/api/support/${encodeURIComponent(requestId)}`, { cache: "no-store" });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not open this support request.");
-      setSelectedSupport(body.request);
-      setError(null);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not open this support request.");
-    }
-  }
-
-  async function sendReply(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedSupport || !reply.trim()) return;
-    setSending(true);
-    try {
-      const response = await fetch(`/country-admin/api/support/${encodeURIComponent(selectedSupport.id)}/reply`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: reply.trim() }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not send your reply.");
-      setReply("");
-      await openSupport(selectedSupport.id);
-      await loadData();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not send your reply.");
-    } finally {
-      setSending(false);
-    }
-  }
-
-  async function updateSupportStatus(nextStatus: string) {
-    if (!selectedSupport) return;
-    try {
-      const response = await fetch(`/country-admin/api/support/${encodeURIComponent(selectedSupport.id)}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not update support status.");
-      await openSupport(selectedSupport.id);
-      await loadData();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not update support status.");
-    }
-  }
 
   function impersonateSchool(schoolId: string, schoolName: string) {
     setImpersonationTarget({ schoolId, schoolName });
@@ -325,52 +228,20 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
-      {section === "support" ? (
-        <>
-          <style>{`@keyframes support-page-pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgb(10 102 194 / .3) } 50% { opacity: .55; box-shadow: 0 0 0 7px rgb(10 102 194 / 0) } } @keyframes support-page-scan { from { transform: translateX(-100%) } to { transform: translateX(100%) } } .support-page-hero { position: relative; overflow: hidden; } .support-page-scan { position: absolute; inset: 0 auto 0 0; width: 33%; background: linear-gradient(to right, transparent, rgb(10 102 194 / .08), transparent); animation: support-page-scan 3.2s linear infinite; pointer-events: none; } .support-page-pulse { animation: support-page-pulse 1.2s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .support-page-scan, .support-page-pulse { animation: none; } }`}</style>
-          <header className="support-page-hero border border-border bg-surface px-6 py-7 sm:px-8 sm:py-9">
-            <div aria-hidden="true" className="support-page-scan" />
-            <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-              <div>
-                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-brand"><span className="support-page-pulse h-2.5 w-2.5 rounded-full bg-brand" /> Country support operations</p>
-                <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Support inbox</h1>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Triage and respond to support requests from schools in {dashboard?.country.countryName || "your assigned country"}.</p>
-              </div>
-              <Link href="/country-admin/schools" className="inline-flex items-center justify-center gap-2 border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/5"><Building2 className="h-4 w-4" /> View schools</Link>
-            </div>
-          </header>
-        </>
-      ) : (
-        <header className="border border-border bg-surface p-6 sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">Country operations</p>
-          <h1 className="mt-2 text-3xl font-semibold text-foreground">
-            {section === "overview" ? `${dashboard?.country.countryName || "Country"} overview` : "Schools & onboarding"}
-          </h1>
-          <p className="mt-2 text-sm text-muted">
-            {section === "overview"
-              ? `Welcome, ${dashboard?.representative.name || "representative"}. Your workspace is restricted to your assigned country.`
-              : `Manage ${dashboard?.country.countryName || "your country's"} school onboarding within your assigned country.`}
-          </p>
-        </header>
-      )}
+      <header className="border border-border bg-surface p-6 sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">Country operations</p>
+        <h1 className="mt-2 text-3xl font-semibold text-foreground">
+          {section === "overview" ? `${dashboard?.country.countryName || "Country"} overview` : "Schools & onboarding"}
+        </h1>
+        <p className="mt-2 text-sm text-muted">
+          {section === "overview"
+            ? `Welcome, ${dashboard?.representative.name || "representative"}. Your workspace is restricted to your assigned country.`
+            : `Manage ${dashboard?.country.countryName || "your country's"} school onboarding within your assigned country.`}
+        </p>
+      </header>
 
       {error && <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
 
-      {section === "support" ? (
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: "Country requests", value: supportSummary.total, detail: "Requests currently in your inbox", icon: MessageCircle, tone: "bg-sky-50 text-sky-700" },
-          { label: "Needs attention", value: supportSummary.open, detail: "Open or actively being handled", icon: LifeBuoy, tone: "bg-emerald-50 text-emerald-700" },
-          { label: "Waiting on school", value: supportSummary.waiting, detail: "Awaiting a response from the requester", icon: Clock3, tone: "bg-amber-50 text-amber-800" },
-          { label: "High priority", value: supportSummary.urgent, detail: "Critical or high-priority requests", icon: CircleAlert, tone: "bg-rose-50 text-rose-700" },
-        ].map((item) => (
-          <article key={item.label} className="flex items-center gap-4 border border-border bg-surface p-5">
-            <span className={`rounded-full p-3 ${item.tone}`}><item.icon className="h-5 w-5" /></span>
-            <div><p className="text-sm text-muted">{item.label}</p><p className="text-2xl font-semibold text-foreground">{item.value.toLocaleString()}</p><p className="mt-1 text-xs text-muted">{item.detail}</p></div>
-          </article>
-        ))}
-      </section>
-      ) : (
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {[
           { label: "Schools", value: dashboard?.summary.schools ?? 0, icon: Building2 },
@@ -386,7 +257,6 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
           </div>
         ))}
       </section>
-      )}
 
       {section === "overview" ? (
         <>
@@ -427,12 +297,6 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
         </>
       ) : (
         <section className="border border-border bg-surface">
-          {section !== "support" ? <div className="flex flex-wrap gap-2 border-b border-border p-4">
-            <Link href="/country-admin/schools" aria-current={activeTab === "schools" ? "page" : undefined} className={`px-4 py-2 text-sm font-semibold ${activeTab === "schools" ? "bg-brand text-white" : "text-muted hover:bg-background"}`}>Schools</Link>
-            <Link href="/country-admin/support" aria-current={activeTab === "support" ? "page" : undefined} className={`px-4 py-2 text-sm font-semibold ${activeTab === "support" ? "bg-brand text-white" : "text-muted hover:bg-background"}`}>Support inbox ({support.length})</Link>
-          </div> : null}
-
-          {activeTab === "schools" ? (
           <>
             <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row">
               <label className="relative flex-1">
@@ -466,8 +330,8 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
             </div>
             {loading ? <p className="p-8 text-sm text-muted">Loading country schools...</p> : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1180px] text-left text-sm">
-                  <thead className="bg-background text-xs uppercase text-muted"><tr><th className="p-3">School</th><th className="p-3">Contact</th><th className="p-3">Status</th><th className="p-3">Plan</th><th className="p-3">Setup</th><th className="p-3">Follow-up</th><th className="p-3">Next contact</th><th className="p-3">Registered</th><th className="p-3">Action</th></tr></thead>
+                <table className="w-full min-w-[1200px] table-fixed text-left text-sm">
+                  <thead className="bg-background text-xs uppercase text-muted"><tr><th className="w-[180px] p-3">School</th><th className="w-[150px] p-3">Contact</th><th className="w-[100px] p-3">Status</th><th className="w-[75px] p-3">Plan</th><th className="w-[105px] p-3">Setup</th><th className="w-[150px] p-3">Follow-up</th><th className="w-[115px] p-3">Next contact</th><th className="w-[105px] p-3">Registered</th><th className="sticky right-0 z-20 w-[220px] bg-background p-3 shadow-[-8px_0_12px_-10px_rgba(15,23,42,0.35)]">Action</th></tr></thead>
                   <tbody>
                     {dashboard?.schools.map((school) => (
                       <tr key={school.id} className="border-t border-border align-top">
@@ -480,10 +344,10 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
                                 school.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")
                               )}
                             </div>
-                            <div className="min-w-0"><p className="truncate font-semibold text-foreground">{school.name}</p><p className="mt-1 text-xs text-muted">{[school.city, dashboard.country.countryName].filter(Boolean).join(", ")}</p></div>
+                            <div className="min-w-0"><p className="truncate font-semibold text-foreground">{school.name}</p><p className="mt-1 truncate text-xs text-muted" title={[school.city, dashboard.country.countryName].filter(Boolean).join(", ")}>{[school.city, dashboard.country.countryName].filter(Boolean).join(", ")}</p></div>
                           </div>
                         </td>
-                        <td className="p-3">{school.email && <a className="block text-brand hover:underline" href={`mailto:${school.email}`}>{school.email}</a>}{school.phone && <a className="mt-1 block text-muted hover:text-brand" href={`tel:${school.phone}`}>{school.phone}</a>}</td>
+                        <td className="p-3">{school.email && <a className="block truncate text-brand hover:underline" title={school.email} href={`mailto:${school.email}`}>{school.email}</a>}{school.phone && <a className="mt-1 block truncate text-muted hover:text-brand" title={school.phone} href={`tel:${school.phone}`}>{school.phone}</a>}</td>
                         <td className="p-3"><span className="rounded-full bg-background px-2.5 py-1 text-xs font-semibold">{school.status}</span></td>
                         <td className="p-3">{school.plan}</td>
                         <td className="p-3"><p className="font-medium">{school.setupProgress}%</p>{!school.setupComplete && <p className="mt-1 max-w-48 text-xs text-muted">{school.incompleteItems.slice(0, 3).join(", ")}</p>}</td>
@@ -496,18 +360,18 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
                         </td>
                         <td className="p-3 text-xs text-muted">{formatDateOnly(school.followUp?.nextContactAt || null)}</td>
                         <td className="p-3">{formatDate(school.createdAt)}</td>
-                        <td className="p-3">
-                          <div className="flex flex-wrap gap-2">
+                        <td className="sticky right-0 z-10 bg-surface p-3 shadow-[-8px_0_12px_-10px_rgba(15,23,42,0.35)]">
+                          <div className="flex flex-nowrap gap-1">
                             <button
                               type="button"
                               onClick={() => void impersonateSchool(school.id, school.name)}
                               disabled={school.status === 'CANCELLED' || impersonatingSchoolId === school.id}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap border border-brand bg-brand px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap border border-brand bg-brand px-2 py-1.5 text-[11px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               <LogIn className="h-3.5 w-3.5" />
                               {impersonatingSchoolId === school.id ? 'Opening...' : 'Open school'}
                             </button>
-                            <button type="button" onClick={() => void openFollowUp(school.id, school.name)} className="whitespace-nowrap border border-border px-3 py-1.5 text-xs font-semibold text-brand hover:border-brand">Manage follow-up</button>
+                            <button type="button" title="Manage follow-up" onClick={() => void openFollowUp(school.id, school.name)} className="whitespace-nowrap border border-border px-2 py-1.5 text-[11px] font-semibold text-brand hover:border-brand">Follow up</button>
                           </div>
                         </td>
                       </tr>
@@ -526,69 +390,6 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
               </div>
             </div>
           </>
-          ) : (
-          <>
-          <div className="grid gap-3 border-b border-border p-4 md:grid-cols-[minmax(220px,1fr)_190px_170px]">
-            <label className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input aria-label="Search support requests" value={supportSearch} onChange={(event) => { setSupportSearch(event.target.value); setSupportPage(1); setSelectedSupport(null); }} placeholder="Search school, subject, or requester" className="h-10 w-full border border-border bg-background pl-9 pr-3 text-sm" />
-            </label>
-            <select aria-label="Filter support status" value={supportStatus} onChange={(event) => { setSupportStatus(event.target.value); setSupportPage(1); setSelectedSupport(null); }} className="h-10 border border-border bg-background px-3 text-sm">
-              <option value="ALL">All active statuses</option><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="WAITING_FOR_CUSTOMER">Waiting on school</option><option value="RESOLVED">Resolved</option>
-            </select>
-            <select aria-label="Filter support priority" value={supportPriority} onChange={(event) => { setSupportPriority(event.target.value); setSupportPage(1); setSelectedSupport(null); }} className="h-10 border border-border bg-background px-3 text-sm">
-              <option value="ALL">All priorities</option><option value="CRITICAL">Critical</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option>
-            </select>
-          </div>
-          <div className="grid min-h-[460px] lg:grid-cols-[minmax(300px,.85fr)_minmax(0,1.15fr)]">
-            <div className="divide-y divide-border border-b border-border lg:border-b-0 lg:border-r">
-              {support.map((item) => (
-                <button type="button" key={item.id} onClick={() => void openSupport(item.id)} className={`block w-full border-l-2 p-4 text-left transition hover:bg-background ${selectedSupport?.id === item.id ? "border-brand bg-brand/5" : "border-transparent"}`}>
-                  <span className="flex items-start justify-between gap-3"><span className="font-semibold text-foreground">{item.subject}</span><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase ${item.priority === "CRITICAL" ? "bg-rose-100 text-rose-800" : item.priority === "HIGH" ? "bg-amber-100 text-amber-800" : "bg-background text-muted"}`}>{item.priority}</span></span>
-                  <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted"><span className="font-medium text-brand">{item.school.name}</span><span>·</span><span>{item.requesterName || item.requesterEmail || "School contact"}</span><span>·</span><span>{formatDate(item.lastMessageAt)}</span></span>
-                  <span className="mt-2 flex items-center gap-1.5 text-xs font-medium text-muted"><span className={`h-1.5 w-1.5 rounded-full ${item.status === "OPEN" ? "bg-emerald-500" : item.status === "IN_PROGRESS" ? "bg-sky-500" : item.status === "WAITING_FOR_CUSTOMER" ? "bg-amber-500" : "bg-slate-400"}`} />{item.status.replaceAll("_", " ")}</span>
-                  <span className="mt-2 block truncate text-sm text-muted">{item.latestMessage?.body || "No messages yet"}</span>
-                </button>
-              ))}
-              {!support.length && (loading
-                ? <p className="p-8 text-center text-sm text-muted">Loading support requests…</p>
-                : <div className="p-8 text-center"><span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand/10 text-brand"><CheckCircle2 className="h-5 w-5" /></span><p className="mt-3 text-sm font-semibold text-foreground">No matching requests</p><p className="mt-1 text-xs text-muted">Try adjusting the search or filters.</p></div>
-              )}
-              <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-3 text-xs text-muted">
-                <span>{supportPagination.total.toLocaleString()} requests</span>
-                <div className="flex items-center gap-2">
-                  <button type="button" disabled={supportPage <= 1 || loading} onClick={() => setSupportPage((value) => value - 1)} className="border border-border px-2.5 py-1.5 disabled:opacity-40">Previous</button>
-                  <span>{supportPagination.page} / {supportPagination.pages}</span>
-                  <button type="button" disabled={supportPage >= supportPagination.pages || loading} onClick={() => setSupportPage((value) => value + 1)} className="border border-border px-2.5 py-1.5 disabled:opacity-40">Next</button>
-                </div>
-              </div>
-            </div>
-            {selectedSupport ? (
-              <div className="flex min-h-[420px] flex-col">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-background/70 p-4 sm:p-5">
-                  <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[.14em] text-brand">{selectedSupport.school.name}</p><h2 className="mt-1 break-words text-lg font-semibold text-foreground">{selectedSupport.subject}</h2><p className="mt-1 text-sm text-muted">{selectedSupport.requesterName || selectedSupport.requesterEmail}</p><p className="mt-1 text-xs text-muted">Assigned to: {selectedSupport.assignedCountryRep?.name || "Awaiting an active country representative"}</p></div>
-                  <label className="text-xs font-medium text-muted">Update status<select aria-label="Update support status" value={selectedSupport.status} onChange={(event) => void updateSupportStatus(event.target.value)} className="mt-1 block border border-border bg-surface px-2 py-2 text-xs text-foreground">
-                    {["OPEN", "IN_PROGRESS", "WAITING_FOR_CUSTOMER", "RESOLVED"].map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
-                  </select></label>
-                </div>
-                <div className="flex-1 space-y-4 overflow-y-auto bg-surface p-4 sm:p-5">
-                  {selectedSupport.messages?.map((message) => (
-                    <article key={message.id} className={`max-w-[92%] border p-3.5 ${message.senderRole === "PLATFORM_ADMIN" ? "ml-auto border-brand/20 bg-brand/5" : "border-border bg-background"}`}>
-                      <p className="text-xs font-semibold text-muted">{message.senderName} <span className="font-normal">· {message.senderRole.replaceAll("_", " ")} · {formatDate(message.createdAt)}</span></p>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-foreground">{message.body}</p>
-                    </article>
-                  ))}
-                </div>
-                <form onSubmit={sendReply} className="border-t border-border bg-background p-4 sm:p-5">
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted" htmlFor="country-support-reply">Reply to school</label>
-                  <textarea id="country-support-reply" value={reply} onChange={(event) => setReply(event.target.value)} maxLength={20000} required rows={3} placeholder="Write a clear, helpful response..." className="w-full border border-border bg-surface p-3 text-sm leading-6 outline-none focus:border-brand" />
-                  <div className="mt-2 flex items-center justify-between gap-3"><span className="text-xs text-muted">{reply.length.toLocaleString()}/20,000</span><button type="submit" disabled={sending || !reply.trim() || selectedSupport.status === "CLOSED"} className="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"><Send className="h-4 w-4" />{sending ? "Sending..." : "Send reply"}</button></div>
-                </form>
-              </div>
-            ) : <div className="flex min-h-[460px] flex-col items-center justify-center p-8 text-center"><span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand"><MessageCircle className="h-6 w-6" /></span><h2 className="mt-4 font-semibold text-foreground">Select a support request</h2><p className="mt-1 max-w-sm text-sm leading-6 text-muted">Choose a conversation from the inbox to review its history, update the status, and reply to the school.</p></div>}
-          </div>
-          </>
-          )}
         </section>
       )}
 

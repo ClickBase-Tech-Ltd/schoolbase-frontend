@@ -1,5 +1,5 @@
-import CountryAdminWorkspace from "../country-admin-workspace";
+import CountrySupportWorkspace from "../country-support-workspace";
 
 export default function CountryAdminSupportPage() {
-  return <CountryAdminWorkspace section="support" />;
+  return <CountrySupportWorkspace />;
 }
