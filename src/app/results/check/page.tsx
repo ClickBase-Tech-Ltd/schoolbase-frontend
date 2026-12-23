@@ -487,7 +487,7 @@ export default function PublicResultCheckPage() {
                   onChange={(event) => setPinInput(event.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && !pinChecking && handleUnlockResults()}
                   placeholder="Enter PIN"
-                  type="password"
+                  type="text"
                   maxLength={20}
                   autoFocus
                   className="w-full border border-border bg-background px-4 py-3 text-center text-lg font-semibold text-foreground outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
@@ -639,7 +639,7 @@ export default function PublicResultCheckPage() {
                     value={pin}
                     onChange={(event) => setPin(event.target.value)}
                     placeholder="Enter result PIN"
-                    type="password"
+                    type="text"
                     maxLength={20}
                     autoComplete="new-password"
                     data-lpignore="true"
