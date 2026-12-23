@@ -65,11 +65,49 @@ export function ActionMenu({
 
   useEffect(() => {
     if (!open || !btnRef.current) return;
-    const rect = btnRef.current.getBoundingClientRect();
-    const menuWidth = 176; // match w-44
-    const top = rect.bottom + 8 + window.scrollY;
-    const left = Math.max(8 + window.scrollX, rect.right - menuWidth + window.scrollX);
-    setPos({ top, left });
+
+    const placeMenu = () => {
+      if (!btnRef.current) return;
+      const rect = btnRef.current.getBoundingClientRect();
+      const menuWidth = 176;
+      const menuHeight = menuRef.current?.offsetHeight
+        ?? Math.min(252, window.innerHeight - 16);
+      const viewportPadding = 8;
+      const preferredTop = rect.bottom + 8;
+      const top = preferredTop + menuHeight > window.innerHeight - viewportPadding
+        ? Math.max(viewportPadding, rect.top - menuHeight - 8)
+        : preferredTop;
+      const left = Math.max(viewportPadding, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - viewportPadding));
+      setPos({ top, left });
+    };
+
+    placeMenu();
+    const frame = window.requestAnimationFrame(placeMenu);
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    function reposition() {
+      if (!btnRef.current) return;
+      const rect = btnRef.current.getBoundingClientRect();
+      const menuWidth = 176;
+      const menuHeight = menuRef.current?.offsetHeight
+        ?? Math.min(252, window.innerHeight - 16);
+      const viewportPadding = 8;
+      const preferredTop = rect.bottom + 8;
+      const top = preferredTop + menuHeight > window.innerHeight - viewportPadding
+        ? Math.max(viewportPadding, rect.top - menuHeight - 8)
+        : preferredTop;
+      const left = Math.max(viewportPadding, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - viewportPadding));
+      setPos({ top, left });
+    }
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+    return () => {
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -102,8 +140,14 @@ export function ActionMenu({
         ? createPortal(
             <div
               ref={menuRef}
-              style={{ position: "absolute", top: `${pos.top}px`, left: `${pos.left}px`, width: "176px" }}
-              className="z-50 origin-top-right rounded-md border border-border bg-background shadow-lg"
+              style={{
+                position: "fixed",
+                top: `${pos.top}px`,
+                left: `${pos.left}px`,
+                width: "176px",
+                maxHeight: "calc(100vh - 16px)",
+              }}
+              className="z-[9999] max-h-[calc(100vh-16px)] origin-top-right overflow-y-auto rounded-md border border-border bg-background shadow-lg"
             >
               <div className="py-1">
                 {!school.archivedAt ? <>
