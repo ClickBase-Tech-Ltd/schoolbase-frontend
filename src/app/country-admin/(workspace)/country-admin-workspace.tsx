@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2, ClipboardCheck, CreditCard, LifeBuoy, LogIn, Search, Send, Users, X } from "lucide-react";
+import { ErrorModal } from "@/components/ui/error-modal";
 
 type CountryAdminSection = "overview" | "schools" | "support";
 type FollowUpStage = "NEW" | "CONTACTED" | "ONBOARDING" | "BLOCKED" | "OPERATIONAL";
@@ -115,6 +116,7 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
   const [impersonatingSchoolId, setImpersonatingSchoolId] = useState<string | null>(null);
+  const [impersonationTarget, setImpersonationTarget] = useState<{ schoolId: string; schoolName: string } | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -198,10 +200,13 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
     }
   }
 
-  async function impersonateSchool(schoolId: string, schoolName: string) {
-    if (!window.confirm(`Open ${schoolName} as an assisted school session? This action will be audited and expires after one hour.`)) {
-      return;
-    }
+  function impersonateSchool(schoolId: string, schoolName: string) {
+    setImpersonationTarget({ schoolId, schoolName });
+  }
+
+  async function confirmImpersonateSchool() {
+    if (!impersonationTarget) return false;
+    const { schoolId } = impersonationTarget;
     setImpersonatingSchoolId(schoolId);
     setError(null);
     try {
@@ -219,8 +224,10 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
         throw new Error('The assisted school session could not be established.');
       }
       window.location.assign(body.redirectUrl);
+      return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to open this school.');
+      return false;
     } finally {
       setImpersonatingSchoolId(null);
     }
@@ -554,6 +561,18 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
           </section>
         </div>
       )}
+
+      <ErrorModal
+        isOpen={Boolean(impersonationTarget)}
+        onClose={() => setImpersonationTarget(null)}
+        title="Open school"
+        message={`Open ${impersonationTarget?.schoolName || 'this school'} as an assisted school session?`}
+        details="This action is audited and the temporary school session expires after one hour. You can exit the session from the assisted-session banner inside the school workspace."
+        type="confirmation"
+        confirmLabel="Open school"
+        confirmDisabled={Boolean(impersonatingSchoolId)}
+        onConfirm={confirmImpersonateSchool}
+      />
     </main>
   );
 }
