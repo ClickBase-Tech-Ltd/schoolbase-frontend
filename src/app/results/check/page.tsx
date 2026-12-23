@@ -31,6 +31,21 @@ interface Term {
   sortOrder?: number;
 }
 
+function mapPublicResultError(payload: any): string | null {
+  const code = String(payload?.code || '').trim();
+  const message = String(payload?.error || payload?.message || '').trim();
+
+  if (code === 'SCHOOL_SCOPE_REQUIRED' || message === 'SCHOOL_SCOPE_REQUIRED') {
+    return 'We could not verify this school. Please check the school code and try again.';
+  }
+
+  if (code === 'SCHOOL_SUBSCRIPTION_SUSPENDED' || code === 'SUBSCRIPTION_INACTIVE') {
+    return null;
+  }
+
+  return message || null;
+}
+
 function ResultWorkspace({ children, hasResults = false }: { children: React.ReactNode; hasResults?: boolean }) {
   return (
     <div className="min-h-screen bg-background px-4 py-6 sm:px-8 sm:py-10">
@@ -160,6 +175,17 @@ export default function PublicResultCheckPage() {
           setSelectedAssessmentId(null);
           return;
         }
+        if (data?.code === 'SCHOOL_SCOPE_REQUIRED' || data?.error === 'SCHOOL_SCOPE_REQUIRED') {
+          setSubscriptionSuspended({
+            reason: 'We could not verify this school’s access. Please check the school code or contact the school for assistance.',
+            schoolName: undefined,
+          });
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          return;
+        }
+
         if (data?.requiresPin) {
           const nextStudent = data.student || null;
           const nextSchool = data.school || null;
@@ -183,7 +209,8 @@ export default function PublicResultCheckPage() {
           return;
         }
 
-        throw new Error(data?.error || "Unable to check results");
+        const mappedError = mapPublicResultError(data);
+        throw new Error(mappedError || "Unable to check results");
       }
 
       const nextResults: Result[] = data.results || [];
@@ -253,6 +280,16 @@ export default function PublicResultCheckPage() {
           setSelectedAssessmentId(null);
           return;
         }
+        if (errorPayload?.code === 'SCHOOL_SCOPE_REQUIRED' || errorPayload?.error === 'SCHOOL_SCOPE_REQUIRED') {
+          setSubscriptionSuspended({
+            reason: 'We could not verify this school’s access. Please check the school code or contact the school for assistance.',
+            schoolName: undefined,
+          });
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          return;
+        }
         if (errorPayload?.restricted || errorPayload?.code === "RESULT_ACCESS_RESTRICTED") {
           setRestricted(true);
           setHasResults(false);
@@ -262,7 +299,8 @@ export default function PublicResultCheckPage() {
           setStatusMessage(errorPayload?.message || null);
           return;
         }
-        throw new Error(errorPayload?.error || "Failed to download PDF");
+        const mappedError = mapPublicResultError(errorPayload);
+        throw new Error(mappedError || "Failed to download PDF");
       }
 
       const blob = await response.blob();
@@ -317,6 +355,17 @@ export default function PublicResultCheckPage() {
           setPin(pinInput.trim());
           setRestricted(true);
           setHasResults(false);
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          setPinRequired(false);
+          return;
+        }
+        if (data?.code === 'SCHOOL_SCOPE_REQUIRED' || data?.error === 'SCHOOL_SCOPE_REQUIRED') {
+          setSubscriptionSuspended({
+            reason: 'We could not verify this school’s access. Please check the school code or contact the school for assistance.',
+            schoolName: undefined,
+          });
           setResults([]);
           setReportCardData(null);
           setSelectedAssessmentId(null);
