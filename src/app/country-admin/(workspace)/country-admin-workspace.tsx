@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, ClipboardCheck, CreditCard, LifeBuoy, LogIn, Search, Send, Users, X } from "lucide-react";
+import { Building2, ClipboardCheck, CreditCard, LifeBuoy, LogIn, Search, Send, ShieldCheck, Users, X } from "lucide-react";
 import { ErrorModal } from "@/components/ui/error-modal";
 
 type CountryAdminSection = "overview" | "schools" | "support";
@@ -341,6 +341,7 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
               { href: "/country-admin/renewals", title: "Subscription renewals", description: "Track country schools with expired or soon-to-expire subscriptions and send renewal reminders.", icon: CreditCard },
               { href: "/country-admin/support", title: "Support inbox", description: `${dashboard?.summary.openSupport ?? 0} open requests need attention.`, icon: LifeBuoy },
               { href: "/country-admin/reports", title: "Country reports", description: "View country-only school, onboarding, and signup summaries.", icon: Users },
+              { href: "/country-admin/audit", title: "Country audit", description: "Review country-representative and assisted-school activity within your assigned country.", icon: ShieldCheck },
             ].map(({ href, title, description, icon: Icon }) => (
               <Link key={href} href={href} className="border border-border bg-surface p-5 transition hover:border-brand/40 hover:bg-brand/5">
                 <span className="inline-flex rounded-full bg-brand/10 p-3 text-brand"><Icon className="h-5 w-5" /></span>

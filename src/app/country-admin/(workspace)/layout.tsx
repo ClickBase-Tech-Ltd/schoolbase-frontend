@@ -12,6 +12,7 @@ const navigation = [
   { href: "/country-admin/support", label: "Support inbox", icon: "HelpCircle" },
   { href: "/country-admin/messages", label: "Messages & updates", icon: "MessageSquare", badge: "COUNTRY_COMMS" },
   { href: "/country-admin/reports", label: "Country reports", icon: "BarChart3" },
+  { href: "/country-admin/audit", label: "Country audit", icon: "ClipboardList" },
 ];
 
 export default async function CountryRepresentativeLayout({
