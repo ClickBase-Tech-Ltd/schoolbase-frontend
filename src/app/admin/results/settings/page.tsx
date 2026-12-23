@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, GraduationCap } from "lucide-react";
 import { ReportCardSectionSettings } from "@/components/admin/report-card-section-settings";
+import { ResultFeeClearanceSettings } from "@/components/admin/result-fee-clearance-settings";
 
 export default function ResultsSettingsPage() {
   return (
@@ -34,6 +35,7 @@ export default function ResultsSettingsPage() {
           </p>
         </div>
 
+        <ResultFeeClearanceSettings />
         <ReportCardSectionSettings defaultOpen />
       </div>
     </main>

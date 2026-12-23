@@ -31,7 +31,12 @@ export async function GET(
     if (!response.ok) {
       const errorPayload = await response.json().catch(() => null);
       return NextResponse.json(
-        { error: errorPayload?.error || `Backend returned ${response.status}` },
+        {
+          error: errorPayload?.error || `Backend returned ${response.status}`,
+          code: errorPayload?.code,
+          message: errorPayload?.message,
+          restricted: errorPayload?.restricted,
+        },
         { status: response.status }
       );
     }
@@ -65,7 +70,12 @@ export async function POST(request: NextRequest) {
     if (!response.ok) {
       const errorPayload = await response.json().catch(() => ({}));
       return NextResponse.json(
-        { error: errorPayload?.error || `Backend returned ${response.status}` },
+        {
+          error: errorPayload?.error || `Backend returned ${response.status}`,
+          code: errorPayload?.code,
+          message: errorPayload?.message,
+          restricted: errorPayload?.restricted,
+        },
         { status: response.status },
       );
     }

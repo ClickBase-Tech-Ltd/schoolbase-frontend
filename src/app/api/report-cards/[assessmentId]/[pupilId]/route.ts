@@ -25,7 +25,12 @@ export async function GET(
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       return NextResponse.json(
-        { error: errorData.error || `Backend returned ${response.status}` },
+        {
+          error: errorData.error || `Backend returned ${response.status}`,
+          code: errorData.code,
+          message: errorData.message,
+          restricted: errorData.restricted,
+        },
         { status: response.status }
       );
     }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useState, use } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table2, AlertCircle, Pencil, Save, X } from "lucide-react";
+import { Table2, AlertCircle, ArrowRightLeft, Pencil, Save, X } from "lucide-react";
 import { AssessmentSetupWizard } from "@/components/admin/assessment-setup-wizard";
 import AdminSkeleton from "@/components/ui/skeleton";
 import { AssessmentActionsPanel } from "@/components/admin/assessment-actions-panel";
@@ -21,6 +21,13 @@ interface Assessment {
   status: string;
   componentData?: string | null;
   publishedAt?: string;
+  resultAccessSettings?: {
+    enabled: boolean;
+    allowAdministrativeOverride: boolean;
+    canManageOverrides?: boolean;
+    canViewFeeBalances?: boolean;
+    currency: string;
+  };
   term: {
     id?: string;
     name: string;
@@ -50,6 +57,11 @@ interface Assessment {
     grade: string | null;
     classPosition?: number | null;
     participationStatus?: "ENROLLED" | "NOT_TAKING";
+    resultAccess?: {
+      status: "ACCESSIBLE" | "RESTRICTED_OUTSTANDING_FEES" | "ACCESSIBLE_ADMIN_OVERRIDE";
+      outstandingBalance: number | null;
+      activeOverride: { id: string; reason: string; administratorId: string; grantedAt: string } | null;
+    };
     lockedAt?: string | null;
     pupil: {
       id: string;
@@ -203,6 +215,7 @@ interface PupilBroadsheetRow {
   admissionNo?: string;
   className?: string;
   subjectScores: SubjectScore[];
+  resultAccess?: Assessment["results"][number]["resultAccess"];
   total: number | null;
   average: number | null;
   grade: string | null;
@@ -265,6 +278,16 @@ export default function AssessmentDetailPage({
   const [participationSavingKey, setParticipationSavingKey] = useState<string | null>(null);
   const [participationFeedback, setParticipationFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [workflowRevision, setWorkflowRevision] = useState(0);
+  const [resultAccessFilter, setResultAccessFilter] = useState("ALL");
+  const [overrideTarget, setOverrideTarget] = useState<{
+    studentId: string;
+    studentName: string;
+    action: "GRANT" | "REVOKE";
+    overrideId?: string;
+  } | null>(null);
+  const [overrideReason, setOverrideReason] = useState("");
+  const [overrideSaving, setOverrideSaving] = useState(false);
+  const [overrideError, setOverrideError] = useState<string | null>(null);
 
   const fetchAssessment = async (): Promise<boolean> => {
     try {
@@ -352,6 +375,7 @@ export default function AssessmentDetailPage({
             isInactive: boolean;
             admissionNo?: string;
             className?: string;
+            resultAccess?: typeof assessment.results[number]["resultAccess"];
             resultsBySubject: Map<string, typeof assessment.results[number]>;
           }
         >;
@@ -387,6 +411,7 @@ export default function AssessmentDetailPage({
         isInactive,
         admissionNo: result.pupil.admissionNo ?? undefined,
         className,
+        resultAccess: result.resultAccess,
         resultsBySubject: new Map(),
       };
 
@@ -436,6 +461,7 @@ export default function AssessmentDetailPage({
               isInactive: pupil.isInactive,
               admissionNo: pupil.admissionNo,
               className: pupil.className,
+              resultAccess: pupil.resultAccess,
               subjectScores,
               total,
               average,
@@ -808,6 +834,42 @@ export default function AssessmentDetailPage({
   const hasMissingHistoricalTotals = thirdTermResultRows.some(
     (row) => row.firstTerm?.totalScore === null || row.secondTerm?.totalScore === null
   );
+  const filteredBroadsheetGroups = broadsheetGroups
+    .map((group) => ({
+      ...group,
+      pupils: group.pupils.filter((row) => {
+        if (resultAccessFilter === "ALL") return true;
+        if (assessment.status !== "PUBLISHED") return resultAccessFilter === "NOT_PUBLISHED";
+        return row.resultAccess?.status === resultAccessFilter;
+      }),
+    }))
+    .filter((group) => group.pupils.length > 0);
+
+  const saveResultAccessOverride = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!overrideTarget || !assessment) return;
+    setOverrideSaving(true);
+    setOverrideError(null);
+    try {
+      const isGrant = overrideTarget.action === "GRANT";
+      const response = await fetch(isGrant
+        ? `/api/admin/results/${id}/access-overrides`
+        : `/api/admin/results/access-overrides/${overrideTarget.overrideId}`, {
+        method: isGrant ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: overrideTarget.studentId, reason: overrideReason.trim() }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(body?.error || "Failed to update result access override.");
+      setOverrideTarget(null);
+      setOverrideReason("");
+      await fetchAssessment();
+    } catch (error) {
+      setOverrideError(error instanceof Error ? error.message : "Failed to update result access override.");
+    } finally {
+      setOverrideSaving(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-0 py-4 sm:px-8 sm:py-8 lg:px-12">
@@ -1352,8 +1414,23 @@ export default function AssessmentDetailPage({
 
       {activeTab === "scores" && broadsheetGroups.length > 0 && (
         <div className="mt-6 space-y-8">
-          <h2 className="text-lg font-semibold">Scores Entered</h2>
-          {broadsheetGroups.map((group) => (
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Scores Entered</h2>
+              <p className="mt-1 text-sm text-muted">Publication and family access are tracked separately.</p>
+            </div>
+            <label className="w-full max-w-sm text-sm font-medium text-foreground">
+              Filter by result access status
+              <select value={resultAccessFilter} onChange={(event) => setResultAccessFilter(event.target.value)} className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                <option value="ALL">All students</option>
+                <option value="NOT_PUBLISHED">Not published</option>
+                <option value="ACCESSIBLE">Accessible</option>
+                <option value="RESTRICTED_OUTSTANDING_FEES">Restricted – Outstanding Fees</option>
+                <option value="ACCESSIBLE_ADMIN_OVERRIDE">Accessible – Administrative Override</option>
+              </select>
+            </label>
+          </div>
+          {filteredBroadsheetGroups.map((group) => (
             <div key={group.className} className="space-y-4">
               <div className="rounded-lg border border-border bg-surface p-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -1366,7 +1443,7 @@ export default function AssessmentDetailPage({
               </div>
 
               <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-                <table className="w-full text-left text-xs sm:text-sm">
+                <table className="w-full min-w-[1100px] text-left text-xs sm:text-sm">
                   <thead className="border-b border-border bg-background text-muted">
                     <tr>
                       <th className="px-3 py-2 font-medium sm:px-4">#</th>
@@ -1381,6 +1458,9 @@ export default function AssessmentDetailPage({
                       <th className="px-3 py-2 font-medium text-center sm:px-4">Core avg</th>
                       <th className="px-3 py-2 font-medium text-center sm:px-4">Core pos</th>
                       <th className="px-3 py-2 font-medium text-center sm:px-4">Grade</th>
+                      <th className="px-3 py-2 font-medium sm:px-4">Result access</th>
+                      <th className="px-3 py-2 font-medium text-right sm:px-4">Outstanding</th>
+                      <th className="px-3 py-2 font-medium sm:px-4">Override</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1424,6 +1504,41 @@ export default function AssessmentDetailPage({
                         <td className="px-3 py-2 text-center sm:px-4">
                           {row.grade ?? '—'}
                         </td>
+                        <td className="px-3 py-2 sm:px-4">
+                          {assessment.status !== "PUBLISHED" ? (
+                            <Badge variant="outline">Not published</Badge>
+                          ) : row.resultAccess?.status === "RESTRICTED_OUTSTANDING_FEES" ? (
+                            <Badge variant="warning">Restricted – Outstanding Fees</Badge>
+                          ) : row.resultAccess?.status === "ACCESSIBLE_ADMIN_OVERRIDE" ? (
+                            <Badge variant="success">Accessible – Administrative Override</Badge>
+                          ) : (
+                            <Badge variant="success">Accessible</Badge>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums sm:px-4">
+                          {typeof row.resultAccess?.outstandingBalance === "number"
+                            ? new Intl.NumberFormat(undefined, { style: "currency", currency: assessment.resultAccessSettings?.currency || "NGN" }).format(row.resultAccess.outstandingBalance / 100)
+                            : "—"}
+                        </td>
+                        <td className="px-3 py-2 sm:px-4">
+                          {assessment.status === "PUBLISHED" && assessment.resultAccessSettings?.allowAdministrativeOverride && assessment.resultAccessSettings.canManageOverrides && row.resultAccess?.activeOverride ? (
+                            <Button type="button" variant="outline" className="h-8 whitespace-nowrap text-xs" onClick={() => {
+                              setOverrideTarget({ studentId: row.pupilId, studentName: row.name, action: "REVOKE", overrideId: row.resultAccess?.activeOverride?.id });
+                              setOverrideReason("");
+                              setOverrideError(null);
+                            }}>
+                              <ArrowRightLeft className="h-3.5 w-3.5" /> Revoke
+                            </Button>
+                          ) : assessment.status === "PUBLISHED" && assessment.resultAccessSettings?.allowAdministrativeOverride && assessment.resultAccessSettings.canManageOverrides && row.resultAccess?.status === "RESTRICTED_OUTSTANDING_FEES" ? (
+                            <Button type="button" variant="outline" className="h-8 whitespace-nowrap text-xs" onClick={() => {
+                              setOverrideTarget({ studentId: row.pupilId, studentName: row.name, action: "GRANT" });
+                              setOverrideReason("");
+                              setOverrideError(null);
+                            }}>
+                              Grant override
+                            </Button>
+                          ) : <span className="text-muted">—</span>}
+                        </td>
                       </tr>
                     ))}
                     <tr className="bg-background font-semibold">
@@ -1436,7 +1551,7 @@ export default function AssessmentDetailPage({
                       <td className="px-3 py-2 text-center text-muted sm:px-4">
                         Overall: {group.classAverage !== null ? group.classAverage.toFixed(1) : '—'}
                       </td>
-                      <td colSpan={3} />
+                      <td colSpan={6} />
                     </tr>
                   </tbody>
                 </table>
@@ -1451,6 +1566,35 @@ export default function AssessmentDetailPage({
           <p className="text-gray-600">No saved assessment results are available for this assessment yet.</p>
         </div>
       )}
+
+      {overrideTarget ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="presentation">
+          <form onSubmit={saveResultAccessOverride} role="dialog" aria-modal="true" aria-labelledby="result-access-override-title" className="w-full max-w-lg space-y-5 border border-border bg-surface p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="result-access-override-title" className="text-lg font-semibold text-foreground">
+                  {overrideTarget.action === "GRANT" ? "Grant result access override" : "Revoke result access override"}
+                </h2>
+                <p className="mt-1 text-sm text-muted">{overrideTarget.studentName} · {assessment.term.name} · {assessment.term.academicYear?.name}</p>
+              </div>
+              <button type="button" aria-label="Close" onClick={() => setOverrideTarget(null)} className="inline-flex h-8 w-8 items-center justify-center border border-border text-muted hover:text-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <label className="block text-sm font-medium text-foreground">
+              {overrideTarget.action === "GRANT" ? "Reason for exceptional access" : "Revocation reason (optional)"}
+              <textarea value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} required={overrideTarget.action === "GRANT"} minLength={overrideTarget.action === "GRANT" ? 5 : undefined} maxLength={1000} rows={4} className="mt-2 w-full rounded-md border border-border bg-background p-3 text-sm" />
+            </label>
+            {overrideError ? <p role="alert" className="text-sm text-error">{overrideError}</p> : null}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setOverrideTarget(null)}>Cancel</Button>
+              <Button type="submit" disabled={overrideSaving || (overrideTarget.action === "GRANT" && overrideReason.trim().length < 5)}>
+                {overrideSaving ? "Saving…" : overrideTarget.action === "GRANT" ? "Grant access" : "Revoke access"}
+              </Button>
+            </div>
+          </form>
+        </div>
+      ) : null}
 
       <ErrorModal
         isOpen={saveModalOpen}

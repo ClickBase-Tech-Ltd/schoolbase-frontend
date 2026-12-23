@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertCircle, ChevronRight, Filter, GraduationCap, Lock } from "lucide-react";
+import { AlertCircle, ArrowLeft, ChevronRight, Filter, GraduationCap, Lock, RefreshCw } from "lucide-react";
 import { getBackendUrl } from "@/lib/backend-url";
 import ParentPageShell from "@/components/parent-page-shell";
 import ParentPageHeader from "@/components/parent-page-header";
@@ -50,6 +50,8 @@ export default function ParentResultsPage() {
   const [verifiedPin, setVerifiedPin] = useState<string | null>(null);
   const [pinRequired, setPinRequired] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [restricted, setRestricted] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const backendUrl = getBackendUrl();
 
@@ -119,6 +121,15 @@ export default function ParentResultsPage() {
 
         if (!response.ok) {
           const errorPayload = await response.json().catch(() => ({}));
+          if (response.status === 403 && (errorPayload.restricted || errorPayload.code === "RESULT_ACCESS_RESTRICTED")) {
+            setRestricted(true);
+            setStatusMessage(errorPayload.message || "Your child's result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.");
+            setResults([]);
+            setSelectedAssessmentId(null);
+            setReportCardData(null);
+            setPinError(null);
+            return;
+          }
           if (response.status === 403 && errorPayload.requiresPin) {
             setPinRequired(true);
             setPinError(errorPayload.error || "Result PIN required to view this child’s results.");
@@ -132,6 +143,7 @@ export default function ParentResultsPage() {
         }
 
         const data = await response.json();
+        setRestricted(false);
         const nextResults: Result[] = data.results || [];
         setResults(nextResults);
         setStatusMessage(typeof data?.message === 'string' ? data.message : null);
@@ -157,7 +169,7 @@ export default function ParentResultsPage() {
     };
 
     fetchResults();
-  }, [selectedChildId, selectedTerm, verifiedPin, pinVerifiedChildId]);
+  }, [selectedChildId, selectedTerm, verifiedPin, pinVerifiedChildId, refreshKey]);
 
   useEffect(() => {
     if (!selectedChildId || !selectedAssessmentId) {
@@ -176,7 +188,16 @@ export default function ParentResultsPage() {
         );
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          const errorPayload = await response.json().catch(() => ({}));
+          if (errorPayload?.restricted || errorPayload?.code === "RESULT_ACCESS_RESTRICTED") {
+            setRestricted(true);
+            setStatusMessage(errorPayload.message || "Your child's result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.");
+            setResults([]);
+            setSelectedAssessmentId(null);
+            setReportCardData(null);
+            return;
+          }
+          throw new Error(errorPayload?.error || `HTTP ${response.status}: ${response.statusText}`);
         }
 
         const data = await response.json();
@@ -216,12 +237,24 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (data?.restricted || data?.code === "RESULT_ACCESS_RESTRICTED") {
+          setPinVerifiedChildId(selectedChild.id);
+          setVerifiedPin(pinInput.trim());
+          setPinRequired(false);
+          setRestricted(true);
+          setStatusMessage(data.message || "Your child's result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.");
+          setResults([]);
+          setSelectedAssessmentId(null);
+          setReportCardData(null);
+          return;
+        }
         setPinError(data.error || "Invalid result PIN.");
         return;
       }
 
       setPinVerifiedChildId(selectedChild.id);
       setVerifiedPin(pinInput.trim());
+      setRestricted(false);
       setPinRequired(false);
       setPinError(null);
       setStatusMessage(typeof data?.message === 'string' ? data.message : null);
@@ -405,6 +438,7 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
                     type="button"
                     onClick={() => {
                       setSelectedChildId(child.id);
+                      setRestricted(false);
                       setSelectedTerm(null);
                       setResults([]);
                       setSelectedAssessmentId(null);
@@ -433,6 +467,7 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
             <select
               value={selectedTerm?.id || ""}
               onChange={(event) => {
+                setRestricted(false);
                 const termId = event.target.value;
                 if (termId === "") {
                   setSelectedTerm(null);
@@ -456,7 +491,25 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
         </div>
       </div>
 
-      {selectedChild && (
+      {restricted && selectedChild ? (
+        <section role="status" className="border border-amber-300 bg-amber-50 p-6 sm:p-8 print:hidden">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">SchoolBase</p>
+            <h2 className="mt-2 text-2xl font-semibold text-foreground">Result Access Restricted</h2>
+            <p className="mt-3 text-sm leading-6 text-foreground">
+              Your child&apos;s result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" onClick={() => { setRestricted(false); setRefreshKey((current) => current + 1); }} className="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-sm font-semibold text-white">
+                <RefreshCw className="h-4 w-4" /> Check Again
+              </button>
+              <button type="button" onClick={() => { setRestricted(false); setVerifiedPin(null); setPinVerifiedChildId(null); setPinInput(""); setStatusMessage(null); }} className="inline-flex items-center gap-2 border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground">
+                <ArrowLeft className="h-4 w-4" /> Go Back
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : selectedChild ? (
         <div className="space-y-6 overflow-hidden rounded-lg border border-border bg-surface p-5 print:border-0 print:bg-transparent print:p-0 print:rounded-none print:shadow-none">
           <div className="flex items-center gap-2 border-b border-border bg-[#f6f8fa] px-4 py-3 print:hidden">
             <GraduationCap className="h-[18px] w-[18px] text-brand" />
@@ -524,7 +577,18 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
                   data={reportCardData}
                   onDownloadPDF={async (pupilId) => {
                     const response = await fetch(`/api/pdf-reports/${selectedAssessmentId}/${pupilId}`);
-                    if (!response.ok) throw new Error("Failed to download PDF");
+                    if (!response.ok) {
+                      const payload = await response.json().catch(() => ({}));
+                      if (payload?.restricted || payload?.code === "RESULT_ACCESS_RESTRICTED") {
+                        setRestricted(true);
+                        setStatusMessage(payload.message || "Your child's result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.");
+                        setResults([]);
+                        setSelectedAssessmentId(null);
+                        setReportCardData(null);
+                        return;
+                      }
+                      throw new Error(payload?.error || "Failed to download PDF");
+                    }
 
                     const blob = await response.blob();
                     const url = window.URL.createObjectURL(blob);
@@ -559,7 +623,7 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
             </>
           )}
         </div>
-      )}
+      ) : null}
     </ParentPageShell>
   );
 }

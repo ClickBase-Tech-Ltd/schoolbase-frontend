@@ -90,6 +90,7 @@ export default function ParentReportCardPage({
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [restricted, setRestricted] = useState(false);
 
   useEffect(() => {
     const fetchReport = async () => {
@@ -103,7 +104,15 @@ export default function ParentReportCardPage({
         }
 
         const reportRes = await fetch(`/api/report-cards/${assessmentId}/${studentId}?signatoryMode=principal`);
-        if (!reportRes.ok) throw new Error("Failed to fetch report card");
+        if (!reportRes.ok) {
+          const payload = await reportRes.json().catch(() => ({}));
+          if (payload?.restricted || payload?.code === "RESULT_ACCESS_RESTRICTED") {
+            setRestricted(true);
+            setReport(null);
+            return;
+          }
+          throw new Error(payload?.error || "Failed to fetch report card");
+        }
         const reportData = await reportRes.json();
         setReport(reportData);
       } catch (err) {
@@ -123,7 +132,15 @@ export default function ParentReportCardPage({
   const handleDownloadPDF = async () => {
     try {
       const response = await fetch(`/api/pdf-reports/${assessmentId}/${studentId}?signatoryMode=principal`);
-      if (!response.ok) throw new Error("Failed to download PDF");
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        if (payload?.restricted || payload?.code === "RESULT_ACCESS_RESTRICTED") {
+          setRestricted(true);
+          setReport(null);
+          return;
+        }
+        throw new Error(payload?.error || "Failed to download PDF");
+      }
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -157,6 +174,24 @@ export default function ParentReportCardPage({
   }
 
   if (error || !report) {
+    if (restricted) {
+      return (
+        <div className="min-h-screen bg-background p-4 md:p-6">
+          <div className="mx-auto max-w-3xl">
+            <Link href="/parent/results" className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+              <ChevronLeft className="h-4 w-4" />
+              Go Back
+            </Link>
+            <section role="status" className="border border-amber-300 bg-amber-50 p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">SchoolBase</p>
+              <h1 className="mt-2 text-2xl font-semibold text-foreground">Result Access Restricted</h1>
+              <p className="mt-3 text-sm leading-6 text-foreground">Your child&apos;s result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.</p>
+              <button type="button" onClick={() => window.location.reload()} className="mt-6 inline-flex items-center border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground">Check Again</button>
+            </section>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen p-4 md:p-6">
         <Link href="/parent/results" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">

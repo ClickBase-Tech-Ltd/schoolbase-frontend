@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ChevronRight, Filter, GraduationCap, Lock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ChevronRight, Filter, GraduationCap, Lock, RefreshCw } from "lucide-react";
 import { Building2, ShieldCheck } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { ErrorModal } from "@/components/ui/error-modal";
@@ -80,6 +80,8 @@ export default function PublicResultCheckPage() {
   const [student, setStudent] = useState<any>(null);
   const [school, setSchool] = useState<any>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [restricted, setRestricted] = useState(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const backendUrl = getBackendUrl();
   const selectedResult = results.find((result) => result.assessmentId === selectedAssessmentId) ?? null;
@@ -98,6 +100,7 @@ export default function PublicResultCheckPage() {
     setStudent(null);
     setSchool(null);
     setStatusMessage(null);
+    setRestricted(false);
     setPinRequired(false);
     setHasResults(false);
     setPinError(null);
@@ -119,6 +122,7 @@ export default function PublicResultCheckPage() {
     setError(null);
     setDownloadError(null);
     setStatusMessage(null);
+    setRestricted(false);
     setPinRequired(false);
     setHasResults(false);
     setPinError(null);
@@ -137,6 +141,14 @@ export default function PublicResultCheckPage() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
+        if (data?.restricted || data?.code === "RESULT_ACCESS_RESTRICTED") {
+          setRestricted(true);
+          setHasResults(false);
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          return;
+        }
         if (data?.requiresPin) {
           const nextStudent = data.student || null;
           const nextSchool = data.school || null;
@@ -223,6 +235,15 @@ export default function PublicResultCheckPage() {
 
       if (!response.ok) {
         const errorPayload = await response.json().catch(() => ({}));
+        if (errorPayload?.restricted || errorPayload?.code === "RESULT_ACCESS_RESTRICTED") {
+          setRestricted(true);
+          setHasResults(false);
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          setStatusMessage(errorPayload?.message || null);
+          return;
+        }
         throw new Error(errorPayload?.error || "Failed to download PDF");
       }
 
@@ -274,6 +295,16 @@ export default function PublicResultCheckPage() {
       const data = await response.json().catch(() => ({}));
       
       if (!response.ok) {
+        if (data?.restricted || data?.code === "RESULT_ACCESS_RESTRICTED") {
+          setPin(pinInput.trim());
+          setRestricted(true);
+          setHasResults(false);
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          setPinRequired(false);
+          return;
+        }
         // If still getting PIN error, show it
         if (data?.error?.includes("PIN")) {
           setPinError(data.error);
@@ -445,6 +476,26 @@ export default function PublicResultCheckPage() {
           ) : null}
         </div>
 
+        {restricted && !hasResults && (
+          <section role="status" className="w-full border border-amber-300 bg-amber-50 p-6 sm:p-8 print:hidden">
+            <div className="mx-auto max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">SchoolBase</p>
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">Result Access Restricted</h2>
+              <p className="mt-3 text-sm leading-6 text-foreground">
+                Your child&apos;s result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button type="button" onClick={() => formRef.current?.requestSubmit()} disabled={loading} className="inline-flex items-center gap-2 bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                  <RefreshCw className="h-4 w-4" /> Check Again
+                </button>
+                <button type="button" onClick={() => void loadData()} className="inline-flex items-center gap-2 border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground">
+                  <ArrowLeft className="h-4 w-4" /> Go Back
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
         {!hasResults && (
           <div className="w-full print:hidden">
             <div className="flex items-center gap-3 border-b border-border pb-4">
@@ -452,7 +503,7 @@ export default function PublicResultCheckPage() {
               <h2 className="font-semibold text-foreground">Check Results</h2>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+            <form ref={formRef} onSubmit={handleSubmit} className={`mt-8 flex flex-col gap-5 ${restricted ? "hidden" : ""}`}>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="mt-1">
                   <label htmlFor="results-school-code" className="mb-2 block text-sm font-medium text-foreground">School Code</label>
