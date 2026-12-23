@@ -279,7 +279,7 @@ export default function AdminLayout({
       >
         {school ? <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} /> : null}
         {school && showGettingStarted ? <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} /> : null}
-        {session.role === 'SCHOOL_ADMIN' ? <AdmissionNotificationCenter /> : null}
+        {session.role === 'SCHOOL_ADMIN' && !isBillingRoute ? <AdmissionNotificationCenter /> : null}
         <AdminRouteHelpGuide />
         {children}
       </SharedLayout>
