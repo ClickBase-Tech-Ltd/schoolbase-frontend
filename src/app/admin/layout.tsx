@@ -62,7 +62,16 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [subscriptionBlocked, setSubscriptionBlocked] = useState<{ reason: string; schoolName?: string } | null>(null);
-  const [session, setSession] = useState<{ id?: string; email?: string; name?: string; role?: string } | null>(null);
+  const [session, setSession] = useState<{
+    id?: string;
+    email?: string;
+    name?: string;
+    role?: string;
+    sessionPurpose?: string;
+    impersonatedByRole?: string;
+    impersonatedByUserId?: string;
+    countryCode?: string;
+  } | null>(null);
   const [school, setSchool] = useState<{ name?: string; status?: string; [key: string]: unknown } | null>(null);
   const [showGettingStarted, setShowGettingStarted] = useState(true);
   const [setupProgress, setSetupProgress] = useState<number | null>(null);
@@ -136,10 +145,16 @@ export default function AdminLayout({
           email: sessionData.session.email,
           name: sessionData.session.name,
           role: sessionData.session.role,
+          sessionPurpose: sessionData.session.sessionPurpose,
+          impersonatedByRole: sessionData.session.impersonatedByRole,
+          impersonatedByUserId: sessionData.session.impersonatedByUserId,
+          countryCode: sessionData.session.countryCode,
         });
 
         const subscription = sessionData.subscription;
-        if (subscription && subscription.isActive === false) {
+        const isCountryImpersonation = sessionData.session.sessionPurpose === 'SCHOOL_IMPERSONATION'
+          && sessionData.session.impersonatedByRole === 'COUNTRY_REP';
+        if (subscription && subscription.isActive === false && !isCountryImpersonation) {
           const blockedReason = subscription.reason || 'Your school subscription is not active';
           const subscriptionSchoolName = subscription.school?.name;
           setSubscriptionBlocked({ reason: blockedReason, schoolName: subscriptionSchoolName });
@@ -265,6 +280,8 @@ export default function AdminLayout({
   }
 
   const navItems = baseNav;
+  const isCountryImpersonation = session.sessionPurpose === 'SCHOOL_IMPERSONATION'
+    && session.impersonatedByRole === 'COUNTRY_REP';
   const layoutSchool = school ?? { name: session.name || "School administrator", status: "SUSPENDED" };
 
   return (
@@ -277,6 +294,23 @@ export default function AdminLayout({
         logoHref="/admin"
         logoutRedirectUrl="/login"
       >
+        {isCountryImpersonation ? (
+          <div className="mx-4 mt-4 flex flex-col gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm sm:mx-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold text-amber-950">Assisted country-admin school session</p>
+              <p className="mt-1 text-xs text-amber-800">
+                This session is temporary and audited. Actions are limited to country-admin support workflows.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { window.location.href = '/api/auth/logout?redirectUrl=/country-admin'; }}
+              className="min-h-9 shrink-0 border border-amber-400 bg-white px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              Exit school session
+            </button>
+          </div>
+        ) : null}
         {school ? <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} /> : null}
         {school && showGettingStarted ? <PendingSchoolModal schoolStatus={school.status} schoolName={school.name} /> : null}
         {session.role === 'SCHOOL_ADMIN' && !isBillingRoute ? <AdmissionNotificationCenter /> : null}

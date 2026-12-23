@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, ClipboardCheck, CreditCard, LifeBuoy, Search, Send, Users, X } from "lucide-react";
+import { Building2, ClipboardCheck, CreditCard, LifeBuoy, LogIn, Search, Send, Users, X } from "lucide-react";
 
 type CountryAdminSection = "overview" | "schools" | "support";
 type FollowUpStage = "NEW" | "CONTACTED" | "ONBOARDING" | "BLOCKED" | "OPERATIONAL";
@@ -114,6 +114,7 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
   const [error, setError] = useState<string | null>(null);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
+  const [impersonatingSchoolId, setImpersonatingSchoolId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -194,6 +195,34 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
       await loadData();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not update support status.");
+    }
+  }
+
+  async function impersonateSchool(schoolId: string, schoolName: string) {
+    if (!window.confirm(`Open ${schoolName} as an assisted school session? This action will be audited and expires after one hour.`)) {
+      return;
+    }
+    setImpersonatingSchoolId(schoolId);
+    setError(null);
+    try {
+      const response = await fetch('/country-admin/api/impersonate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ schoolId }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(body?.error || body?.message || 'Unable to open this school.');
+      }
+      if (body?.redirectUrl !== '/admin') {
+        throw new Error('The assisted school session could not be established.');
+      }
+      window.location.assign(body.redirectUrl);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to open this school.');
+    } finally {
+      setImpersonatingSchoolId(null);
     }
   }
 
@@ -393,7 +422,20 @@ export default function CountryAdminWorkspace({ section }: { section: CountryAdm
                         </td>
                         <td className="p-3 text-xs text-muted">{formatDateOnly(school.followUp?.nextContactAt || null)}</td>
                         <td className="p-3">{formatDate(school.createdAt)}</td>
-                        <td className="p-3"><button type="button" onClick={() => void openFollowUp(school.id, school.name)} className="whitespace-nowrap border border-border px-3 py-1.5 text-xs font-semibold text-brand hover:border-brand">Manage follow-up</button></td>
+                        <td className="p-3">
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void impersonateSchool(school.id, school.name)}
+                              disabled={school.status === 'CANCELLED' || impersonatingSchoolId === school.id}
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap border border-brand bg-brand px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <LogIn className="h-3.5 w-3.5" />
+                              {impersonatingSchoolId === school.id ? 'Opening...' : 'Open school'}
+                            </button>
+                            <button type="button" onClick={() => void openFollowUp(school.id, school.name)} className="whitespace-nowrap border border-border px-3 py-1.5 text-xs font-semibold text-brand hover:border-brand">Manage follow-up</button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
                     {!dashboard?.schools.length && <tr><td colSpan={9} className="p-8 text-center text-muted">No schools match these filters.</td></tr>}
