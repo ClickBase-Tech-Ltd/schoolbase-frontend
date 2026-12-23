@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, ChevronRight, Filter, GraduationCap, Lock, RefreshCw } from "lucide-react";
+import SubscriptionSuspended from "@/components/subscription-suspended";
 import { getBackendUrl } from "@/lib/backend-url";
 import ParentPageShell from "@/components/parent-page-shell";
 import ParentPageHeader from "@/components/parent-page-header";
@@ -51,6 +52,7 @@ export default function ParentResultsPage() {
   const [pinRequired, setPinRequired] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [restricted, setRestricted] = useState(false);
+  const [subscriptionSuspended, setSubscriptionSuspended] = useState<{ reason?: string; schoolName?: string } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const backendUrl = getBackendUrl();
@@ -121,6 +123,13 @@ export default function ParentResultsPage() {
 
         if (!response.ok) {
           const errorPayload = await response.json().catch(() => ({}));
+          if (response.status === 403 && (errorPayload.code === 'SCHOOL_SUBSCRIPTION_SUSPENDED' || errorPayload.code === 'SUBSCRIPTION_INACTIVE')) {
+            setSubscriptionSuspended({ reason: errorPayload.reason || errorPayload.message, schoolName: errorPayload.school?.name });
+            setResults([]);
+            setSelectedAssessmentId(null);
+            setReportCardData(null);
+            return;
+          }
           if (response.status === 403 && (errorPayload.restricted || errorPayload.code === "RESULT_ACCESS_RESTRICTED")) {
             setRestricted(true);
             setStatusMessage(errorPayload.message || "Your child's result is ready. However, access is currently restricted due to an outstanding school fees balance. Kindly contact the school or clear the outstanding balance to access the result.");
@@ -276,6 +285,14 @@ const termParam = selectedTerm ? `&termId=${selectedTerm.id}` : "";
       setPinChecking(false);
     }
   };
+
+  if (subscriptionSuspended) {
+    return (
+      <ParentPageShell onRefresh={loadData}>
+        <SubscriptionSuspended reason={subscriptionSuspended.reason} schoolName={subscriptionSuspended.schoolName} />
+      </ParentPageShell>
+    );
+  }
 
   if (loading) {
     return (

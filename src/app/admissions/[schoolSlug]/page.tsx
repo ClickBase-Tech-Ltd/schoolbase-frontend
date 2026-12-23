@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { CheckCircle2, GraduationCap, Mail, Phone, Send, Sparkles, Upload } from "lucide-react";
 import { getBackendUrl } from "@/lib/backend-url";
+import SubscriptionSuspended from "@/components/subscription-suspended";
 
 export default function PublicAdmissionsPage() {
   const params = useParams<{ schoolSlug: string }>();
@@ -42,6 +43,7 @@ export default function PublicAdmissionsPage() {
   const [photoPreview, setPhotoPreview] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [subscriptionSuspended, setSubscriptionSuspended] = useState<{ reason?: string; schoolName?: string } | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState<string>('');
   const [modalMessage, setModalMessage] = useState<string>('');
@@ -56,7 +58,14 @@ export default function PublicAdmissionsPage() {
       try {
         const backendUrl = getBackendUrl();
         const response = await fetch(`${backendUrl}/api/admissions/${schoolSlug}/settings`);
-        if (!response.ok) throw new Error("Unable to load admissions information");
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          if (body?.code === 'SCHOOL_SUBSCRIPTION_SUSPENDED') {
+            setSubscriptionSuspended({ reason: body.reason, schoolName: body.school?.name });
+            return;
+          }
+          throw new Error("Unable to load admissions information");
+        }
         const data = await response.json();
         setSettings(data);
       } catch (err) {
@@ -66,6 +75,16 @@ export default function PublicAdmissionsPage() {
 
     if (schoolSlug) loadSettings();
   }, [schoolSlug]);
+
+  if (subscriptionSuspended) {
+    return (
+      <SubscriptionSuspended
+        reason={subscriptionSuspended.reason}
+        schoolName={subscriptionSuspended.schoolName}
+        showRenewAction={false}
+      />
+    );
+  }
 
   const school = settings?.school;
   const fallbackGreenfield = {

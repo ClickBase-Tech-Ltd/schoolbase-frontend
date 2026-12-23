@@ -10,6 +10,7 @@ import { getBackendUrl } from "@/lib/backend-url";
 import ParentPageShell from "@/components/parent-page-shell";
 import { WaecReportCard } from "@/components/teacher/waec-report-card";
 import { ContextualAdSlot } from "@/components/login-page-ad-slot";
+import SubscriptionSuspended from "@/components/subscription-suspended";
 
 interface Result {
   id: string;
@@ -80,6 +81,7 @@ export default function PublicResultCheckPage() {
   const [student, setStudent] = useState<any>(null);
   const [school, setSchool] = useState<any>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [subscriptionSuspended, setSubscriptionSuspended] = useState<{ reason?: string; schoolName?: string } | null>(null);
   const [restricted, setRestricted] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -100,6 +102,7 @@ export default function PublicResultCheckPage() {
     setStudent(null);
     setSchool(null);
     setStatusMessage(null);
+    setSubscriptionSuspended(null);
     setRestricted(false);
     setPinRequired(false);
     setHasResults(false);
@@ -122,6 +125,7 @@ export default function PublicResultCheckPage() {
     setError(null);
     setDownloadError(null);
     setStatusMessage(null);
+    setSubscriptionSuspended(null);
     setRestricted(false);
     setPinRequired(false);
     setHasResults(false);
@@ -141,6 +145,13 @@ export default function PublicResultCheckPage() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
+        if (data?.code === 'SCHOOL_SUBSCRIPTION_SUSPENDED' || data?.code === 'SUBSCRIPTION_INACTIVE') {
+          setSubscriptionSuspended({ reason: data.reason || data.message, schoolName: data.school?.name });
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          return;
+        }
         if (data?.restricted || data?.code === "RESULT_ACCESS_RESTRICTED") {
           setRestricted(true);
           setHasResults(false);
@@ -235,6 +246,13 @@ export default function PublicResultCheckPage() {
 
       if (!response.ok) {
         const errorPayload = await response.json().catch(() => ({}));
+        if (errorPayload?.code === 'SCHOOL_SUBSCRIPTION_SUSPENDED' || errorPayload?.code === 'SUBSCRIPTION_INACTIVE') {
+          setSubscriptionSuspended({ reason: errorPayload.reason || errorPayload.message, schoolName: errorPayload.school?.name });
+          setResults([]);
+          setReportCardData(null);
+          setSelectedAssessmentId(null);
+          return;
+        }
         if (errorPayload?.restricted || errorPayload?.code === "RESULT_ACCESS_RESTRICTED") {
           setRestricted(true);
           setHasResults(false);
@@ -336,6 +354,16 @@ export default function PublicResultCheckPage() {
       setPinChecking(false);
     }
   };
+
+  if (subscriptionSuspended) {
+    return (
+      <SubscriptionSuspended
+        reason={subscriptionSuspended.reason}
+        schoolName={subscriptionSuspended.schoolName}
+        showRenewAction={false}
+      />
+    );
+  }
 
   if (loading) {
     return (

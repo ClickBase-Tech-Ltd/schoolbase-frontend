@@ -40,7 +40,7 @@ export function useAssessmentData({
           // Check if subscription is blocked
           if (response.status === 403) {
             const errorBody = await response.json().catch(() => null);
-            if (errorBody?.code === 'SUBSCRIPTION_INACTIVE') {
+            if (errorBody?.code === 'SUBSCRIPTION_INACTIVE' || errorBody?.code === 'SCHOOL_SUBSCRIPTION_SUSPENDED') {
               const backendUrl = getBackendUrl();
               let schoolNameToUse = "";
 
@@ -69,8 +69,8 @@ export function useAssessmentData({
               }
 
               setSubscriptionBlocked({
-                reason: errorBody.reason || 'Your school subscription is not active',
-                schoolName: schoolNameToUse || undefined,
+                reason: errorBody.reason || errorBody.message || 'Your school subscription is not active',
+                schoolName: errorBody.school?.name || schoolNameToUse || undefined,
               });
               setLoading(false);
               return;

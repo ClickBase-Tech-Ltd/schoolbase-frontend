@@ -34,6 +34,8 @@ export async function GET(
         {
           error: errorPayload?.error || `Backend returned ${response.status}`,
           code: errorPayload?.code,
+          reason: errorPayload?.reason,
+          school: errorPayload?.school,
           message: errorPayload?.message,
           restricted: errorPayload?.restricted,
         },
@@ -73,6 +75,8 @@ export async function POST(request: NextRequest) {
         {
           error: errorPayload?.error || `Backend returned ${response.status}`,
           code: errorPayload?.code,
+          reason: errorPayload?.reason,
+          school: errorPayload?.school,
           message: errorPayload?.message,
           restricted: errorPayload?.restricted,
         },
