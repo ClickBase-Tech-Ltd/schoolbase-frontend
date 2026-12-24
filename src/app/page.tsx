@@ -252,6 +252,15 @@ export default async function HomePage() {
               </div>
             ))}
           </div> : <p role="status" className="mt-8 border-y border-border py-5 text-sm text-muted">Current plan prices are temporarily unavailable. Please try again shortly.</p>}
+          <aside className="mt-8 border border-amber-200 bg-amber-50 p-5">
+            <h3 className="font-semibold text-foreground">Know what happens if a subscription expires</h3>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Paid subscriptions have a three-day renewal grace period. After it ends, subscription-dependent services may be suspended. School users can still sign in, and an administrator can renew; suspension for non-renewal does not itself delete school records.
+            </p>
+            <Link href="/terms#subscriptions-and-expiry" className="mt-3 inline-flex text-sm font-semibold text-brand underline underline-offset-2">
+              Read the subscription renewal and expiry terms
+            </Link>
+          </aside>
           <p className="mt-8 text-center text-sm text-muted">Administrator onboarding included · clear plan limits · one connected school platform</p>
           <div className="mt-6 border-l-2 border-brand bg-brand-light px-4 py-3 text-center text-sm text-foreground sm:text-left">
             Need to train your whole team? <Link href="/staff-training" className="font-semibold text-brand hover:text-brand-hover">Explore optional school-wide staff training</Link>.

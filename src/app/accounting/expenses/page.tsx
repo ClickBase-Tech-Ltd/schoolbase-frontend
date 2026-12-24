@@ -40,9 +40,9 @@ export default function ExpensesPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notificationWarning, setNotificationWarning] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [postingId, setPostingId] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -105,25 +105,11 @@ export default function ExpensesPage() {
   }
 
   useEffect(() => {
-    loadData();
+    const timer = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
-
-  async function postExpense(transaction: Transaction) {
-    setPostingId(transaction.id);
-    try {
-      const response = await fetch(`/api/bursar/transactions/${transaction.id}/post`, {
-        method: 'PATCH',
-        credentials: 'include',
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Failed to approve expense');
-      await loadData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to approve expense');
-    } finally {
-      setPostingId(null);
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -144,10 +130,9 @@ export default function ExpensesPage() {
         }),
       });
 
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Failed to create expense entry');
-      }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Failed to create expense entry');
+      setNotificationWarning(typeof result.notificationWarning === 'string' ? result.notificationWarning : null);
 
       setFormData({
         categoryId: '',
@@ -190,6 +175,8 @@ export default function ExpensesPage() {
       year: 'numeric',
     });
   };
+  const approvalRequiredMessage = 'A second staff member or school admin must approve this expense';
+  const isApprovalRequiredError = error?.includes(approvalRequiredMessage) ?? false;
 
   return (
     <main className="min-h-screen pb-12">
@@ -229,10 +216,40 @@ export default function ExpensesPage() {
       </div>
       </header>
 
-      {error && (
+      {error && !isApprovalRequiredError && (
         <div className="mb-6 flex gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4">
           <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-destructive" />
           <p className="text-destructive">{error}</p>
+        </div>
+      )}
+      {isApprovalRequiredError && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm" role="presentation">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="expense-approval-required-title" className="w-full max-w-md border border-amber-200 bg-surface p-6 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800">
+                <AlertCircle className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 id="expense-approval-required-title" className="text-lg font-semibold text-foreground">Another approver is required</h2>
+                <p className="mt-2 text-sm leading-6 text-muted">{error}</p>
+              </div>
+              <button type="button" aria-label="Close approval message" onClick={() => setError(null)} className="grid h-8 w-8 shrink-0 place-items-center text-muted hover:bg-background hover:text-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-4 border-l-2 border-amber-400 bg-amber-50 px-3 py-2 text-sm leading-5 text-amber-950">
+              Ask a different staff member or your school administrator to review and approve this expense.
+            </p>
+            <div className="mt-5 flex justify-end">
+              <Button type="button" onClick={() => setError(null)}>Understood</Button>
+            </div>
+          </section>
+        </div>
+      )}
+      {notificationWarning && (
+        <div role="status" className="flex gap-3 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-700" />
+          <p>{notificationWarning} The expense was recorded and is awaiting approval.</p>
         </div>
       )}
 
@@ -386,12 +403,12 @@ export default function ExpensesPage() {
                         ) : transaction.status === 'REVERSED' ? (
                           <span className="text-sm text-red-600">Reversed</span>
                         ) : (
-                          <span className="text-sm text-amber-600">Draft</span>
+                          <span className="text-sm text-amber-700">Awaiting approval</span>
                         )}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-muted">{transaction.createdByUser.name}</td>
-                    <td className="px-4 py-3 text-right">{transaction.status === 'DRAFT' ? <button type="button" onClick={() => postExpense(transaction)} disabled={postingId === transaction.id} className="inline-flex items-center gap-1 rounded-md border border-brand/30 px-2 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-50"><CheckCircle className="h-3.5 w-3.5" />{postingId === transaction.id ? 'Approving...' : 'Approve'}</button> : <span className="text-xs text-muted">—</span>}</td>
+                    <td className="px-4 py-3 text-right">{transaction.status === 'DRAFT' ? <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">Awaiting approval</span> : <span className="text-xs text-muted">—</span>}</td>
                   </tr>
                 ))}
               </tbody>

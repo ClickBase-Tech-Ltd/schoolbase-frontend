@@ -10,6 +10,7 @@ import { getBackendUrl } from "@/lib/backend-url";
 import SubscriptionModal from "@/components/subscription-modal";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DashboardEngagementPrompts } from "@/components/admin/dashboard-engagement-prompts";
+import PendingExpenseApprovalModal from "@/components/admin/pending-expense-approval-modal";
 
 type DashboardPayment = {
   amount?: number;
@@ -115,6 +116,7 @@ export default function AdminDashboardPage() {
   const [subscriptionBlocked, setSubscriptionBlocked] = useState<{ reason: string; schoolName?: string } | null>(null);
   const [whatsAppConnected, setWhatsAppConnected] = useState<boolean | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const [isSchoolAdmin, setIsSchoolAdmin] = useState(false);
 
   useEffect(() => {
     const handleRefresh = () => setRefreshNonce((value) => value + 1);
@@ -196,6 +198,14 @@ export default function AdminDashboardPage() {
 
           let schoolNameToUse = '';
           const verifyObject = verifyData && typeof verifyData === 'object' ? verifyData as Record<string, unknown> : null;
+          const sessionObject = verifyObject && typeof verifyObject.session === 'object' && verifyObject.session
+            ? verifyObject.session as Record<string, unknown>
+            : null;
+          setIsSchoolAdmin(
+            verifyObject?.authenticated === true
+            && sessionObject?.role === 'SCHOOL_ADMIN'
+            && sessionObject?.sessionPurpose !== 'SCHOOL_IMPERSONATION',
+          );
           const schoolId = verifyObject && typeof verifyObject.session === 'object' && verifyObject.session ? (verifyObject.session as Record<string, unknown>).schoolId : undefined;
           if (verifyObject?.authenticated && schoolId) {
             try {
@@ -448,6 +458,7 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="min-h-screen pb-12">
+      <PendingExpenseApprovalModal enabled={isSchoolAdmin} />
       <div className="mx-auto max-w-7xl space-y-6 px-0 py-4 sm:px-8 sm:py-8 lg:px-12">
         <header className="relative overflow-hidden border border-border bg-surface px-6 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-12">
           <div className="absolute right-0 top-0 h-full w-1/3 bg-brand-light/40 [clip-path:polygon(35%_0,100%_0,100%_100%,0_100%)]" />
