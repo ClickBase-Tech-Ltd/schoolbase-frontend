@@ -23,6 +23,12 @@ for (const [path, allowedRole] of portalCases) {
 
 assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/overview'), 'BURSAR'), true);
 assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/overview'), 'SCHOOL_ADMIN'), false);
+assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/admin/expense-approvals'), 'SCHOOL_ADMIN'), true);
+assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/admin/expense-approvals'), 'BURSAR'), false);
+assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/admin/expense-approvals/expense-1/post', 'PATCH'), 'SCHOOL_ADMIN'), true);
+assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/admin/expense-approvals/expense-1/post', 'PATCH'), 'BURSAR'), false);
+assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/admin/expense-approvals/expense-1/post', 'POST'), 'SCHOOL_ADMIN'), false);
+assert.equal(roleCanAccess(roleRequirementForPath('/api/bursar/admin/overview'), 'SCHOOL_ADMIN'), false);
 assert.equal(roleCanAccess(roleRequirementForPath('/api/teacher/school'), 'TEACHER'), true);
 assert.equal(roleCanAccess(roleRequirementForPath('/api/teacher/school'), 'SCHOOL_ADMIN'), false);
 assert.equal(roleCanAccess(roleRequirementForPath('/api/admin/students/data'), 'SCHOOL_ADMIN'), true);

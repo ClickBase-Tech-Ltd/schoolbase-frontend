@@ -46,6 +46,12 @@ export function roleRequirementForPath(pathname: string, method = 'GET'): RoleRe
   if (isWithin(pathname, '/country-admin') || isWithin(pathname, '/api/country-admin')) {
     return ['COUNTRY_REP'];
   }
+  if (
+    (pathname === '/api/bursar/admin/expense-approvals' && normalizedMethod === 'GET')
+    || (/^\/api\/bursar\/admin\/expense-approvals\/[^/]+\/post$/.test(pathname) && normalizedMethod === 'PATCH')
+  ) {
+    return ['SCHOOL_ADMIN'];
+  }
   if (isWithin(pathname, '/accounting') || isWithin(pathname, '/api/bursar')) {
     return ACCOUNTING_ROLES;
   }
