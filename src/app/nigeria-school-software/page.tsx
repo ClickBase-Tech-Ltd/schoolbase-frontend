@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 	title,
 	description,
 	alternates: { canonical: 'https://schoolbase.live/nigeria-school-software', languages: westAfricanCountryAlternates },
-	openGraph: { title, description, url: 'https://schoolbase.live/nigeria-school-software', siteName: 'SchoolBase', images: [{ url: 'https://schoolbase.live/og-image.png', width: 1200, height: 630 }], locale: 'en_NG', type: 'website' },
-	twitter: { card: 'summary_large_image', title, description, images: ['https://schoolbase.live/og-image.png'] },
+	openGraph: { title, description, url: 'https://schoolbase.live/nigeria-school-software', siteName: 'SchoolBase', images: [{ url: 'https://schoolbase.live/opengraph-image.png', width: 1200, height: 630 }], locale: 'en_NG', type: 'website' },
+	twitter: { card: 'summary_large_image', title, description, images: ['https://schoolbase.live/opengraph-image.png'] },
 }
 export default async function NigeriaPage() {
 	const pricing = await getPublicPricing('NG')

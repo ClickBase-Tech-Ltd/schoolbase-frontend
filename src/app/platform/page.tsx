@@ -2,17 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BarChart3, BookOpen, ChevronRight, CircleDollarSign, ClipboardList, GraduationCap, Megaphone, School, Users } from "lucide-react";
 import { platformModules, platformSteps, roleCards } from "./platform-content";
+import { siteOgImage } from "@/lib/site-seo";
+
+const platformTitle = "School Management System for Fees & Results | SchoolBase";
+const platformDescription = "Connect school records, fees, attendance, results, admissions, and parent communication in one practical platform for schools across West Africa.";
 
 export const metadata: Metadata = {
-  title: "SchoolBase Platform | Connected School Management Software",
-  description: "SchoolBase connects school administration, academics, fees, accounting, communication, admissions, teachers, parents, and reporting in one school management platform.",
+  title: platformTitle,
+  description: platformDescription,
   keywords: ["school management system", "school management software", "school accounting", "school fee management", "school result management", "school admission management", "school ERP", "school software Africa"],
   alternates: { canonical: "https://schoolbase.live/platform" },
   openGraph: {
-    title: "SchoolBase Platform | Connected School Management Software",
-    description: "One platform for school administration, academics, finance, communication, and parents.",
+    title: platformTitle,
+    description: platformDescription,
     url: "https://schoolbase.live/platform",
+    siteName: "SchoolBase",
+    images: [{ url: siteOgImage, width: 1200, height: 630 }],
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: platformTitle,
+    description: platformDescription,
+    images: [siteOgImage],
   },
 };
 

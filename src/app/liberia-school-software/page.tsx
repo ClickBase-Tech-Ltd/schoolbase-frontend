@@ -17,11 +17,11 @@ export const metadata: Metadata = {
     description,
     url: 'https://schoolbase.live/liberia-school-software',
     siteName: 'SchoolBase',
-    images: [{ url: 'https://schoolbase.live/og-image.png', width: 1200, height: 630 }],
+    images: [{ url: 'https://schoolbase.live/opengraph-image.png', width: 1200, height: 630 }],
     locale: 'en_LR',
     type: 'website',
   },
-  twitter: { card: 'summary_large_image', title, description, images: ['https://schoolbase.live/og-image.png'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['https://schoolbase.live/opengraph-image.png'] },
 }
 
 export default function LiberiaPage() {

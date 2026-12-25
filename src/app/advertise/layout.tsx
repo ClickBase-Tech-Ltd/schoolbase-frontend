@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     siteName: "SchoolBase",
     type: "website",
     locale: "en_NG",
-    images: [{ url: "https://schoolbase.live/og-image.png", width: 1200, height: 630, alt: "Advertise with SchoolBase" }],
+    images: [{ url: "https://schoolbase.live/opengraph-image.png", width: 1200, height: 630, alt: "Advertise with SchoolBase" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Advertise to Schools and Parents | SchoolBase",
     description: "Apply for a trusted education advertising placement across SchoolBase.",
-    images: ["https://schoolbase.live/og-image.png"],
+    images: ["https://schoolbase.live/opengraph-image.png"],
   },
   robots: { index: true, follow: true },
 };
