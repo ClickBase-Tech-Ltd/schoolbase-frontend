@@ -321,7 +321,7 @@ export default function TeacherSubjectScoresPage({
 
   return (
     <main>
-      <div className="space-y-4 bg-background px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 text-foreground md:hidden">
+      <div className="min-w-0 space-y-4 overflow-x-clip bg-background px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 text-foreground md:hidden">
         <header className="flex items-start justify-between gap-3 border-b border-border pb-3">
           <div className="min-w-0">
             <Link href={`/teacher/results/${id}/subjects`} className="text-xs font-semibold text-brand">Subjects</Link>
@@ -374,7 +374,7 @@ export default function TeacherSubjectScoresPage({
         ) : (
           <section className="space-y-3" aria-label="Subject score entry by class">
             {groupedResults.map(([classKey, group]) => (
-              <section key={classKey} className="border border-border bg-surface">
+              <section key={classKey} className="min-w-0 max-w-full overflow-hidden border border-border bg-surface">
                 <header className="flex items-center justify-between gap-2 border-b border-border bg-background px-3 py-2.5">
                   <h2 className="truncate text-xs font-semibold text-foreground">{group.className}</h2>
                   <span className="shrink-0 text-[10px] text-muted">{group.results.length} students</span>
@@ -384,7 +384,7 @@ export default function TeacherSubjectScoresPage({
                     const entry = scores[result.pupilId];
                     const total = calculateTotal(entry?.caScore ?? null, entry?.testScore ?? null, entry?.examScore ?? null);
                     return (
-                      <article key={result.pupilId} className="p-3">
+                      <article key={result.pupilId} className="min-w-0 p-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h3 className="truncate text-sm font-semibold text-foreground">{result.pupilName}</h3>

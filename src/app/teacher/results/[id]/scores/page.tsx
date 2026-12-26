@@ -259,7 +259,7 @@ export default function TeacherScoreEntryPage({
 
   return (
     <main>
-      <div className="space-y-4 bg-background px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 text-foreground md:hidden">
+      <div className="min-w-0 space-y-4 overflow-x-clip bg-background px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 text-foreground md:hidden">
         <header className="flex items-start justify-between gap-3 border-b border-border pb-3">
           <div className="min-w-0">
             <Link href={`/teacher/results/${id}`} className="text-xs font-semibold text-brand">Assessment</Link>
@@ -326,7 +326,7 @@ export default function TeacherScoreEntryPage({
               const score = scores[pupil.id];
               const total = calculateTotal(score?.caScore ?? null, score?.testScore ?? null, score?.examScore ?? null);
               return (
-                <article key={pupil.id} className="border border-border bg-surface p-3">
+                <article key={pupil.id} className="min-w-0 max-w-full overflow-hidden border border-border bg-surface p-3">
                   <div className="flex items-start justify-between gap-2 border-b border-border pb-2">
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold text-foreground">{pupil.name}</h3>

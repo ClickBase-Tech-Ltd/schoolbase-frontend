@@ -160,7 +160,7 @@ export default function TeacherAssessmentDetailPage({
 
   return (
     <main>
-      <div className="space-y-4 bg-background px-4 pb-4 pt-4 text-foreground md:hidden">
+      <div className="min-w-0 space-y-4 overflow-x-clip bg-background px-4 pb-4 pt-4 text-foreground md:hidden">
         <header className="flex items-start justify-between gap-3 border-b border-border pb-3">
           <div className="min-w-0">
             <Link href="/teacher/results" className="text-xs font-semibold text-brand">Results</Link>
@@ -177,11 +177,11 @@ export default function TeacherAssessmentDetailPage({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap gap-2" aria-label="Assessment actions">
-          {canEdit ? <Link href={`/teacher/results/${id}/subjects`} className="inline-flex min-h-10 items-center border border-brand/30 bg-brand-light px-3 text-xs font-semibold text-brand">Enter scores</Link> : null}
-          <Link href={`/teacher/results/${id}/reports`} className="inline-flex min-h-10 items-center border border-border bg-surface px-3 text-xs font-semibold text-foreground">Reports</Link>
+        <div className="flex min-w-0 flex-wrap gap-2" aria-label="Assessment actions">
+          {canEdit ? <Link href={`/teacher/results/${id}/subjects`} className="inline-flex min-h-10 min-w-0 max-w-full items-center whitespace-normal break-words border border-brand/30 bg-brand-light px-3 text-xs font-semibold text-brand [overflow-wrap:anywhere]">Enter scores</Link> : null}
+          <Link href={`/teacher/results/${id}/reports`} className="inline-flex min-h-10 min-w-0 max-w-full items-center whitespace-normal break-words border border-border bg-surface px-3 text-xs font-semibold text-foreground [overflow-wrap:anywhere]">Reports</Link>
           {assessment.classes.map((classInfo) => (
-            <Link key={classInfo.id} href={`/teacher/report-card-sections/${encodeURIComponent(assessment.termId)}/${encodeURIComponent(classInfo.id)}`} className="inline-flex min-h-10 items-center border border-border bg-surface px-3 text-xs font-semibold text-foreground">
+            <Link key={classInfo.id} href={`/teacher/report-card-sections/${encodeURIComponent(assessment.termId)}/${encodeURIComponent(classInfo.id)}`} className="inline-flex min-h-10 min-w-0 max-w-full items-center whitespace-normal break-words border border-border bg-surface px-3 text-xs font-semibold text-foreground [overflow-wrap:anywhere]">
               Report sections · {classInfo.name}
             </Link>
           ))}
@@ -194,7 +194,7 @@ export default function TeacherAssessmentDetailPage({
           </div>
           {assessment.subjects?.length ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {assessment.subjects.map((subject) => <Badge key={subject} variant="secondary" className="border border-brand/20 bg-brand/10 px-2 py-1 text-[10px] text-brand">{subject}</Badge>)}
+              {assessment.subjects.map((subject) => <Badge key={subject} variant="secondary" className="max-w-full min-w-0 whitespace-normal break-words border border-brand/20 bg-brand/10 px-2 py-1 text-[10px] text-brand [overflow-wrap:anywhere]">{subject}</Badge>)}
             </div>
           ) : <p className="mt-1 text-xs text-muted">Subject-based entry is available through the Enter Scores flow.</p>}
         </section>
@@ -225,8 +225,8 @@ export default function TeacherAssessmentDetailPage({
           {groupedResults.length ? groupedResults.map((group) => {
             const collapsed = collapsedPupils.has(group.pupilId);
             return (
-              <article key={group.pupilId} className="border border-border bg-surface">
-                <button type="button" onClick={() => toggleCollapse(group.pupilId)} aria-expanded={!collapsed} className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+              <article key={group.pupilId} className="min-w-0 max-w-full overflow-hidden border border-border bg-surface">
+                <button type="button" onClick={() => toggleCollapse(group.pupilId)} aria-expanded={!collapsed} className="flex min-h-12 min-w-0 w-full items-center justify-between gap-3 px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                   <span className="flex min-w-0 items-center gap-2">
                     {collapsed ? <ChevronRight className="h-4 w-4 shrink-0 text-brand" /> : <ChevronDown className="h-4 w-4 shrink-0 text-brand" />}
                     <span className="min-w-0">
@@ -242,9 +242,9 @@ export default function TeacherAssessmentDetailPage({
                       const total = getSubjectTotal(result);
                       const grade = getSubjectGrade(result);
                       return (
-                        <div key={`${result.subject}-${subjectIndex}`} className="px-3 py-2.5">
+                        <div key={`${result.subject}-${subjectIndex}`} className="min-w-0 px-3 py-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="truncate text-sm font-medium text-foreground">{result.subject || 'Subject'}</h3>
+                            <h3 className="min-w-0 flex-1 break-words text-sm font-medium text-foreground [overflow-wrap:anywhere]">{result.subject || 'Subject'}</h3>
                             {grade ? <span className={`inline-flex min-h-7 min-w-7 items-center justify-center px-2 text-xs font-bold ${grade === 'F' ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{grade}</span> : null}
                           </div>
                           <div className="mt-2 grid grid-cols-3 gap-2">
