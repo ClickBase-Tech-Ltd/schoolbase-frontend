@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   BarChart3,
+  CalendarDays,
   CheckCircle2,
   ChevronLeft,
+  ChevronDown,
   ChevronRight,
   Clock,
   Grid3X3,
@@ -20,6 +22,7 @@ import { getBackendUrl } from '@/lib/backend-url';
 import { ErrorModal } from '@/components/ui/error-modal';
 import AdminSkeleton from '@/components/ui/skeleton';
 import TeacherPageHeader from '@/components/teacher-page-header';
+import { AttendanceClassSheet, AttendanceSummarySheet } from './attendance-mobile-sheets';
 
 interface Class {
   id: string;
@@ -52,8 +55,10 @@ const STATUS_CONFIG: Record<AttendanceRecord['status'], { label: string; icon: L
 
 export default function AttendancePage() {
   const router = useRouter();
+  const saveInFlightRef = useRef(false);
   const [classes, setClasses] = useState<Class[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
   const [selectedClass, setSelectedClass] = useState<string>('');
   const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,6 +78,16 @@ export default function AttendancePage() {
   const [syncPending, setSyncPending] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
+  const [classSheetOpen, setClassSheetOpen] = useState(false);
+  const [summarySheetOpen, setSummarySheetOpen] = useState(false);
+  const [pendingSelection, setPendingSelection] = useState<{ classId: string; date: string } | null>(null);
+  const [successNotice, setSuccessNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!successNotice) return;
+    const timeout = window.setTimeout(() => setSuccessNotice(null), 3200);
+    return () => window.clearTimeout(timeout);
+  }, [successNotice]);
 
   const getDraftKey = (classId: string, attendanceDate: string) =>
     `schoolbase-teacher-attendance-draft:${classId}:${attendanceDate}`;
@@ -96,7 +111,6 @@ export default function AttendancePage() {
     if (!selectedClass || !date) return;
     window.sessionStorage.setItem(getDraftKey(selectedClass, date), JSON.stringify(nextAttendance));
     setDraftSaved(true);
-    setSyncPending(true);
     setLastSyncAt(null);
     setLastSyncError(null);
   };
@@ -163,21 +177,28 @@ export default function AttendancePage() {
     }
 
     async function loadStudents() {
+      setStudentsLoading(true);
       try {
         setError(null);
         const backendUrl = getBackendUrl();
-        const res = await fetch(`${backendUrl}/api/teacher/classes/${selectedClass}/students`, {
+        const params = new URLSearchParams({ classId: selectedClass, startDate: date, endDate: date });
+        const res = await fetch(`${backendUrl}/api/teacher/attendance/summary?${params.toString()}`, {
           credentials: 'include',
         });
 
-        if (!res.ok) throw new Error('Failed to load students');
+        if (!res.ok) throw new Error('Failed to load students and existing attendance');
 
         const data = await res.json();
-        setStudents(data.students || []);
+        const loadedStudents = Array.isArray(data.students) ? data.students as Array<Student & { attendance?: Record<string, { status: string }> }> : [];
+        setStudents(loadedStudents);
 
         const initial: Record<string, AttendanceRecord> = {};
-        (data.students || []).forEach((student: Student) => {
-          initial[student.id] = { studentId: student.id, status: 'PRESENT' };
+        loadedStudents.forEach((student) => {
+          const existingStatus = student.attendance?.[date]?.status;
+          const status = Object.hasOwn(STATUS_CONFIG, existingStatus || '')
+            ? existingStatus as AttendanceRecord['status']
+            : 'PRESENT';
+          initial[student.id] = { studentId: student.id, status };
         });
 
         const draftKey = getDraftKey(selectedClass, date);
@@ -191,6 +212,7 @@ export default function AttendancePage() {
           } else {
             setLastSyncAt(null);
           }
+          setLastSyncError(null);
 
           if (storedDraft) {
             const parsedDraft = JSON.parse(storedDraft) as Record<string, AttendanceRecord>;
@@ -201,11 +223,14 @@ export default function AttendancePage() {
               ]),
             );
             setDraftSaved(true);
+            setSyncPending(!navigator.onLine);
           } else {
             setDraftSaved(false);
+            setSyncPending(false);
           }
         } catch {
           setDraftSaved(false);
+          setSyncPending(false);
           setLastSyncAt(null);
         }
 
@@ -214,6 +239,9 @@ export default function AttendancePage() {
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : 'Failed to load students');
         setStudents([]);
+        setAttendance({});
+      } finally {
+        setStudentsLoading(false);
       }
     }
 
@@ -225,6 +253,7 @@ export default function AttendancePage() {
 
     async function checkAttendance() {
       try {
+        setAttendanceAlreadyTaken(false);
         const backendUrl = getBackendUrl();
         const res = await fetch(
           `${backendUrl}/api/teacher/attendance/check?classId=${selectedClass}&date=${date}`,
@@ -249,6 +278,46 @@ export default function AttendancePage() {
     setCurrentPage(1);
   };
 
+  const hasUnsavedChanges = draftSaved || syncPending;
+
+  const applySelection = (selection: { classId: string; date: string }) => {
+    if (selection.classId === selectedClass && selection.date === date) return;
+    setStudents([]);
+    setAttendance({});
+    setStudentsLoading(true);
+    setAttendanceAlreadyTaken(false);
+    setDraftSaved(false);
+    setSyncPending(false);
+    setLastSyncAt(null);
+    setLastSyncError(null);
+    setError(null);
+    if (selection.classId !== selectedClass) {
+      setSelectedClass(selection.classId);
+      setSearchQuery('');
+      setCurrentPage(1);
+    }
+    if (selection.date !== date) setDate(selection.date);
+  };
+
+  const requestSelection = (selection: { classId: string; date: string }) => {
+    if (selection.classId === selectedClass && selection.date === date) return;
+    if (hasUnsavedChanges) {
+      setPendingSelection(selection);
+      setClassSheetOpen(false);
+      return;
+    }
+    applySelection(selection);
+  };
+
+  const confirmSelection = () => {
+    if (!pendingSelection) return;
+    if (students.length > 0 && !attendanceAlreadyTaken && !draftSaved) {
+      persistDraft(attendance);
+    }
+    applySelection(pendingSelection);
+    setPendingSelection(null);
+  };
+
   const handleStatusChange = (studentId: string, status: AttendanceRecord['status']) => {
     setAttendance((prev) => {
       const nextAttendance = {
@@ -257,6 +326,7 @@ export default function AttendancePage() {
       };
       if (selectedClass && date) {
         persistDraft(nextAttendance);
+        if (!navigator.onLine) setSyncPending(true);
       }
       return nextAttendance;
     });
@@ -264,6 +334,7 @@ export default function AttendancePage() {
 
   const retryQueuedAttendance = useCallback(async () => {
     if (!selectedClass || !date) return;
+    if (saveInFlightRef.current) return;
     if (!navigator.onLine) {
       setLastSyncError('Connection unavailable. The draft will retry when the connection returns.');
       return;
@@ -276,6 +347,7 @@ export default function AttendancePage() {
       return;
     }
 
+    saveInFlightRef.current = true;
     try {
       const backendUrl = getBackendUrl();
       const parsedDraft = JSON.parse(queuedDraft) as Record<string, AttendanceRecord>;
@@ -299,10 +371,13 @@ export default function AttendancePage() {
       setSaveModalType('success');
       setSaveModalTitle('Attendance saved');
       setSaveModalMessage('Attendance was saved successfully.');
-      setSaveModalOpen(true);
+      setSaveModalOpen(window.matchMedia('(min-width: 768px)').matches);
+      setSuccessNotice('Attendance saved successfully.');
     } catch (err: unknown) {
       setSyncPending(true);
       setLastSyncError(err instanceof Error ? err.message : 'Failed to save attendance');
+    } finally {
+      saveInFlightRef.current = false;
     }
   }, [clearDraft, date, selectedClass]);
 
@@ -321,6 +396,7 @@ export default function AttendancePage() {
   }, [date, retryQueuedAttendance, selectedClass]);
 
   const handleSave = async () => {
+    if (saving || saveInFlightRef.current) return;
     if (!selectedClass) {
       setError('Please select a class');
       return;
@@ -334,6 +410,7 @@ export default function AttendancePage() {
     }
 
     setSaving(true);
+    saveInFlightRef.current = true;
     setError(null);
 
     try {
@@ -358,13 +435,15 @@ export default function AttendancePage() {
       setSaveModalType('success');
       setSaveModalTitle('Attendance saved');
       setSaveModalMessage('Attendance was saved successfully.');
-      setSaveModalOpen(true);
+      setSaveModalOpen(window.matchMedia('(min-width: 768px)').matches);
+      setSuccessNotice('Attendance saved successfully.');
     } catch (err: unknown) {
       persistDraft(attendance);
       setSyncPending(true);
       setLastSyncError(err instanceof Error ? err.message : 'Failed to save attendance');
       setError('Connection issue while saving. Your attendance is queued and will retry automatically when online.');
     } finally {
+      saveInFlightRef.current = false;
       setSaving(false);
     }
   };
@@ -401,6 +480,42 @@ export default function AttendancePage() {
     </div>
   );
 
+  const renderMobileStatusControls = (student: Student, studentName: string) => (
+    <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={`Attendance status for ${studentName}`}>
+      {(Object.keys(STATUS_CONFIG) as AttendanceRecord['status'][]).map((status) => {
+        const config = STATUS_CONFIG[status];
+        const Icon = config.icon;
+        const isActive = attendance[student.id]?.status === status;
+        const activeTone: Record<AttendanceRecord['status'], string> = {
+          PRESENT: 'bg-emerald-600 text-white',
+          ABSENT: 'bg-red-600 text-white',
+          LATE: 'bg-amber-500 text-white',
+          EXCUSED: 'bg-sky-600 text-white',
+        };
+        const code: Record<AttendanceRecord['status'], string> = {
+          PRESENT: 'P',
+          ABSENT: 'A',
+          LATE: 'L',
+          EXCUSED: 'E',
+        };
+        return (
+          <button
+            key={status}
+            type="button"
+            onClick={() => handleStatusChange(student.id, status)}
+            disabled={attendanceAlreadyTaken || saving}
+            aria-label={`Mark ${studentName} ${config.label.toLowerCase()}`}
+            aria-pressed={isActive}
+            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A66C2] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${isActive ? activeTone[status] : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+          >
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span aria-hidden="true">{code[status]}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   if (loading) {
     return <AdminSkeleton />;
   }
@@ -409,11 +524,215 @@ export default function AttendancePage() {
   const present = Object.values(attendance).filter((entry) => entry.status === 'PRESENT').length;
   const absent = Object.values(attendance).filter((entry) => entry.status === 'ABSENT').length;
   const late = Object.values(attendance).filter((entry) => entry.status === 'LATE').length;
+  const excused = Object.values(attendance).filter((entry) => entry.status === 'EXCUSED').length;
   const selectedClassName = classes.find((cls) => cls.id === selectedClass)?.name;
   const selectedClassInfo = classes.find((cls) => cls.id === selectedClass) || null;
 
   return (
-    <main className="min-h-screen pb-12">
+    <main className="min-h-screen">
+      <div className="-mx-4 -mt-4 bg-[#F4F6F9] pb-[calc(7.25rem+env(safe-area-inset-bottom))] text-[#17212F] md:hidden">
+        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/90">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="text-[22px] font-semibold leading-7 text-[#17212F]">Attendance</h1>
+              <p className="text-xs text-slate-500">Teacher Workspace</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSummarySheetOpen(true)}
+              aria-label="Open attendance summary"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#0A66C2] hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]"
+            >
+              <BarChart3 className="h-5 w-5" />
+            </button>
+          </div>
+        </header>
+
+        <div className="space-y-4 px-4 py-4">
+          {successNotice ? (
+            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800">
+              {successNotice}
+            </div>
+          ) : null}
+          {error ? (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+              <p className="font-semibold">Unable to save attendance</p>
+              <p className="mt-0.5">{error}</p>
+            </div>
+          ) : null}
+          {attendanceAlreadyTaken ? (
+            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+              Attendance for {selectedClassName || 'this class'} on {new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} has already been recorded.
+            </div>
+          ) : null}
+          {syncPending ? (
+            <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+              <span>{lastSyncError || 'Attendance draft is waiting to sync.'}</span>
+              <button type="button" onClick={() => void retryQueuedAttendance()} className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-[#0A66C2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">Retry</button>
+            </div>
+          ) : null}
+
+          <section className="space-y-2.5" aria-label="Attendance register details">
+            <button
+              type="button"
+              onClick={() => setClassSheetOpen(true)}
+              disabled={classes.length === 0}
+              aria-label={`Select class. Current class: ${selectedClassName || 'none'}`}
+              className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] border border-slate-200 bg-white px-4 text-left shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2] disabled:opacity-60"
+            >
+              <span className="truncate text-base font-semibold text-[#17212F]">{selectedClassName || 'No class selected'}</span>
+              <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+            </button>
+            <label className="relative flex min-h-12 items-center gap-3 overflow-hidden rounded-[14px] border border-slate-200 bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-100">
+              <CalendarDays className="h-5 w-5 shrink-0 text-[#0A66C2]" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#17212F]">
+                {new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <input
+                type="date"
+                value={date}
+                aria-label="Attendance date"
+                onChange={(event) => requestSelection({ classId: selectedClass, date: event.target.value })}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              />
+            </label>
+          </section>
+
+          <section aria-label="Attendance totals" className="grid grid-cols-4 overflow-hidden rounded-[14px] border border-slate-200 bg-white shadow-sm">
+            {[
+              { label: 'Present', value: present, tone: 'text-emerald-700' },
+              { label: 'Absent', value: absent, tone: 'text-red-700' },
+              { label: 'Late', value: late, tone: 'text-amber-700' },
+              { label: 'Excused', value: excused, tone: 'text-sky-700' },
+            ].map((stat) => (
+              <div key={stat.label} className="min-w-0 px-1 py-3 text-center">
+                <p className={`text-xl font-bold tabular-nums ${stat.tone}`}>{stat.value}</p>
+                <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500">{stat.label}</p>
+              </div>
+            ))}
+          </section>
+
+          <section aria-labelledby="mobile-attendance-students-title">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 id="mobile-attendance-students-title" className="text-base font-semibold text-[#17212F]">Students</h2>
+              <span className="text-sm font-medium text-slate-500">{filteredStudents.length}</span>
+            </div>
+            <div className="relative mb-3">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search students..."
+                aria-label="Search students by name or admission number"
+                className="h-11 w-full rounded-[10px] border border-slate-200 bg-white pl-10 pr-10 text-sm text-[#17212F] placeholder:text-slate-400 focus:border-[#0A66C2] focus:outline-none focus:ring-2 focus:ring-blue-100"
+              />
+              {searchQuery ? (
+                <button type="button" onClick={clearSearch} aria-label="Clear student search" className="absolute right-1 top-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
+
+            {studentsLoading ? (
+              <div role="status" className="rounded-[14px] border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">Loading attendance register…</div>
+            ) : filteredStudents.length === 0 ? (
+              <div className="rounded-[14px] border border-dashed border-slate-300 bg-white px-4 py-10 text-center">
+                <Users className="mx-auto h-8 w-8 text-slate-400" />
+                <p className="mt-2 text-sm font-semibold text-[#17212F]">No students found</p>
+                <p className="mt-1 text-xs text-slate-500">{searchQuery ? `No students match "${searchQuery}".` : 'There are currently no students in this class.'}</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {paginatedStudents.map((student) => {
+                  const studentName = `${student.firstName} ${student.lastName}`.trim() || `Student ${student.admissionNo || student.id}`;
+                  return (
+                    <article key={student.id} className="rounded-[14px] border border-slate-200 bg-white p-3 shadow-sm">
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-semibold text-[#17212F]">{studentName}</p>
+                        <p className="mt-0.5 truncate text-[13px] text-slate-500">{student.admissionNo || 'No admission number'}</p>
+                      </div>
+                      <div className="mt-3">{renderMobileStatusControls(student, studentName)}</div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {totalPages > 1 ? (
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-white px-2 py-1">
+                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1} aria-label="Previous students" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#0A66C2] disabled:text-slate-300">
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <span className="text-xs font-medium text-slate-500">Page {safeCurrentPage} of {totalPages}</span>
+                <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages} aria-label="Next students" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#0A66C2] disabled:text-slate-300">
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur">
+          <div className="mx-auto max-w-2xl">
+            <div className="mb-2 flex min-h-4 items-center justify-between gap-3 text-[11px]">
+              <span className={syncPending ? 'font-semibold text-amber-700' : hasUnsavedChanges ? 'font-semibold text-[#0A66C2]' : 'text-slate-500'}>
+                {syncPending ? 'Sync pending' : hasUnsavedChanges ? 'Unsaved changes' : lastSyncAt ? `Saved ${formatLastSync(lastSyncAt)}` : 'Ready to record'}
+              </span>
+              {draftSaved ? <span className="text-slate-500">Draft kept on this device</span> : null}
+            </div>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || attendanceAlreadyTaken || !selectedClass}
+              aria-busy={saving}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-[10px] bg-[#0A66C2] px-4 text-sm font-semibold text-white transition hover:bg-[#0757a8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A66C2] disabled:cursor-not-allowed disabled:bg-slate-300 motion-reduce:transition-none"
+            >
+              {saving ? 'Saving attendance…' : attendanceAlreadyTaken ? 'Attendance recorded' : 'Save Attendance'}
+            </button>
+          </div>
+        </div>
+
+        <AttendanceClassSheet
+          open={classSheetOpen}
+          classes={classes}
+          selectedClass={selectedClass}
+          onSelect={(classId) => {
+            requestSelection({ classId, date });
+            setClassSheetOpen(false);
+          }}
+          onClose={() => setClassSheetOpen(false)}
+        />
+        <AttendanceSummarySheet
+          open={summarySheetOpen}
+          classes={classes}
+          initialClassId={selectedClass}
+          initialDate={date}
+          onClose={() => setSummarySheetOpen(false)}
+        />
+      </div>
+
+      {pendingSelection ? (
+        <div className="fixed inset-0 z-[90] flex items-end bg-black/45 sm:items-center sm:justify-center sm:px-4" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setPendingSelection(null);
+        }}>
+          <section role="alertdialog" aria-modal="true" aria-labelledby="attendance-draft-title" aria-describedby="attendance-draft-description" className="w-full rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl sm:max-w-md sm:rounded-2xl sm:pb-5">
+            <h2 id="attendance-draft-title" className="text-lg font-semibold text-[#17212F]">Keep this attendance draft?</h2>
+            <p id="attendance-draft-description" className="mt-2 text-sm leading-6 text-slate-600">Your current marks will stay saved on this device for this class and date. You can return to them later.</p>
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setPendingSelection(null)} className="min-h-11 rounded-[10px] border border-slate-200 px-3 text-sm font-semibold text-slate-700">Stay here</button>
+              <button type="button" onClick={confirmSelection} className="min-h-11 rounded-[10px] bg-[#0A66C2] px-3 text-sm font-semibold text-white">Keep draft and switch</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+
+      <div className="hidden md:block">
+      <div className="min-h-screen pb-12">
       <div className="mx-auto max-w-7xl space-y-6 px-2 py-8 sm:px-8 lg:px-12">
         <TeacherPageHeader icon={Users} title="Attendance" description="Mark and track student attendance by class and date." actionLabel="Attendance summary" actionHref="/teacher/attendance/summary" />
 
@@ -488,11 +807,7 @@ export default function AttendancePage() {
                 <select
                   id="class-selector"
                   value={selectedClass}
-                  onChange={(event) => {
-                    setSelectedClass(event.target.value);
-                    setSearchQuery('');
-                    setCurrentPage(1);
-                  }}
+                  onChange={(event) => requestSelection({ classId: event.target.value, date })}
                   className="w-full appearance-none border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-foreground outline-none transition focus:border-brand"
                 >
                   {classes.map((teacherClass) => <option key={teacherClass.id} value={teacherClass.id}>{teacherClass.name}</option>)}
@@ -507,17 +822,17 @@ export default function AttendancePage() {
             </div>
             <label className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-foreground">
               Date
-              <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className="border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand" />
+              <input type="date" value={date} onChange={(event) => requestSelection({ classId: selectedClass, date: event.target.value })} className="border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none focus:border-brand" />
             </label>
             <button type="button" onClick={() => router.push('/teacher/attendance/summary')} className="inline-flex w-fit shrink-0 self-start items-center justify-center gap-2 border border-brand/25 bg-brand-light px-3 py-2.5 text-sm font-semibold text-brand transition hover:border-brand hover:bg-brand hover:text-white xl:self-auto">
               <BarChart3 className="h-4 w-4" /> Summary
             </button>
             <div className="flex flex-col items-end gap-2">
-              <button type="button" onClick={handleSave} disabled={saving || attendanceAlreadyTaken || !selectedClass} className="bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" onClick={handleSave} disabled={saving || attendanceAlreadyTaken || !selectedClass} className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50">
                 {saving ? 'Saving...' : 'Save attendance'}
               </button>
               <span className="text-[11px] font-medium text-muted">
-                {syncPending ? 'Sync pending' : `Last synced: ${formatLastSync(lastSyncAt)}`}
+                {syncPending ? 'Sync pending' : hasUnsavedChanges ? 'Unsaved changes' : `Last synced: ${formatLastSync(lastSyncAt)}`}
               </span>
             </div>
           </div>
@@ -671,7 +986,9 @@ export default function AttendancePage() {
             </p>
           </div>
 
-          {filteredStudents.length === 0 ? (
+          {studentsLoading ? (
+            <div role="status" className="mt-5 border border-border bg-background px-6 py-12 text-center text-sm text-muted">Loading attendance register…</div>
+          ) : filteredStudents.length === 0 ? (
             <div className="mt-5 border border-dashed border-[#9ac7ea] bg-[#f3f9fe] px-6 py-12 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center bg-brand/10 text-brand">
                 <Users className="h-6 w-6" />
@@ -826,6 +1143,8 @@ export default function AttendancePage() {
           type={saveModalType}
           confirmLabel={saveModalType === 'success' ? 'Done' : 'Review'}
         />
+      </div>
+      </div>
       </div>
     </main>
   );
