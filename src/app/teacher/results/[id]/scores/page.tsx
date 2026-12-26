@@ -258,7 +258,125 @@ export default function TeacherScoreEntryPage({
   const isDraft = assessment.status === "DRAFT" && canEdit && !isLocked;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-6 lg:px-8">
+    <main>
+      <div className="space-y-4 bg-background px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 text-foreground md:hidden">
+        <header className="flex items-start justify-between gap-3 border-b border-border pb-3">
+          <div className="min-w-0">
+            <Link href={`/teacher/results/${id}`} className="text-xs font-semibold text-brand">Assessment</Link>
+            <h1 className="mt-1 truncate text-lg font-semibold text-foreground">{assessment.name}</h1>
+            <p className="mt-0.5 text-xs text-muted">{isDraft ? 'Score entry' : 'Score review'}</p>
+          </div>
+          <Badge variant="secondary" className="shrink-0 border border-border bg-surface text-foreground">{isDraft ? 'Draft' : assessment.status}</Badge>
+        </header>
+
+        {!isDraft ? (
+          <div className="flex items-start gap-2 border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <span>{isLocked ? 'This assessment is locked and score entry is disabled.' : 'This assessment is no longer in draft status, so score entry is disabled.'}</span>
+          </div>
+        ) : null}
+
+        {message ? (
+          <div role={message.type === 'error' ? 'alert' : 'status'} className={`flex items-start gap-2 border p-3 text-sm ${message.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
+            {message.type === 'success' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}
+            <span>{message.text}</span>
+          </div>
+        ) : null}
+
+        <section className="grid grid-cols-3 border border-border bg-surface">
+          {[
+            ['Learners', pupils.length],
+            ['Complete', completedRows],
+            ['Mode', isDraft ? 'Entry' : 'Review'],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="min-w-0 border-r border-border px-2 py-2.5 text-center last:border-r-0">
+              <p className="truncate text-[10px] font-medium text-muted">{label}</p>
+              <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{value}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="border border-border bg-surface p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-foreground">Scoring components</h2>
+            <span className="text-[11px] text-muted">{components.length} total</span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {components.map((component) => (
+              <Badge key={component.id} variant="secondary" className="border border-brand/20 bg-brand/10 px-2 py-1 text-[10px] text-brand">
+                {component.name} · max {component.maxScore}
+              </Badge>
+            ))}
+          </div>
+        </section>
+
+        {pupils.length === 0 ? (
+          <div className="border border-dashed border-border bg-surface px-5 py-10 text-center">
+            <BookOpen className="mx-auto h-8 w-8 text-muted" />
+            <h2 className="mt-2 text-sm font-semibold text-foreground">No students assigned</h2>
+            <p className="mt-1 text-xs text-muted">There are no learners linked to this assessment yet.</p>
+          </div>
+        ) : (
+          <section aria-label="Student score entry" className="space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-foreground">Students</h2>
+              <span className="text-xs text-muted">{pupils.length}</span>
+            </div>
+            {pupils.map((pupil) => {
+              const score = scores[pupil.id];
+              const total = calculateTotal(score?.caScore ?? null, score?.testScore ?? null, score?.examScore ?? null);
+              return (
+                <article key={pupil.id} className="border border-border bg-surface p-3">
+                  <div className="flex items-start justify-between gap-2 border-b border-border pb-2">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-foreground">{pupil.name}</h3>
+                      <p className="mt-0.5 truncate text-xs text-muted">{pupil.admissionNo || 'No admission number'}</p>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-muted">Total <span className="text-foreground">{total ?? '—'}</span></span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {components.map((component, componentIndex) => {
+                      const field = ['caScore', 'testScore', 'examScore'][componentIndex] as 'caScore' | 'testScore' | 'examScore';
+                      const label = component.id === 'ca' ? 'CA' : component.id === 'exam' ? 'Exam' : component.name;
+                      return (
+                        <label key={component.id} className="min-w-0 text-[11px] font-medium text-muted" title={`${component.name}, maximum ${component.maxScore}`}>
+                          <span className="block truncate">{label} <span className="font-normal">/{component.maxScore}</span></span>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            max={component.maxScore}
+                            step="0.1"
+                            value={score?.[field] ?? ''}
+                            onChange={(event) => handleScoreChange(pupil.id, field, event.target.value)}
+                            disabled={!isDraft}
+                            aria-label={`${pupil.name} ${component.name} score, maximum ${component.maxScore}`}
+                            className="mt-1 h-11 w-full rounded-md border border-border bg-background px-2 text-center text-sm font-semibold text-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60"
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )}
+
+        {isDraft ? (
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5">
+            <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+              <span className="text-xs text-muted">{completedRows} / {pupils.length} complete</span>
+              <Button onClick={handleSave} disabled={saving} className="min-h-11 flex-1 bg-brand text-sm font-semibold text-white hover:bg-brand-hover">
+                <Save className="mr-2 h-4 w-4" />{saving ? 'Saving scores…' : 'Save scores'}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="hidden md:block">
+      <div className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-6 lg:px-8">
       <TeacherPageHeader
         icon={BookOpen}
         title={assessment.name}
@@ -473,5 +591,7 @@ export default function TeacherScoreEntryPage({
         </>
       )}
     </div>
+      </div>
+    </main>
   );
 }

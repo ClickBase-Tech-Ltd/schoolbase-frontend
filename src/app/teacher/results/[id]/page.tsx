@@ -159,7 +159,122 @@ export default function TeacherAssessmentDetailPage({
   const highScore = subjectTotals.length > 0 ? Math.max(...subjectTotals) : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-3 py-6 sm:px-6 lg:px-8">
+    <main>
+      <div className="space-y-4 bg-background px-4 pb-4 pt-4 text-foreground md:hidden">
+        <header className="flex items-start justify-between gap-3 border-b border-border pb-3">
+          <div className="min-w-0">
+            <Link href="/teacher/results" className="text-xs font-semibold text-brand">Results</Link>
+            <h1 className="mt-1 truncate text-lg font-semibold text-foreground">{assessment.name}</h1>
+            <p className="mt-0.5 text-xs text-muted">{assessment.phase.replace(/_/g, ' ')} assessment</p>
+          </div>
+          <Badge variant="secondary" className="shrink-0 border border-border bg-surface text-foreground">{resultStatusLabel(assessment.status as "DRAFT" | "APPROVED" | "PUBLISHED")}</Badge>
+        </header>
+
+        {(isPublished || isLocked) ? (
+          <div className={`border p-3 text-sm ${isPublished ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+            <p className="font-semibold">{isLocked ? 'Assessment locked' : 'Published to parents'}</p>
+            <p className="mt-0.5 text-xs">{isLocked ? 'This assessment is locked and cannot be edited.' : 'Results have been published and are visible to parents.'}</p>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap gap-2" aria-label="Assessment actions">
+          {canEdit ? <Link href={`/teacher/results/${id}/subjects`} className="inline-flex min-h-10 items-center border border-brand/30 bg-brand-light px-3 text-xs font-semibold text-brand">Enter scores</Link> : null}
+          <Link href={`/teacher/results/${id}/reports`} className="inline-flex min-h-10 items-center border border-border bg-surface px-3 text-xs font-semibold text-foreground">Reports</Link>
+          {assessment.classes.map((classInfo) => (
+            <Link key={classInfo.id} href={`/teacher/report-card-sections/${encodeURIComponent(assessment.termId)}/${encodeURIComponent(classInfo.id)}`} className="inline-flex min-h-10 items-center border border-border bg-surface px-3 text-xs font-semibold text-foreground">
+              Report sections · {classInfo.name}
+            </Link>
+          ))}
+        </div>
+
+        <section className="border border-border bg-surface p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-foreground">Subjects</h2>
+            <span className="text-xs text-muted">{assessment.subjects?.length || 0}</span>
+          </div>
+          {assessment.subjects?.length ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {assessment.subjects.map((subject) => <Badge key={subject} variant="secondary" className="border border-brand/20 bg-brand/10 px-2 py-1 text-[10px] text-brand">{subject}</Badge>)}
+            </div>
+          ) : <p className="mt-1 text-xs text-muted">Subject-based entry is available through the Enter Scores flow.</p>}
+        </section>
+
+        <section className="grid grid-cols-2 border border-border bg-surface">
+          {[
+            ['Students', uniqueStudentCount],
+            ['Results entered', `${enteredCount} / ${assessment.results.length}`],
+            ['Average score', averageScore !== null ? averageScore.toFixed(1) : '—'],
+            ['Highest score', highScore !== null ? highScore : '—'],
+          ].map(([label, value], index) => (
+            <div key={String(label)} className={`min-w-0 px-3 py-2.5 ${index % 2 === 0 ? 'border-r border-border' : ''} ${index < 2 ? 'border-b border-border' : ''}`}>
+              <p className="truncate text-[10px] font-medium text-muted">{label}</p>
+              <p className="mt-0.5 truncate text-base font-semibold text-foreground">{value}</p>
+            </div>
+          ))}
+        </section>
+
+        <section aria-label="Student results" className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-foreground">Student results</h2>
+            <span className="text-xs text-muted">{enteredCount} / {assessment.results.length} entries</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden bg-border">
+            <div className="h-full bg-brand transition-all" style={{ width: `${assessment.results.length ? Math.min(100, Math.round((enteredCount / assessment.results.length) * 100)) : 0}%` }} />
+          </div>
+
+          {groupedResults.length ? groupedResults.map((group) => {
+            const collapsed = collapsedPupils.has(group.pupilId);
+            return (
+              <article key={group.pupilId} className="border border-border bg-surface">
+                <button type="button" onClick={() => toggleCollapse(group.pupilId)} aria-expanded={!collapsed} className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                  <span className="flex min-w-0 items-center gap-2">
+                    {collapsed ? <ChevronRight className="h-4 w-4 shrink-0 text-brand" /> : <ChevronDown className="h-4 w-4 shrink-0 text-brand" />}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-foreground">{group.pupilName}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted">{group.admissionNo}</span>
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted">{group.subjects.length} subj.</span>
+                </button>
+                {!collapsed ? (
+                  <div className="divide-y divide-border border-t border-border">
+                    {group.subjects.map((result, subjectIndex) => {
+                      const total = getSubjectTotal(result);
+                      const grade = getSubjectGrade(result);
+                      return (
+                        <div key={`${result.subject}-${subjectIndex}`} className="px-3 py-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="truncate text-sm font-medium text-foreground">{result.subject || 'Subject'}</h3>
+                            {grade ? <span className={`inline-flex min-h-7 min-w-7 items-center justify-center px-2 text-xs font-bold ${grade === 'F' ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{grade}</span> : null}
+                          </div>
+                          <div className="mt-2 grid grid-cols-3 gap-2">
+                            {[
+                              ['CA', result.caScore],
+                              ['Test', result.testScore],
+                              ['Exam', result.examScore],
+                            ].map(([label, value]) => (
+                              <div key={String(label)} className="border border-border bg-background px-2 py-1.5 text-center">
+                                <p className="text-[10px] text-muted">{label}</p>
+                                <p className="mt-0.5 text-sm font-semibold text-foreground">{value ?? '—'}</p>
+                              </div>
+                            ))}
+                          </div>
+                          <p className="mt-2 text-right text-xs text-muted">Total <span className="font-semibold text-foreground">{total ?? '—'}</span></p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </article>
+            );
+          }) : (
+            <div className="border border-dashed border-border bg-surface px-4 py-8 text-center text-sm text-muted">No results entered yet.</div>
+          )}
+        </section>
+      </div>
+
+      <div className="hidden md:block">
+      <div className="mx-auto max-w-6xl space-y-6 px-3 py-6 sm:px-6 lg:px-8">
       <TeacherPageHeader icon={FileText} title={assessment.name} description={`Assessment workspace · ${assessment.phase} phase${assessment.subjects?.length ? ` · ${assessment.subjects.length} subjects` : ""}`} count={resultStatusLabel(assessment.status as "DRAFT" | "APPROVED" | "PUBLISHED")}>
         {canEdit && <Link href={`/teacher/results/${id}/subjects`} className="inline-flex items-center gap-2 rounded-md border border-brand/30 bg-brand-light px-4 py-2.5 text-sm font-semibold text-brand hover:border-brand/50"><PenSquare className="h-4 w-4" /> Enter scores</Link>}
         {assessment.classes.map((classInfo) => <Link key={classInfo.id} href={`/teacher/report-card-sections/${encodeURIComponent(assessment.termId)}/${encodeURIComponent(classInfo.id)}`} className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground hover:border-brand hover:text-brand">Report sections · {classInfo.name}</Link>)}
@@ -306,6 +421,8 @@ export default function TeacherAssessmentDetailPage({
         </div>
       </div>
 
-    </div>
+      </div>
+      </div>
+    </main>
   );
 }
