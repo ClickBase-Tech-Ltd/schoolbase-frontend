@@ -30,7 +30,7 @@ const SUMMARY_STATUS: Record<string, { letter: string; label: string; color: str
   ABSENT: { letter: 'A', label: 'Absent', color: 'bg-red-100 text-red-800' },
   LATE: { letter: 'L', label: 'Late', color: 'bg-amber-100 text-amber-800' },
   EXCUSED: { letter: 'E', label: 'Excused', color: 'bg-sky-100 text-sky-800' },
-  NOT_MARKED: { letter: '—', label: 'Not marked', color: 'bg-slate-100 text-slate-600' },
+  NOT_MARKED: { letter: '—', label: 'Not marked', color: 'bg-background text-muted' },
 };
 
 function dateString(date: Date) {
@@ -129,15 +129,14 @@ export function AttendanceClassSheet({
         aria-modal="true"
         aria-labelledby="attendance-class-sheet-title"
         tabIndex={-1}
-        className="max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl bg-white px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 shadow-2xl outline-none"
+        className="max-h-[85dvh] w-full overflow-y-auto rounded-t-xl border border-border bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 shadow-xl outline-none"
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500">Teacher workspace</p>
-            <h2 id="attendance-class-sheet-title" className="mt-1 text-lg font-semibold text-[#17212F]">Choose a class</h2>
+              <h2 id="attendance-class-sheet-title" className="text-lg font-semibold text-foreground">Choose a class</h2>
           </div>
-          <button type="button" data-sheet-close onClick={onClose} aria-label="Close class selection" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">
+            <button type="button" data-sheet-close onClick={onClose} aria-label="Close class selection" className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -150,11 +149,11 @@ export function AttendanceClassSheet({
                 type="button"
                 onClick={() => onSelect(teacherClass.id)}
                 aria-pressed={isSelected}
-                className={`flex min-h-14 w-full items-center justify-between rounded-xl border px-4 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2] ${isSelected ? 'border-[#0A66C2] bg-blue-50 text-[#0A66C2]' : 'border-slate-200 bg-white text-[#17212F] hover:bg-slate-50'}`}
+                className={`flex min-h-12 w-full items-center justify-between border px-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${isSelected ? 'border-brand bg-brand-light text-brand' : 'border-border bg-surface text-foreground hover:bg-background'}`}
               >
                 <span>
                   <span className="block text-sm font-semibold">{teacherClass.name}</span>
-                  <span className="mt-0.5 block text-xs text-slate-500">{teacherClass.studentCount} students</span>
+                  <span className="mt-0.5 block text-xs text-muted">{teacherClass.studentCount} students</span>
                 </span>
                 {isSelected ? <Check className="h-5 w-5" aria-hidden="true" /> : null}
               </button>
@@ -299,22 +298,21 @@ export function AttendanceSummarySheet({
         aria-modal="true"
         aria-labelledby="attendance-summary-sheet-title"
         tabIndex={-1}
-        className="flex max-h-[94dvh] w-full flex-col rounded-t-3xl bg-[#F4F6F9] shadow-2xl outline-none"
+        className="flex max-h-[94dvh] w-full flex-col rounded-t-xl border border-border bg-background shadow-xl outline-none"
       >
-        <header className="shrink-0 rounded-t-3xl border-b border-slate-200 bg-white px-4 pb-3 pt-3">
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        <header className="shrink-0 border-b border-border bg-surface px-4 pb-3 pt-3">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-500">Teacher workspace</p>
-              <h2 id="attendance-summary-sheet-title" className="mt-0.5 truncate text-lg font-semibold text-[#17212F]">Attendance summary</h2>
+              <h2 id="attendance-summary-sheet-title" className="truncate text-lg font-semibold text-foreground">Attendance summary</h2>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {students.length > 0 ? (
-                <button type="button" onClick={exportToCSV} aria-label="Export attendance summary CSV" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#0A66C2] hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">
+                <button type="button" onClick={exportToCSV} aria-label="Export attendance summary CSV" className="inline-flex h-10 w-10 items-center justify-center rounded-md text-brand hover:bg-brand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                   <Download className="h-5 w-5" />
                 </button>
               ) : null}
-              <button type="button" data-sheet-close onClick={onClose} aria-label="Close attendance summary" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">
+              <button type="button" data-sheet-close onClick={onClose} aria-label="Close attendance summary" className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -322,58 +320,58 @@ export function AttendanceSummarySheet({
         </header>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-          <section className="rounded-[14px] border border-slate-200 bg-white p-3">
-            <label className="block text-xs font-semibold text-slate-600">
+          <section className="border border-border bg-surface p-3">
+            <label className="block text-xs font-semibold text-foreground">
               Class
-              <select value={classId} onChange={(event) => setClassId(event.target.value)} className="mt-1.5 h-11 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-sm text-[#17212F] focus:border-[#0A66C2] focus:outline-none focus:ring-2 focus:ring-blue-100">
+              <select value={classId} onChange={(event) => setClassId(event.target.value)} className="mt-1.5 h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10">
                 <option value="">Select a class</option>
                 {classes.map((teacherClass) => <option key={teacherClass.id} value={teacherClass.id}>{teacherClass.name}</option>)}
               </select>
             </label>
             <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-              <label className="min-w-0 text-xs font-semibold text-slate-600">
+              <label className="min-w-0 text-xs font-semibold text-foreground">
                 From
-                <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="mt-1.5 h-11 w-full min-w-0 rounded-[10px] border border-slate-200 bg-white px-2 text-sm text-[#17212F] focus:border-[#0A66C2] focus:outline-none" />
+                <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="mt-1.5 h-10 w-full min-w-0 rounded-md border border-border bg-background px-2 text-sm text-foreground focus:border-brand focus:outline-none" />
               </label>
-              <label className="min-w-0 text-xs font-semibold text-slate-600">
+              <label className="min-w-0 text-xs font-semibold text-foreground">
                 To
-                <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="mt-1.5 h-11 w-full min-w-0 rounded-[10px] border border-slate-200 bg-white px-2 text-sm text-[#17212F] focus:border-[#0A66C2] focus:outline-none" />
+                <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="mt-1.5 h-10 w-full min-w-0 rounded-md border border-border bg-background px-2 text-sm text-foreground focus:border-brand focus:outline-none" />
               </label>
               <div className="flex justify-end gap-1 sm:justify-start">
-                <button type="button" onClick={() => moveWeek(-1)} aria-label="Previous week" className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-[#17212F] hover:border-[#0A66C2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]"><ChevronLeft className="h-4 w-4" /></button>
-                <button type="button" onClick={() => moveWeek(1)} aria-label="Next week" className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-[#17212F] hover:border-[#0A66C2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]"><ChevronRight className="h-4 w-4" /></button>
+                <button type="button" onClick={() => moveWeek(-1)} aria-label="Previous week" className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-foreground hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><ChevronLeft className="h-4 w-4" /></button>
+                <button type="button" onClick={() => moveWeek(1)} aria-label="Next week" className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-foreground hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><ChevronRight className="h-4 w-4" /></button>
               </div>
             </div>
           </section>
 
-          {error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">{error}</div> : null}
+          {error ? <div role="alert" className="border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">{error}</div> : null}
 
           <section aria-label="Attendance totals" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {Object.entries(SUMMARY_STATUS).map(([key, status]) => (
-              <div key={key} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
-                <p className="text-xs text-slate-500">{status.label}</p>
-                <p className="mt-0.5 text-lg font-semibold text-[#17212F]">{stats[key as keyof typeof stats]}</p>
+              <div key={key} className="border border-border bg-surface px-3 py-2.5">
+                <p className="text-xs text-muted">{status.label}</p>
+                <p className="mt-0.5 text-lg font-semibold text-foreground">{stats[key as keyof typeof stats]}</p>
               </div>
             ))}
           </section>
 
-          <section className="rounded-[14px] border border-slate-200 bg-white p-3">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <section className="border border-border bg-surface p-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h3 className="text-sm font-semibold text-[#17212F]">Student-by-day summary</h3>
-                <p className="mt-0.5 text-xs text-slate-500">{students.length} students · {dateRange.length} days</p>
+                <h3 className="text-sm font-semibold text-foreground">Student-by-day summary</h3>
+                <p className="mt-0.5 text-xs text-muted">{students.length} students · {dateRange.length} days</p>
               </div>
-              {loading ? <span className="text-xs text-slate-500" role="status">Loading…</span> : null}
+              {loading ? <span className="text-xs text-muted" role="status">Loading…</span> : null}
             </div>
 
             {students.length ? (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-border">
                 {students.map((student) => (
                   <article key={student.id} className="py-3 first:pt-3 last:pb-1">
                     <div className="flex min-w-0 items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#17212F]">{`${student.firstName} ${student.lastName}`.trim()}</p>
-                        <p className="mt-0.5 truncate text-xs text-slate-500">{student.admissionNo || 'No admission number'}</p>
+                        <p className="truncate text-sm font-semibold text-foreground">{`${student.firstName} ${student.lastName}`.trim()}</p>
+                        <p className="mt-0.5 truncate text-xs text-muted">{student.admissionNo || 'No admission number'}</p>
                       </div>
                       <div className="flex shrink-0 gap-1" aria-label="Attendance totals for this student">
                         {(['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] as const).map((key) => {
@@ -387,9 +385,9 @@ export function AttendanceSummarySheet({
                         const day = dateString(date);
                         const status = SUMMARY_STATUS[student.attendance[day]?.status || 'NOT_MARKED'] || SUMMARY_STATUS.NOT_MARKED;
                         return (
-                          <div key={day} className="flex min-w-0 items-center justify-between gap-1 rounded-lg bg-slate-50 px-2 py-1.5 text-[10px]">
-                            <span className="truncate text-slate-500">{date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' })}</span>
-                            <span aria-label={status.label} title={status.label} className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-bold ${status.color}`}>{status.letter}</span>
+                          <div key={day} className="flex min-w-0 items-center justify-between gap-1 bg-background px-2 py-1.5 text-[10px]">
+                            <span className="truncate text-muted">{date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' })}</span>
+                            <span aria-label={status.label} title={status.label} className={`inline-flex h-6 w-6 shrink-0 items-center justify-center font-bold ${status.color}`}>{status.letter}</span>
                           </div>
                         );
                       })}
@@ -399,14 +397,14 @@ export function AttendanceSummarySheet({
               </div>
             ) : !loading && !error ? (
               <div className="py-8 text-center">
-                <CalendarDays className="mx-auto h-8 w-8 text-slate-400" />
-                <p className="mt-2 text-sm font-semibold text-[#17212F]">No attendance data available</p>
-                <p className="mt-1 text-xs text-slate-500">Try another class or date range.</p>
+                <CalendarDays className="mx-auto h-8 w-8 text-muted" />
+                <p className="mt-2 text-sm font-semibold text-foreground">No attendance data available</p>
+                <p className="mt-1 text-xs text-muted">Try another class or date range.</p>
               </div>
             ) : null}
           </section>
 
-          <div className="flex flex-wrap gap-x-4 gap-y-2 px-1 text-xs text-slate-600" aria-label="Attendance legend">
+          <div className="flex flex-wrap gap-x-4 gap-y-2 px-1 text-xs text-muted" aria-label="Attendance legend">
             {Object.entries(SUMMARY_STATUS).map(([key, status]) => (
               <span key={key} className="inline-flex items-center gap-1.5"><span className={`inline-flex h-6 w-6 items-center justify-center rounded-md font-bold ${status.color}`}>{status.letter}</span>{status.label}</span>
             ))}

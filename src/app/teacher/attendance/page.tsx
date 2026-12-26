@@ -22,6 +22,7 @@ import { getBackendUrl } from '@/lib/backend-url';
 import { ErrorModal } from '@/components/ui/error-modal';
 import AdminSkeleton from '@/components/ui/skeleton';
 import TeacherPageHeader from '@/components/teacher-page-header';
+import { playLoginSuccessTone } from '@/lib/sounds';
 import { AttendanceClassSheet, AttendanceSummarySheet } from './attendance-mobile-sheets';
 
 interface Class {
@@ -81,13 +82,6 @@ export default function AttendancePage() {
   const [classSheetOpen, setClassSheetOpen] = useState(false);
   const [summarySheetOpen, setSummarySheetOpen] = useState(false);
   const [pendingSelection, setPendingSelection] = useState<{ classId: string; date: string } | null>(null);
-  const [successNotice, setSuccessNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!successNotice) return;
-    const timeout = window.setTimeout(() => setSuccessNotice(null), 3200);
-    return () => window.clearTimeout(timeout);
-  }, [successNotice]);
 
   const getDraftKey = (classId: string, attendanceDate: string) =>
     `schoolbase-teacher-attendance-draft:${classId}:${attendanceDate}`;
@@ -371,8 +365,8 @@ export default function AttendancePage() {
       setSaveModalType('success');
       setSaveModalTitle('Attendance saved');
       setSaveModalMessage('Attendance was saved successfully.');
-      setSaveModalOpen(window.matchMedia('(min-width: 768px)').matches);
-      setSuccessNotice('Attendance saved successfully.');
+      playLoginSuccessTone();
+      setSaveModalOpen(true);
     } catch (err: unknown) {
       setSyncPending(true);
       setLastSyncError(err instanceof Error ? err.message : 'Failed to save attendance');
@@ -435,8 +429,8 @@ export default function AttendancePage() {
       setSaveModalType('success');
       setSaveModalTitle('Attendance saved');
       setSaveModalMessage('Attendance was saved successfully.');
-      setSaveModalOpen(window.matchMedia('(min-width: 768px)').matches);
-      setSuccessNotice('Attendance saved successfully.');
+      playLoginSuccessTone();
+      setSaveModalOpen(true);
     } catch (err: unknown) {
       persistDraft(attendance);
       setSyncPending(true);
@@ -506,7 +500,7 @@ export default function AttendancePage() {
             disabled={attendanceAlreadyTaken || saving}
             aria-label={`Mark ${studentName} ${config.label.toLowerCase()}`}
             aria-pressed={isActive}
-            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A66C2] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${isActive ? activeTone[status] : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-md text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${isActive ? activeTone[status] : 'bg-background text-foreground hover:bg-surface'}`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span aria-hidden="true">{code[status]}</span>
@@ -530,18 +524,17 @@ export default function AttendancePage() {
 
   return (
     <main className="min-h-screen">
-      <div className="-mx-4 -mt-4 bg-[#F4F6F9] pb-[calc(7.25rem+env(safe-area-inset-bottom))] text-[#17212F] md:hidden">
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/90">
+      <div className="-mx-4 -mt-4 bg-background pb-[calc(7.25rem+env(safe-area-inset-bottom))] text-foreground md:hidden">
+        <header className="sticky top-0 z-20 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-surface/90">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-[22px] font-semibold leading-7 text-[#17212F]">Attendance</h1>
-              <p className="text-xs text-slate-500">Teacher Workspace</p>
+              <h1 className="text-lg font-semibold leading-6 text-foreground">Attendance</h1>
             </div>
             <button
               type="button"
               onClick={() => setSummarySheetOpen(true)}
               aria-label="Open attendance summary"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#0A66C2] hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-brand hover:bg-brand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
             >
               <BarChart3 className="h-5 w-5" />
             </button>
@@ -549,26 +542,21 @@ export default function AttendancePage() {
         </header>
 
         <div className="space-y-4 px-4 py-4">
-          {successNotice ? (
-            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800">
-              {successNotice}
-            </div>
-          ) : null}
           {error ? (
-            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+            <div role="alert" className="border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
               <p className="font-semibold">Unable to save attendance</p>
               <p className="mt-0.5">{error}</p>
             </div>
           ) : null}
           {attendanceAlreadyTaken ? (
-            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+            <div role="status" className="border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
               Attendance for {selectedClassName || 'this class'} on {new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} has already been recorded.
             </div>
           ) : null}
           {syncPending ? (
-            <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+            <div role="status" className="flex items-center justify-between gap-3 border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
               <span>{lastSyncError || 'Attendance draft is waiting to sync.'}</span>
-              <button type="button" onClick={() => void retryQueuedAttendance()} className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-[#0A66C2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">Retry</button>
+              <button type="button" onClick={() => void retryQueuedAttendance()} className="min-h-10 shrink-0 px-3 text-sm font-semibold text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Retry</button>
             </div>
           ) : null}
 
@@ -578,17 +566,17 @@ export default function AttendancePage() {
               onClick={() => setClassSheetOpen(true)}
               disabled={classes.length === 0}
               aria-label={`Select class. Current class: ${selectedClassName || 'none'}`}
-              className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] border border-slate-200 bg-white px-4 text-left shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2] disabled:opacity-60"
+              className="flex min-h-11 w-full items-center justify-between gap-3 border border-border bg-surface px-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-60"
             >
-              <span className="truncate text-base font-semibold text-[#17212F]">{selectedClassName || 'No class selected'}</span>
-              <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+              <span className="truncate text-sm font-semibold text-foreground">{selectedClassName || 'No class selected'}</span>
+              <ChevronDown className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
             </button>
-            <label className="relative flex min-h-12 items-center gap-3 overflow-hidden rounded-[14px] border border-slate-200 bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-100">
-              <CalendarDays className="h-5 w-5 shrink-0 text-[#0A66C2]" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#17212F]">
+            <label className="relative flex min-h-11 items-center gap-3 overflow-hidden border border-border bg-surface px-3 focus-within:ring-2 focus-within:ring-brand/10">
+              <CalendarDays className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                 {new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
               </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               <input
                 type="date"
                 value={date}
@@ -599,7 +587,7 @@ export default function AttendancePage() {
             </label>
           </section>
 
-          <section aria-label="Attendance totals" className="grid grid-cols-4 overflow-hidden rounded-[14px] border border-slate-200 bg-white shadow-sm">
+          <section aria-label="Attendance totals" className="grid grid-cols-4 overflow-hidden border border-border bg-surface">
             {[
               { label: 'Present', value: present, tone: 'text-emerald-700' },
               { label: 'Absent', value: absent, tone: 'text-red-700' },
@@ -607,19 +595,19 @@ export default function AttendancePage() {
               { label: 'Excused', value: excused, tone: 'text-sky-700' },
             ].map((stat) => (
               <div key={stat.label} className="min-w-0 px-1 py-3 text-center">
-                <p className={`text-xl font-bold tabular-nums ${stat.tone}`}>{stat.value}</p>
-                <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500">{stat.label}</p>
+                <p className={`text-lg font-semibold tabular-nums ${stat.tone}`}>{stat.value}</p>
+                <p className="mt-0.5 truncate text-[10px] font-medium text-muted">{stat.label}</p>
               </div>
             ))}
           </section>
 
           <section aria-labelledby="mobile-attendance-students-title">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 id="mobile-attendance-students-title" className="text-base font-semibold text-[#17212F]">Students</h2>
-              <span className="text-sm font-medium text-slate-500">{filteredStudents.length}</span>
+              <h2 id="mobile-attendance-students-title" className="text-base font-semibold text-foreground">Students</h2>
+              <span className="text-sm font-medium text-muted">{filteredStudents.length}</span>
             </div>
             <div className="relative mb-3">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
@@ -629,32 +617,32 @@ export default function AttendancePage() {
                 }}
                 placeholder="Search students..."
                 aria-label="Search students by name or admission number"
-                className="h-11 w-full rounded-[10px] border border-slate-200 bg-white pl-10 pr-10 text-sm text-[#17212F] placeholder:text-slate-400 focus:border-[#0A66C2] focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="h-10 w-full rounded-md border border-border bg-surface pl-10 pr-10 text-sm text-foreground placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10"
               />
               {searchQuery ? (
-                <button type="button" onClick={clearSearch} aria-label="Clear student search" className="absolute right-1 top-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A66C2]">
+                <button type="button" onClick={clearSearch} aria-label="Clear student search" className="absolute right-1 top-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                   <X className="h-4 w-4" />
                 </button>
               ) : null}
             </div>
 
             {studentsLoading ? (
-              <div role="status" className="rounded-[14px] border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">Loading attendance register…</div>
+              <div role="status" className="border border-border bg-surface px-4 py-10 text-center text-sm text-muted">Loading attendance register…</div>
             ) : filteredStudents.length === 0 ? (
-              <div className="rounded-[14px] border border-dashed border-slate-300 bg-white px-4 py-10 text-center">
-                <Users className="mx-auto h-8 w-8 text-slate-400" />
-                <p className="mt-2 text-sm font-semibold text-[#17212F]">No students found</p>
-                <p className="mt-1 text-xs text-slate-500">{searchQuery ? `No students match "${searchQuery}".` : 'There are currently no students in this class.'}</p>
+              <div className="border border-dashed border-border bg-surface px-4 py-10 text-center">
+                <Users className="mx-auto h-8 w-8 text-muted" />
+                <p className="mt-2 text-sm font-semibold text-foreground">No students found</p>
+                <p className="mt-1 text-xs text-muted">{searchQuery ? `No students match "${searchQuery}".` : 'There are currently no students in this class.'}</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {paginatedStudents.map((student) => {
                   const studentName = `${student.firstName} ${student.lastName}`.trim() || `Student ${student.admissionNo || student.id}`;
                   return (
-                    <article key={student.id} className="rounded-[14px] border border-slate-200 bg-white p-3 shadow-sm">
+                    <article key={student.id} className="border border-border bg-surface p-3">
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-[#17212F]">{studentName}</p>
-                        <p className="mt-0.5 truncate text-[13px] text-slate-500">{student.admissionNo || 'No admission number'}</p>
+                        <p className="truncate text-sm font-semibold text-foreground">{studentName}</p>
+                        <p className="mt-0.5 truncate text-xs text-muted">{student.admissionNo || 'No admission number'}</p>
                       </div>
                       <div className="mt-3">{renderMobileStatusControls(student, studentName)}</div>
                     </article>
@@ -664,12 +652,12 @@ export default function AttendancePage() {
             )}
 
             {totalPages > 1 ? (
-              <div className="mt-3 flex items-center justify-between rounded-xl bg-white px-2 py-1">
-                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1} aria-label="Previous students" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#0A66C2] disabled:text-slate-300">
+              <div className="mt-3 flex items-center justify-between border border-border bg-surface px-2 py-1">
+                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1} aria-label="Previous students" className="inline-flex min-h-10 min-w-10 items-center justify-center text-brand disabled:text-muted">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <span className="text-xs font-medium text-slate-500">Page {safeCurrentPage} of {totalPages}</span>
-                <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages} aria-label="Next students" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#0A66C2] disabled:text-slate-300">
+                <span className="text-xs font-medium text-muted">Page {safeCurrentPage} of {totalPages}</span>
+                <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages} aria-label="Next students" className="inline-flex min-h-10 min-w-10 items-center justify-center text-brand disabled:text-muted">
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
@@ -677,20 +665,20 @@ export default function AttendancePage() {
           </section>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5">
           <div className="mx-auto max-w-2xl">
             <div className="mb-2 flex min-h-4 items-center justify-between gap-3 text-[11px]">
-              <span className={syncPending ? 'font-semibold text-amber-700' : hasUnsavedChanges ? 'font-semibold text-[#0A66C2]' : 'text-slate-500'}>
+              <span className={syncPending ? 'font-semibold text-amber-700' : hasUnsavedChanges ? 'font-semibold text-brand' : 'text-muted'}>
                 {syncPending ? 'Sync pending' : hasUnsavedChanges ? 'Unsaved changes' : lastSyncAt ? `Saved ${formatLastSync(lastSyncAt)}` : 'Ready to record'}
               </span>
-              {draftSaved ? <span className="text-slate-500">Draft kept on this device</span> : null}
+              {draftSaved ? <span className="text-muted">Draft kept on this device</span> : null}
             </div>
             <button
               type="button"
               onClick={handleSave}
               disabled={saving || attendanceAlreadyTaken || !selectedClass}
               aria-busy={saving}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-[10px] bg-[#0A66C2] px-4 text-sm font-semibold text-white transition hover:bg-[#0757a8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A66C2] disabled:cursor-not-allowed disabled:bg-slate-300 motion-reduce:transition-none"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
             >
               {saving ? 'Saving attendance…' : attendanceAlreadyTaken ? 'Attendance recorded' : 'Save Attendance'}
             </button>
@@ -720,12 +708,12 @@ export default function AttendancePage() {
         <div className="fixed inset-0 z-[90] flex items-end bg-black/45 sm:items-center sm:justify-center sm:px-4" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setPendingSelection(null);
         }}>
-          <section role="alertdialog" aria-modal="true" aria-labelledby="attendance-draft-title" aria-describedby="attendance-draft-description" className="w-full rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl sm:max-w-md sm:rounded-2xl sm:pb-5">
-            <h2 id="attendance-draft-title" className="text-lg font-semibold text-[#17212F]">Keep this attendance draft?</h2>
-            <p id="attendance-draft-description" className="mt-2 text-sm leading-6 text-slate-600">Your current marks will stay saved on this device for this class and date. You can return to them later.</p>
+          <section role="alertdialog" aria-modal="true" aria-labelledby="attendance-draft-title" aria-describedby="attendance-draft-description" className="w-full border border-border bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:max-w-md">
+            <h2 id="attendance-draft-title" className="text-lg font-semibold text-foreground">Keep this attendance draft?</h2>
+            <p id="attendance-draft-description" className="mt-2 text-sm leading-6 text-muted">Your current marks will stay saved on this device for this class and date. You can return to them later.</p>
             <div className="mt-5 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setPendingSelection(null)} className="min-h-11 rounded-[10px] border border-slate-200 px-3 text-sm font-semibold text-slate-700">Stay here</button>
-              <button type="button" onClick={confirmSelection} className="min-h-11 rounded-[10px] bg-[#0A66C2] px-3 text-sm font-semibold text-white">Keep draft and switch</button>
+              <button type="button" onClick={() => setPendingSelection(null)} className="min-h-10 rounded-md border border-border px-3 text-sm font-semibold text-foreground">Stay here</button>
+              <button type="button" onClick={confirmSelection} className="min-h-10 rounded-md bg-brand px-3 text-sm font-semibold text-white">Keep draft and switch</button>
             </div>
           </section>
         </div>
@@ -1135,17 +1123,17 @@ export default function AttendancePage() {
             </>
           )}
         </section>
-        <ErrorModal
-          isOpen={saveModalOpen}
-          onClose={() => setSaveModalOpen(false)}
-          title={saveModalTitle}
-          message={saveModalMessage}
-          type={saveModalType}
-          confirmLabel={saveModalType === 'success' ? 'Done' : 'Review'}
-        />
       </div>
       </div>
       </div>
+      <ErrorModal
+        isOpen={saveModalOpen}
+        onClose={() => setSaveModalOpen(false)}
+        title={saveModalTitle}
+        message={saveModalMessage}
+        type={saveModalType}
+        confirmLabel={saveModalType === 'success' ? 'Done' : 'Review'}
+      />
     </main>
   );
 }
