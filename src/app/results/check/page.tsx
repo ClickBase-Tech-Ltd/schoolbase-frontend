@@ -175,17 +175,6 @@ export default function PublicResultCheckPage() {
           setSelectedAssessmentId(null);
           return;
         }
-        if (data?.code === 'SCHOOL_SCOPE_REQUIRED' || data?.error === 'SCHOOL_SCOPE_REQUIRED') {
-          setSubscriptionSuspended({
-            reason: 'We could not verify this school’s access. Please check the school code or contact the school for assistance.',
-            schoolName: undefined,
-          });
-          setResults([]);
-          setReportCardData(null);
-          setSelectedAssessmentId(null);
-          return;
-        }
-
         if (data?.requiresPin) {
           const nextStudent = data.student || null;
           const nextSchool = data.school || null;
@@ -280,16 +269,6 @@ export default function PublicResultCheckPage() {
           setSelectedAssessmentId(null);
           return;
         }
-        if (errorPayload?.code === 'SCHOOL_SCOPE_REQUIRED' || errorPayload?.error === 'SCHOOL_SCOPE_REQUIRED') {
-          setSubscriptionSuspended({
-            reason: 'We could not verify this school’s access. Please check the school code or contact the school for assistance.',
-            schoolName: undefined,
-          });
-          setResults([]);
-          setReportCardData(null);
-          setSelectedAssessmentId(null);
-          return;
-        }
         if (errorPayload?.restricted || errorPayload?.code === "RESULT_ACCESS_RESTRICTED") {
           setRestricted(true);
           setHasResults(false);
@@ -351,21 +330,14 @@ export default function PublicResultCheckPage() {
       const data = await response.json().catch(() => ({}));
       
       if (!response.ok) {
+        if (data?.code === 'SCHOOL_SCOPE_REQUIRED' || data?.error === 'SCHOOL_SCOPE_REQUIRED') {
+          setPinError(mapPublicResultError(data) || "Unable to verify PIN. Please try again.");
+          return;
+        }
         if (data?.restricted || data?.code === "RESULT_ACCESS_RESTRICTED") {
           setPin(pinInput.trim());
           setRestricted(true);
           setHasResults(false);
-          setResults([]);
-          setReportCardData(null);
-          setSelectedAssessmentId(null);
-          setPinRequired(false);
-          return;
-        }
-        if (data?.code === 'SCHOOL_SCOPE_REQUIRED' || data?.error === 'SCHOOL_SCOPE_REQUIRED') {
-          setSubscriptionSuspended({
-            reason: 'We could not verify this school’s access. Please check the school code or contact the school for assistance.',
-            schoolName: undefined,
-          });
           setResults([]);
           setReportCardData(null);
           setSelectedAssessmentId(null);
