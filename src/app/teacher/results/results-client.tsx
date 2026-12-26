@@ -390,11 +390,11 @@ export default function TeacherResultsEnhancedClient({
 
             return (
               <Link key={assessment.id} href={`/teacher/results/${assessment.id}`} className="cursor-pointer">
-                <div className={`grid gap-3 border border-border border-l-4 bg-surface p-3.5 transition hover:border-brand/40 hover:bg-brand-light lg:grid-cols-[minmax(220px,1fr)_minmax(260px,1.25fr)_minmax(210px,auto)] lg:items-center ${accentBorder}`}>
-                  <div className="space-y-2 lg:min-w-0">
+                <div className={`grid min-w-0 grid-cols-1 gap-3 border border-border border-l-4 bg-surface p-3.5 transition hover:border-brand/40 hover:bg-brand-light lg:grid-cols-[minmax(220px,1fr)_minmax(260px,1.25fr)_minmax(210px,auto)] lg:items-center ${accentBorder}`}>
+                  <div className="min-w-0 space-y-2">
                   {/* Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 min-w-0">
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <h3 className="truncate text-base font-semibold text-foreground">
                         {assessment.name}
                       </h3>
@@ -402,7 +402,7 @@ export default function TeacherResultsEnhancedClient({
                         {assessment.term?.name}
                       </p>
                     </div>
-                    <div className="ml-2 flex max-w-[48%] flex-wrap items-center justify-end gap-1">
+                    <div className="ml-2 flex min-w-0 max-w-[48%] flex-wrap items-center justify-end gap-1">
                       {isLocked && (
                         <Badge variant="warning" className="flex items-center gap-1 px-1.5 py-0.5 text-[10px]">
                           <AlertCircle className="w-3 h-3" />
@@ -413,7 +413,7 @@ export default function TeacherResultsEnhancedClient({
                         variant={
                           isPublished ? "success" : assessment.status === "APPROVED" ? "brand" : "default"
                         }
-                        className="flex items-center gap-1 px-1.5 py-0.5 text-[10px]"
+                        className="min-w-0 max-w-full flex items-center gap-1 whitespace-normal break-words px-1.5 py-0.5 text-left text-[10px]"
                       >
                         <StatusIcon className="w-3 h-3" />
                         {resultStatusLabel(assessment.status)}
@@ -429,10 +429,10 @@ export default function TeacherResultsEnhancedClient({
                   </div>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="min-w-0 space-y-3">
                   {/* Progress Section */}
                   <div className="mb-0 space-y-1.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex min-w-0 items-center justify-between gap-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Score progress</p>
                       <p className="text-xs font-bold text-brand">{progress}%</p>
                     </div>
@@ -445,21 +445,21 @@ export default function TeacherResultsEnhancedClient({
                   </div>
 
                   {/* Stats */}
-                  <div className="mb-0 grid grid-cols-3 gap-2 border-y border-border bg-background px-2 py-2 text-center">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted">Students</p>
+                  <div className="mb-0 grid min-w-0 grid-cols-3 gap-2 border-y border-border bg-background px-2 py-2 text-center">
+                    <div className="min-w-0">
+                      <p className="break-words text-[10px] uppercase tracking-wide text-muted">Students</p>
                       <p className="text-base font-bold text-foreground">
                               {assessment.studentCount ?? assessment._count?.results ?? 0}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted">Entries</p>
+                    <div className="min-w-0">
+                      <p className="break-words text-[10px] uppercase tracking-wide text-muted">Entries</p>
                       <p className="text-base font-bold text-foreground">
                               {assessment.entryCount ?? assessment._count?.results ?? 0}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted">Left</p>
+                    <div className="min-w-0">
+                      <p className="break-words text-[10px] uppercase tracking-wide text-muted">Left</p>
                       <p className="text-base font-bold text-orange-600">
                               {Math.max(
                                 0,
@@ -472,13 +472,13 @@ export default function TeacherResultsEnhancedClient({
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex gap-2 lg:flex-col">
+                  <div className="flex min-w-0 gap-2 lg:flex-col">
                     <button
                       onClick={(e) => {
                         e.preventDefault();
                         window.location.href = `/teacher/results/${assessment.id}`;
                       }}
-                      className="flex-1 cursor-pointer bg-brand px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark inline-flex items-center justify-center gap-1"
+                      className="inline-flex min-w-0 flex-1 flex-wrap cursor-pointer items-center justify-center gap-1 whitespace-normal break-words bg-brand px-2.5 py-1.5 text-center text-xs font-semibold leading-4 text-white transition hover:bg-brand-dark"
                     >
                       {isPublished ? "View Results" : isDraft ? "Enter Scores" : "Continue"}
                       <ChevronRight className="w-4 h-4" />
@@ -489,7 +489,7 @@ export default function TeacherResultsEnhancedClient({
                           e.preventDefault();
                           window.location.href = `/teacher/results/${assessment.id}/subjects`;
                         }}
-                        className="flex-1 cursor-pointer border border-brand px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand/5"
+                        className="min-w-0 flex-1 cursor-pointer whitespace-normal break-words border border-brand px-2.5 py-1.5 text-center text-xs font-semibold leading-4 text-brand transition hover:bg-brand/5"
                       >
                         By Subject
                       </button>
@@ -500,7 +500,7 @@ export default function TeacherResultsEnhancedClient({
                           e.preventDefault();
                           window.location.href = `/teacher/results/${assessment.id}/analytics`;
                         }}
-                        className="flex-1 cursor-pointer border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground transition hover:bg-background inline-flex items-center justify-center gap-1"
+                        className="inline-flex min-w-0 flex-1 flex-wrap cursor-pointer items-center justify-center gap-1 whitespace-normal break-words border border-border px-2.5 py-1.5 text-center text-xs font-semibold leading-4 text-foreground transition hover:bg-background"
                       >
                         <BarChart3 className="w-4 h-4" />
                         Analytics
