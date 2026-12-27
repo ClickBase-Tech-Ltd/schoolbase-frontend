@@ -220,6 +220,116 @@ export default function TeacherTimetablePage() {
           }
         }
       `}</style>
+
+      <div className="space-y-4 bg-background px-4 pb-4 pt-4 text-foreground md:hidden print:hidden">
+        <header className="flex items-center justify-between gap-3 border-b border-border pb-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">{termName || boardName}</p>
+            <h1 className="mt-0.5 truncate text-lg font-semibold text-foreground">My timetable</h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => load(true)}
+            disabled={refreshing}
+            aria-label="Refresh timetable"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-brand disabled:opacity-50"
+          >
+            <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
+          </button>
+        </header>
+
+        {error ? (
+          <div className="border border-error/20 bg-red-50 px-3 py-2 text-sm text-error">{error}</div>
+        ) : null}
+
+        {loading ? (
+          <div className="border border-border bg-surface px-4 py-10 text-center text-sm text-muted">Loading your published timetable…</div>
+        ) : (
+          <>
+            {countdown && nextLesson ? (
+              <section className="border border-brand/20 bg-brand-light/40 p-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-amber-50 text-amber-700">
+                    <Timer size={17} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-[.14em] text-muted">Next lesson</p>
+                    <p className="mt-1 truncate text-sm font-semibold text-foreground">{nextLesson.subject?.name || "Lesson"}</p>
+                    <p className="mt-0.5 text-xs text-muted">Starts in <span className="font-semibold text-brand">{countdown}</span> · {nextLesson.class?.name || "Class"}{nextLesson.room ? ` · ${nextLesson.room}` : ""}</p>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            <section className="grid grid-cols-3 border border-border bg-surface">
+              {[
+                ["Board", boardName],
+                ["Items", String(entries.length + scheduledActivities.length)],
+                ["Days", String(lessonDays)],
+              ].map(([label, value], index) => (
+                <div key={label} className={`min-w-0 px-2 py-2.5 text-center ${index < 2 ? "border-r border-border" : ""}`}>
+                  <p className="truncate text-[10px] text-muted">{label}</p>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{value}</p>
+                </div>
+              ))}
+            </section>
+
+            <section className="space-y-2.5" aria-label="Weekly timetable">
+              {entriesByDay.map(({ day, entries: dayEntries }) => {
+                const dayActivities = scheduledActivities.filter((item) => item.period.dayOfWeek === days.indexOf(day) + 1);
+                const itemCount = dayEntries.length + dayActivities.length;
+                return (
+                  <section key={day} className="border border-border bg-surface">
+                    <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-3 py-2.5">
+                      <h2 className="text-sm font-semibold text-foreground">{day}</h2>
+                      <span className="shrink-0 text-[10px] font-semibold text-muted">{itemCount} {itemCount === 1 ? "item" : "items"}</span>
+                    </div>
+                    {dayEntries.length || dayActivities.length ? (
+                      <div className="divide-y divide-border">
+                        {dayEntries.map((entry) => (
+                          <article key={entry.id} className="min-w-0 px-3 py-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold text-foreground">{entry.subject?.name || "Lesson"}</p>
+                                <p className="mt-1 truncate text-xs text-muted">{entry.class?.name || "Class"}{entry.class?.arm ? ` · ${entry.class.arm}` : ""}{entry.room ? ` · ${entry.room}` : ""}</p>
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <p className="border border-brand/15 bg-brand-light/60 px-2 py-1 text-[10px] font-bold text-brand">{entry.period.name}</p>
+                                <p className="mt-1 text-[10px] text-muted">{entry.period.startsAt}–{entry.period.endsAt}</p>
+                              </div>
+                            </div>
+                          </article>
+                        ))}
+                        {dayActivities.map((item) => (
+                          <article key={item.id} className="min-w-0 border-l-2 border-l-amber-500 bg-amber-50/40 px-3 py-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold text-foreground">{item.activity.name}</p>
+                                <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">School activity · {item.activity.category}</p>
+                                {item.location ? <p className="mt-1 truncate text-xs text-muted">{item.location}</p> : null}
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <p className="border border-amber-200 bg-surface px-2 py-1 text-[10px] font-bold text-amber-800">{item.period.name}</p>
+                                <p className="mt-1 text-[10px] text-muted">{item.period.startsAt}–{item.period.endsAt}</p>
+                              </div>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="px-3 py-8 text-center">
+                        <p className="text-xs font-semibold text-foreground">No lessons or activities scheduled</p>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </section>
+          </>
+        )}
+      </div>
+
+      <div className="hidden md:block print:block">
       <div className="mx-auto max-w-7xl space-y-6">
         <TeacherPageHeader icon={CalendarDays} title="Timetable" description="Plan your teaching week with published classes, subjects, rooms, and live lesson timing." count={boardName}>
           <button type="button" onClick={() => window.print()} disabled={loading || (entries.length === 0 && scheduledActivities.length === 0)} className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 print:hidden"><Printer size={16} /> Print my timetable</button>
@@ -317,7 +427,7 @@ export default function TeacherTimetablePage() {
             </section>
             {countdown && nextLesson ? (
               <div
-                className="fixed z-40 w-[min(280px,calc(100vw-24px))] touch-none select-none rounded-lg border border-brand/20 bg-surface/95 p-3 shadow-xl shadow-blue-900/10 backdrop-blur-sm print:hidden"
+                className="fixed z-40 hidden w-[min(280px,calc(100vw-24px))] touch-none select-none rounded-lg border border-brand/20 bg-surface/95 p-3 shadow-xl shadow-blue-900/10 backdrop-blur-sm md:block print:hidden"
                 style={{ left: countdownPosition.x, top: countdownPosition.y }}
               >
                 <div
@@ -401,6 +511,7 @@ export default function TeacherTimetablePage() {
             </section>
           </>
         )}
+      </div>
       </div>
     </main>
   );
