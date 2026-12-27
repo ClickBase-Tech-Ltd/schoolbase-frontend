@@ -6,8 +6,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://schoolbase.live'
   const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    changeFrequency: 'weekly',
-    priority: 0.9,
+    lastModified: post.updatedAt
+      ? new Date(post.updatedAt)
+      : new Date(post.publishedAt),
+    changeFrequency: 'monthly',
+    priority: 0.8,
   }))
 
   // Public pages
@@ -62,6 +65,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/result-checker`,
       changeFrequency: 'weekly',
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/results/check`,
+      changeFrequency: 'weekly',
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/about`,

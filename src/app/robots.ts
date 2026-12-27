@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           '/about',
           '/investors',
           '/schoolbase-login',
+          '/results/check',
           '/contact',
           '/privacy',
           '/terms',

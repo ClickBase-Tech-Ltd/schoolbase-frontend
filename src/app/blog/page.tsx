@@ -23,7 +23,21 @@ export const metadata: Metadata = {
     description:
       'Practical ideas for school operations, technology, family engagement, and academic workflows.',
     url: 'https://schoolbase.live/blog',
+    siteName: 'SchoolBase',
     type: 'website',
+    images: [
+      {
+        url: '/opengraph-image.png',
+        alt: 'SchoolBase Insights',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SchoolBase Blog | School Management Insights',
+    description:
+      'Practical ideas for school operations, technology, family engagement, and academic workflows.',
+    images: ['/opengraph-image.png'],
   },
 }
 

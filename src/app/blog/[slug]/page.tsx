@@ -1,9 +1,11 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ArrowRight, BookOpen, ChevronRight, Clock3, Sparkles } from 'lucide-react'
+import { ArrowRight, ChevronRight, Clock3, Sparkles } from 'lucide-react'
 import { blogPosts, getBlogPostBySlug, getRelatedPosts } from '../data'
 import { ContextualAdSlot } from '@/components/login-page-ad-slot'
+import { siteOgImage, siteUrl } from '@/lib/site-seo'
 
 const INTERNAL_LINKS = {
   'schoolbase platform': '/platform',
@@ -64,6 +66,14 @@ function sectionId(heading: string) {
   return heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
+function getPostSeoTitle(post: (typeof blogPosts)[number]) {
+  return post.seoTitle ?? (post.title.length <= 45 ? `${post.title} | SchoolBase` : post.title)
+}
+
+function getPostSeoDescription(post: (typeof blogPosts)[number]) {
+  return post.seoDescription ?? post.description
+}
+
 export async function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }))
 }
@@ -86,28 +96,37 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
   }
 
-  const canonicalUrl = `https://schoolbase.live/blog/${post.slug}`
-  const imageUrl = post.image ? `https://schoolbase.live${post.image}` : undefined
-
+  const canonicalUrl = `${siteUrl}/blog/${post.slug}`
+  const title = getPostSeoTitle(post)
+  const description = getPostSeoDescription(post)
+  const imageUrl = post.image ? `${siteUrl}${post.image}` : siteOgImage
   return {
-    title: `${post.title} | SchoolBase`,
-    description: post.description,
+    title,
+    description,
     keywords: post.keywords,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: post.title,
-      description: post.description,
+      title,
+      description,
       url: canonicalUrl,
+      siteName: 'SchoolBase',
       type: 'article',
-      images: imageUrl ? [{ url: imageUrl, alt: post.title }] : undefined,
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authors: post.authorName === 'Nwokpor Raymond Ikenna'
+        ? [`${siteUrl}/founder`]
+        : undefined,
+      section: post.category,
+      tags: post.keywords,
+      images: [{ url: imageUrl, alt: post.title }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
-      description: post.description,
-      images: imageUrl ? [imageUrl] : undefined,
+      title,
+      description,
+      images: [imageUrl],
     },
     robots: {
       index: true,
@@ -125,40 +144,62 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
 
   const relatedPosts = getRelatedPosts(slug)
-  const canonicalUrl = `https://schoolbase.live/blog/${post.slug}`
-  const imageUrl = post.image ? `https://schoolbase.live${post.image}` : undefined
+  const canonicalUrl = `${siteUrl}/blog/${post.slug}`
+  const imageUrl = post.image ? `${siteUrl}${post.image}` : siteOgImage
   const publishedDate = !isNaN(Date.parse(post.publishedAt)) ? new Date(post.publishedAt).toISOString() : undefined
   const updatedDate = post.updatedAt && !isNaN(Date.parse(post.updatedAt))
     ? new Date(post.updatedAt).toISOString()
-    : publishedDate
+    : undefined
+  const authorIsPerson = post.authorName === 'Nwokpor Raymond Ikenna'
+  const articleAuthor = authorIsPerson
+    ? {
+        '@type': 'Person',
+        name: post.authorName,
+        url: `${siteUrl}/founder`,
+      }
+    : {
+        '@type': 'Organization',
+        name: post.authorName ?? 'SchoolBase Editorial Team',
+        url: `${siteUrl}/blog`,
+      }
+  const articleStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
+    headline: getPostSeoTitle(post),
+    description: getPostSeoDescription(post),
+    image: [imageUrl],
+    author: articleAuthor,
+    publisher: {
+      '@type': 'Organization',
+      name: 'SchoolBase',
+      url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/logo.png`,
+      },
+    },
+    datePublished: publishedDate,
+    dateModified: updatedDate ?? publishedDate,
+    inLanguage: 'en',
+    articleSection: post.category,
+    keywords: post.keywords.join(', '),
+    wordCount: post.sections
+      .flatMap((section) => [section.heading, ...section.body, ...(section.bullets ?? [])])
+      .join(' ')
+      .split(/\s+/)
+      .filter(Boolean).length,
+  }
+  const serializedStructuredData = JSON.stringify(articleStructuredData).replace(/</g, '\\u003c')
 
   return (
     <div className="min-h-screen bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            mainEntityOfPage: {
-              '@type': 'WebPage',
-              '@id': canonicalUrl,
-            },
-            headline: post.title,
-            description: post.description,
-            image: imageUrl ? [imageUrl] : undefined,
-            author: {
-              '@type': 'Person',
-              name: post.authorName ?? 'SchoolBase',
-            },
-            publisher: {
-              '@type': 'Organization',
-              name: 'SchoolBase',
-            },
-            datePublished: publishedDate,
-            dateModified: updatedDate,
-          }),
-        }}
+        dangerouslySetInnerHTML={{ __html: serializedStructuredData }}
       />
       <section className="border-b border-border bg-[#f6faff]">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14 lg:py-24">
@@ -174,9 +215,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-muted">
               <span className="inline-flex items-center gap-2"><Clock3 className="h-4 w-4 text-brand" />{post.readingTime}</span>
               <span aria-hidden="true">·</span>
-              <time>{post.publishedAt}</time>
-              {post.updatedAt ? <><span aria-hidden="true">·</span><span>Updated {post.updatedAt}</span></> : null}
-              {post.authorName ? <><span aria-hidden="true">·</span><span>{post.authorName}</span></> : null}
+              <time dateTime={publishedDate}>{post.publishedAt}</time>
+              {post.updatedAt && updatedDate ? <><span aria-hidden="true">·</span><time dateTime={updatedDate}>Updated {post.updatedAt}</time></> : null}
+              {post.authorName ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  {authorIsPerson ? (
+                    <Link href="/founder" className="hover:text-brand">{post.authorName}</Link>
+                  ) : (
+                    <span>{post.authorName}</span>
+                  )}
+                </>
+              ) : null}
             </div>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href="#article" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -191,7 +241,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className="relative">
             <div className="absolute inset-3 border border-brand/20 bg-white shadow-[12px_12px_0_0_#dcecff] sm:inset-5" />
             <div className="relative border border-brand/30 bg-white p-6 shadow-xl sm:p-8">
-              {post.image ? <img src={post.image} alt={post.title} className="mb-6 aspect-[16/9] w-full border border-border object-cover" /> : null}
+              {post.image ? (
+                <Image
+                  src={post.image}
+                  alt={post.title}
+                  width={1200}
+                  height={675}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  priority
+                  className="mb-6 aspect-[16/9] w-full border border-border object-cover"
+                />
+              ) : null}
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">The central idea</p>
               <p className="mt-4 text-xl font-semibold leading-8 text-foreground sm:text-2xl">{post.hero}</p>
               <div className="mt-7 flex items-center justify-between border-t border-border pt-5 text-sm text-muted">

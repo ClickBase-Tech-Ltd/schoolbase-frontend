@@ -11,11 +11,47 @@ import {
   Rocket,
   ShieldCheck,
 } from "lucide-react";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: "Nwokpor Raymond Ikenna | Founder and CEO, ClickBase Group",
-  description:
-    "Meet Nwokpor Raymond Ikenna, founder and technology leader behind ClickBase Group and its SaaS products.",
+const title = "Nwokpor Raymond Ikenna | SchoolBase Founder";
+const description =
+  "Learn about Nwokpor Raymond Ikenna, founder of SchoolBase and Chairman of ClickBase Group, building practical SaaS products for education and business.";
+const pageUrl = "https://schoolbase.live/founder";
+const founderId = `${pageUrl}#raymond-ikenna`;
+
+export const metadata: Metadata = {
+  title,
+  description,
+  keywords: [
+    "Nwokpor Raymond Ikenna",
+    "Raymond Ikenna",
+    "SchoolBase founder",
+    "ClickBase Group chairman",
+    "African technology entrepreneur",
+    "SaaS founder",
+  ],
+  alternates: {
+    canonical: pageUrl,
+  },
+  openGraph: {
+    title,
+    description,
+    url: pageUrl,
+    siteName: "SchoolBase",
+    type: "profile",
+    images: [
+      {
+        url: "/ray.png",
+        alt: "Nwokpor Raymond Ikenna, founder of SchoolBase",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/ray.png"],
+  },
 };
 
 const principles = [
@@ -68,8 +104,50 @@ const portfolio = [
 ];
 
 export default function FounderPage() {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": founderId,
+        name: "Nwokpor Raymond Ikenna",
+        url: pageUrl,
+        image: "https://schoolbase.live/ray.png",
+        jobTitle: "Founder and technology leader",
+        worksFor: {
+          "@type": "Organization",
+          name: "ClickBase Group",
+          url: "https://clickbasegroup.com",
+        },
+        sameAs: [
+          "https://www.linkedin.com/in/nwokpor-raymond-ikenna-652b9a151/",
+        ],
+        knowsAbout: [
+          "SaaS product development",
+          "School management software",
+          "Education technology",
+          "Business software",
+        ],
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": pageUrl,
+        url: pageUrl,
+        name: title,
+        description,
+        mainEntity: {
+          "@id": founderId,
+        },
+      },
+    ],
+  };
+
   return (
     <main className="overflow-hidden bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <section className="relative border-b border-border bg-[#f6faff]">
         <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 sm:py-28 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
           <div className="relative mx-auto w-full max-w-[430px] lg:order-2">
@@ -151,6 +229,16 @@ export default function FounderPage() {
               <blockquote className="border-l-2 border-brand pl-5 text-xl font-semibold text-foreground">
                 "Technology should remove complexity from business."
               </blockquote>
+              <p>
+                Read Raymond&apos;s story behind SchoolBase:{" "}
+                <Link
+                  href="/blog/why-i-built-schoolbase"
+                  className="font-semibold text-brand underline underline-offset-4 hover:text-brand-hover"
+                >
+                  Why I Built SchoolBase
+                </Link>
+                .
+              </p>
             </div>
           </div>
           <div className="mt-14 grid gap-4 md:grid-cols-3">
