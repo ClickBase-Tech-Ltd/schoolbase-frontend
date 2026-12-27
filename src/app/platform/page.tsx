@@ -4,8 +4,8 @@ import { ArrowRight, BarChart3, BookOpen, ChevronRight, CircleDollarSign, Clipbo
 import { platformModules, platformSteps, roleCards } from "./platform-content";
 import { siteOgImage } from "@/lib/site-seo";
 
-const platformTitle = "School Management System for Fees & Results | SchoolBase";
-const platformDescription = "Connect school records, fees, attendance, results, admissions, and parent communication in one practical platform for schools across West Africa.";
+const platformTitle = "School Management Software for Schools | SchoolBase";
+const platformDescription = "Manage student records, fees, attendance, admissions, results, and parent communication in one school management platform for schools across West Africa.";
 
 export const metadata: Metadata = {
   title: platformTitle,

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { docsOrder, platformModuleBySlug, platformModules } from "@/app/platform/platform-content";
 import { notFound } from "next/navigation";
+import { siteOgImage } from "@/lib/site-seo";
 
 const details: Record<string, { intro: string; workflow: string[]; related: string[] }> = {
   admin: { intro: "The School Admin workspace is where a school establishes its operating model. It brings the records, settings, people, approvals, and daily controls together so teachers and parents can work from the same foundation.", workflow: ["Set up the school profile, academic years, terms, phases, classes, subjects, branding, payment information, and communication settings.", "Create staff, students, guardians, and the class and subject assignments that shape access.", "Run admissions, fees, attendance, assessments, timetable, announcements, support, and subscription workflows from one administrative view.", "Review analytics and reports, approve results, publish information, and prepare the next academic cycle."], related: ["teachers", "parents", "admissions", "academics", "fees"] },
@@ -17,6 +18,11 @@ const details: Record<string, { intro: string; workflow: string[]; related: stri
 };
 
 const metadataOverrides: Partial<Record<string, { title: string; description: string }>> = {
+  parents: {
+    title: "SchoolBase Parent App Guide: Sign-In & Records",
+    description:
+      "Learn how guardians sign in, select a linked child, and view published results, attendance, invoices, payment history, and school updates in the SchoolBase parent app.",
+  },
   admissions: {
     title: "School Admissions Management Software | SchoolBase",
     description:
@@ -33,7 +39,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const override = metadataOverrides[slug];
   const title = override?.title ?? `${platformModule.title} | SchoolBase Platform`;
   const description = override?.description ?? platformModule.summary;
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "SchoolBase",
+      images: [{ url: siteOgImage, width: 1200, height: 630 }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [siteOgImage],
+    },
+  };
 }
 
 export default async function DocumentationPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,10 +1,31 @@
 import type { Metadata } from "next";
 import { BarChart3, FileText, GraduationCap } from "lucide-react";
 import { PublicGuideShell } from "@/components/public-guide-shell";
+import { siteOgImage } from "@/lib/site-seo";
+
+const title = "Digital Report Cards: School Results Guide | SchoolBase";
+const description =
+  "Plan a clear digital report-card process for entering results, applying grades, reviewing reports, and sharing published results with families.";
+const url = "https://schoolbase.live/guides/digital-report-cards";
+
 export const metadata: Metadata = {
-  title: "Digital Report Cards Guide | SchoolBase",
-  description:
-    "Practical guidance for moving from paper report cards to structured digital results and parent access.",
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title,
+    description,
+    url,
+    siteName: "SchoolBase",
+    images: [{ url: siteOgImage, width: 1200, height: 630 }],
+    type: "article",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [siteOgImage],
+  },
 };
 export default function ReportCardsGuidePage() {
   return (

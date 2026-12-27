@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   ArrowUpRight,
@@ -10,11 +11,31 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
+import { siteOgImage } from '@/lib/site-seo'
 
-export const metadata = {
-  title: 'Digital Result Management System | SchoolBase',
-  description:
-  'Manage student results digitally with configured grading, class positioning, report generation, and controlled parent publication.',
+const title = 'School Result Management System | SchoolBase'
+const description =
+  'Enter assessment scores, apply school grading rules, review class results, and publish digital report cards to parents through one controlled school workflow.'
+const url = 'https://schoolbase.live/solutions/digital-result-management'
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title,
+    description,
+    url,
+    siteName: 'SchoolBase',
+    images: [{ url: siteOgImage, width: 1200, height: 630 }],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [siteOgImage],
+  },
 }
 
 const statCards = [

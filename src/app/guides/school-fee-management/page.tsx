@@ -1,10 +1,31 @@
 import type { Metadata } from "next";
 import { CreditCard, FileText, MessageCircle, WalletCards } from "lucide-react";
 import { PublicGuideShell } from "@/components/public-guide-shell";
+import { siteOgImage } from "@/lib/site-seo";
+
+const title = "School Fee Management Guide for Schools | SchoolBase";
+const description =
+  "Learn to structure school fees, issue itemized invoices, record payments, provide receipts, and follow up consistently with parents.";
+const url = "https://schoolbase.live/guides/school-fee-management";
+
 export const metadata: Metadata = {
-  title: "School Fee Management Guide | SchoolBase",
-  description:
-    "Practical guidance for clearer fee structures, invoices, payment tracking, and parent follow-up.",
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title,
+    description,
+    url,
+    siteName: "SchoolBase",
+    images: [{ url: siteOgImage, width: 1200, height: 630 }],
+    type: "article",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [siteOgImage],
+  },
 };
 export default function FeeManagementGuidePage() {
   return (

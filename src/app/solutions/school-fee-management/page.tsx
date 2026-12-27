@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   ArrowUpRight,
@@ -9,17 +10,30 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react'
+import { siteOgImage } from '@/lib/site-seo'
 
-export const metadata = {
-  title: 'School Fee Management System | SchoolBase',
-  description:
-    'School fee management with itemized invoicing, payment tracking, receipts, reminders, and accounting links where supported.',
-  alternates: { canonical: 'https://schoolbase.live/solutions/school-fee-management' },
+const title = 'School Fee Management System | SchoolBase'
+const description =
+  'Set fee schedules, issue itemized invoices, record payments, send reminders, and review outstanding balances in one school fee management workflow.'
+const url = 'https://schoolbase.live/solutions/school-fee-management'
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: url },
   openGraph: {
-    title: 'School Fee Management System | SchoolBase',
-    description: 'School fee management with itemized invoices, payment tracking, receipts, reminders, and supported accounting links.',
-    url: 'https://schoolbase.live/solutions/school-fee-management',
+    title,
+    description,
+    url,
+    siteName: 'SchoolBase',
+    images: [{ url: siteOgImage, width: 1200, height: 630 }],
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [siteOgImage],
   },
 }
 

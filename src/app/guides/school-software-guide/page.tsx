@@ -6,10 +6,31 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PublicGuideShell } from "@/components/public-guide-shell";
+import { siteOgImage } from "@/lib/site-seo";
+
+const title = "How to Choose School Management Software | SchoolBase";
+const description =
+  "Use this practical checklist to compare school software for administration, fees, attendance, results, communication, support, and adoption.";
+const url = "https://schoolbase.live/guides/school-software-guide";
+
 export const metadata: Metadata = {
-  title: "School Software Buying Guide | SchoolBase",
-  description:
-    "A practical framework for evaluating school management software, workflows, adoption, and support.",
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title,
+    description,
+    url,
+    siteName: "SchoolBase",
+    images: [{ url: siteOgImage, width: 1200, height: 630 }],
+    type: "article",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [siteOgImage],
+  },
 };
 export default function SchoolSoftwareGuidePage() {
   return (
