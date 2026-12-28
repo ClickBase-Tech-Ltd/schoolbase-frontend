@@ -38,6 +38,7 @@ export const metadata: Metadata = {
     "msapplication-config": "/browserconfig.xml",
     "theme-color": "#0052cc",
     "google-site-verification": "cAqU-s5g0iU-8bvOexUa_zShdcpkNX7pMX7QKxLQM2A",
+    "google-adsense-account": "ca-pub-7724051853983607",
   },
   openGraph: {
     siteName: "SchoolBase",
