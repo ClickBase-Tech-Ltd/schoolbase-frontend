@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import { ContentItem, ContentSection, PublicContentShell } from "@/components/public-content-shell";
+import { siteOgImage, siteUrl } from "@/lib/site-seo";
 
 export const metadata: Metadata = {
   title: "Terms of Service | SchoolBase",
   description: "Terms for using the SchoolBase school management platform, including subscription renewal and expiry.",
+  alternates: { canonical: `${siteUrl}/terms` },
+  openGraph: {
+    title: "Terms of Service | SchoolBase",
+    description: "Terms for using the SchoolBase school management platform.",
+    url: `${siteUrl}/terms`,
+    type: "website",
+    images: [{ url: siteOgImage, width: 1200, height: 630, alt: "SchoolBase terms of service" }],
+  },
 };
 
 const terms = [

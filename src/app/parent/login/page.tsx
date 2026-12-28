@@ -4,7 +4,6 @@ import { BookOpen, ShieldCheck } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { ParentLoginForm } from "@/components/auth/parent-login-form";
 import { getParentSession } from "@/lib/auth";
-import { ContextualAdSlot } from "@/components/login-page-ad-slot";
 
 export const metadata: Metadata = {
   title: "Parent Sign In | SchoolBase",
@@ -26,9 +25,6 @@ export default async function ParentLoginPage() {
             <p className="mt-16 text-xs font-bold uppercase tracking-[.18em] text-brand">Family access portal</p>
             <h2 className="mt-4 max-w-md text-4xl font-semibold tracking-tight text-foreground">Stay close to your child&apos;s school.</h2>
             <p className="mt-4 max-w-md text-sm leading-7 text-muted">View results, invoices, payments, and school updates from one secure family workspace.</p>
-            <div className="mt-6">
-              <ContextualAdSlot path="/parent/login" />
-            </div>
           </div>
           <div className="relative mt-8 grid gap-3 text-sm text-muted">
             <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><ShieldCheck className="h-4 w-4 text-brand" /> Secure family access</div>

@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, Filter, GraduationCap, Lock, RefreshCw } from "lucide-react";
-import { Building2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, Filter, GraduationCap, Lock, RefreshCw, ShieldCheck } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { ErrorModal } from "@/components/ui/error-modal";
 import { getBackendUrl } from "@/lib/backend-url";
 import ParentPageShell from "@/components/parent-page-shell";
 import { WaecReportCard } from "@/components/teacher/waec-report-card";
-import { ContextualAdSlot } from "@/components/login-page-ad-slot";
 import SubscriptionSuspended from "@/components/subscription-suspended";
 
 interface Result {
@@ -62,7 +60,6 @@ function ResultWorkspace({ children, hasResults = false }: { children: React.Rea
             <div className="relative grid gap-3 text-sm text-muted">
               <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><Building2 className="h-4 w-4 text-brand" /> Built for school communities</div>
               <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><ShieldCheck className="h-4 w-4 text-brand" /> PIN-protected access</div>
-              <ContextualAdSlot path="/results/check" compact />
             </div>
           </section>
         ) : null}

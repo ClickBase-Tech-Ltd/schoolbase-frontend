@@ -1,17 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, HeartHandshake, Lightbulb, ShieldCheck, Users } from 'lucide-react'
+import { siteOgImage, siteUrl } from '@/lib/site-seo'
 
 export const metadata: Metadata = {
   title: 'About SchoolBase | School Management Platform',
   description:
     'Learn about SchoolBase and our mission to simplify school management for West African schools with fee collection, WhatsApp parent communication, and result publishing.',
+  alternates: { canonical: `${siteUrl}/about` },
   openGraph: {
     title: 'About SchoolBase',
     description:
-      'Discover how SchoolBase is transforming school management for West African schools.',
-    url: 'https://schoolbase.live/about',
+      'Learn about SchoolBase, its focus on school operations, and how to contact the team.',
+    url: `${siteUrl}/about`,
     type: 'website',
+    images: [{ url: siteOgImage, width: 1200, height: 630, alt: 'About SchoolBase' }],
   },
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock3, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { ContentItem, ContentSection, PublicContentShell } from "@/components/public-content-shell";
+import { siteOgImage, siteUrl } from "@/lib/site-seo";
 
 const OFFICIAL_PHONE = "+234 903 225 0338";
 const OFFICIAL_PHONE_LINK = "+2349032250338";
@@ -10,11 +11,13 @@ const OFFICIAL_WHATSAPP_LINK = "https://wa.me/2349032250338";
 export const metadata: Metadata = {
   title: "Contact SchoolBase | Talk to Our Team",
   description: "Contact the SchoolBase team for product questions, school onboarding, platform support, and guided walkthroughs.",
+  alternates: { canonical: `${siteUrl}/contact` },
   openGraph: {
     title: "Contact SchoolBase",
     description: "Talk with the SchoolBase team about your school and how we can help.",
-    url: "https://schoolbase.live/contact",
+    url: `${siteUrl}/contact`,
     type: "website",
+    images: [{ url: siteOgImage, width: 1200, height: 630, alt: "Contact SchoolBase" }],
   },
 };
 

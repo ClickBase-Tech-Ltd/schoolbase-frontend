@@ -1,7 +1,6 @@
 import { CheckCircle2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { LoginForm } from "@/components/auth/login-form";
-import { LoginPageAdSlot } from "@/components/login-page-ad-slot";
 import { AccountSetupSuccessModal } from "./account-setup-success-modal";
 
 export const metadata = {
@@ -33,9 +32,6 @@ export default async function LoginPage({
             <p className="mt-16 text-xs font-bold uppercase tracking-[.18em] text-brand">School operations platform</p>
             <h2 className="mt-4 max-w-md text-4xl font-semibold tracking-tight text-foreground">Run your school with clarity.</h2>
             <p className="mt-4 max-w-md text-sm leading-7 text-muted">One secure workspace for people, learning, finance, communication, and the daily work that keeps your school moving.</p>
-            <div className="mt-6">
-              <LoginPageAdSlot />
-            </div>
           </div>
           <div className="relative mt-8 grid gap-3 text-sm text-muted">
             <div className="flex items-center gap-3 border border-border bg-surface px-4 py-3"><ShieldCheck className="h-4 w-4 text-brand" /> Secure role-based access</div>

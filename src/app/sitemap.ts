@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { blogPosts } from './blog/data'
 import { docsOrder } from './platform/platform-content'
+import { resourceArticles } from './resources/data'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://schoolbase.live'
@@ -11,6 +12,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : new Date(post.publishedAt),
     changeFrequency: 'monthly',
     priority: 0.8,
+  }))
+  const resourcePages: MetadataRoute.Sitemap = resourceArticles.map((article) => ({
+    url: `${baseUrl}/resources/${article.slug}`,
+    lastModified: article.updatedAt
+      ? new Date(article.updatedAt)
+      : new Date(article.publishedAt),
+    changeFrequency: 'yearly',
+    priority: 0.75,
   }))
 
   // Public pages
@@ -56,6 +65,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     ...blogPages,
+    {
+      url: `${baseUrl}/resources`,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    ...resourcePages,
     {
       url: `${baseUrl}/demo`,
       changeFrequency: 'weekly',
@@ -108,6 +123,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/privacy`,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/cookie-policy`,
       changeFrequency: 'yearly',
       priority: 0.3,
     },

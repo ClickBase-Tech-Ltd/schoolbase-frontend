@@ -17,12 +17,19 @@ export type LoginPageAd = {
   advertiser?: string;
 };
 
+function isPublicEditorialPath(path: string) {
+  return path === "/blog" || /^\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
+}
+
 export function ContextualAdSlot({ path = "/login", compact = false }: { path?: string; compact?: boolean }) {
   const [ads, setAds] = useState<LoginPageAd[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const publicEditorialPath = isPublicEditorialPath(path);
 
   useEffect(() => {
+    if (!publicEditorialPath) return;
+
     let active = true;
 
     async function loadAds() {
@@ -51,7 +58,7 @@ export function ContextualAdSlot({ path = "/login", compact = false }: { path?: 
     return () => {
       active = false;
     };
-  }, [path]);
+  }, [path, publicEditorialPath]);
 
   useEffect(() => {
     if (ads.length <= 1) return;
@@ -64,12 +71,12 @@ export function ContextualAdSlot({ path = "/login", compact = false }: { path?: 
   }, [ads]);
 
   useEffect(() => {
-    if (!ads[currentIndex]) return;
+    if (!publicEditorialPath || !ads[currentIndex]) return;
     const ad = ads[currentIndex];
     void fetch(`${getBackendUrl()}/api/ads/placements?path=${encodeURIComponent(path)}&id=${encodeURIComponent(ad.id)}&event=impression`, { method: "POST", keepalive: true }).catch(() => {});
-  }, [ads, currentIndex, path]);
+  }, [ads, currentIndex, path, publicEditorialPath]);
 
-  if (loading) return null;
+  if (loading || !publicEditorialPath) return null;
 
   const ad = ads[currentIndex];
   if (!ad) return null;
@@ -101,8 +108,4 @@ export function ContextualAdSlot({ path = "/login", compact = false }: { path?: 
       </Link>
     </div>
   );
-}
-
-export function LoginPageAdSlot() {
-  return <ContextualAdSlot path="/login" />;
 }
