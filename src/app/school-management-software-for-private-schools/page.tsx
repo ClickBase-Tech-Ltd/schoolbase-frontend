@@ -3,6 +3,7 @@ import { Building2, GraduationCap, MessageSquareText, Receipt, ShieldCheck, User
 import { PublicProductShell } from '@/components/public-product-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/school-management-software-for-private-schools" },
   title: 'School Management Software for Private Schools | SchoolBase',
   description: 'Modern school management software for private schools with connected admissions, fees, results, parent communication, and school records.',
   keywords: ['school management software for private schools', 'private school management system', 'school software for private schools', 'education management software', 'West African school software'],

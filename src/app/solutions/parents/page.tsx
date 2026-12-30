@@ -16,7 +16,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Parent Solutions | SchoolBase',
   description:
-    'Stay connected with your child\'s school. Get fee notifications on WhatsApp, track results in real-time, and never miss important updates.',
+    'Review school updates, attendance, fee information and published results linked to your child through the SchoolBase parent portal.',
   keywords: [
     'parent communication app',
     'school portal parents',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Parent Solutions | SchoolBase',
-    description: 'Stay connected with your child\'s school on WhatsApp',
+    description: 'Review school updates, attendance, fee information and published results linked to your child.',
     url: 'https://schoolbase.live/solutions/parents',
     type: 'website',
   },
@@ -33,17 +33,17 @@ export const metadata: Metadata = {
 }
 
 const statCards = [
-  { label: 'Fee visibility', value: 'Clear', sub: 'Due dates and balances', href: '/parent/invoices', icon: DollarSign },
-  { label: 'Parent updates', value: 'Instant', sub: 'Alerts on WhatsApp', href: '/parent/announcements', icon: MessageSquare },
-  { label: 'Results access', value: '24/7', sub: 'Track progress anytime', href: '/parent/results', icon: TrendingUp },
-  { label: 'Support', value: '1 place', sub: 'Fees, updates, and communication', href: '/parent', icon: LayoutDashboard },
+  { label: 'Fee visibility', value: 'Clear', sub: 'Due dates and balances', href: '/docs/parents', icon: DollarSign },
+  { label: 'Parent updates', value: 'Configured', sub: 'School communication workflows', href: '/docs/communication', icon: MessageSquare },
+  { label: 'Results access', value: 'Published', sub: 'School-reviewed results', href: '/docs/parents', icon: TrendingUp },
+  { label: 'Support', value: 'Connected', sub: 'Fees, updates, and communication', href: '/docs/parents', icon: LayoutDashboard },
 ]
 
 const featureCards = [
-  { icon: DollarSign, title: 'Instant fee notifications', description: 'See due amounts, scheduled dates, and payment status in a simple mobile-first view.' },
-  { icon: TrendingUp, title: 'Track results in real time', description: 'Follow your child’s academic progress as soon as results are published by the school.' },
+  { icon: DollarSign, title: 'Fee information', description: 'Review due amounts, scheduled dates, and payment status shared by the school.' },
+  { icon: TrendingUp, title: 'Published results', description: 'Review your child’s academic results after the school publishes them.' },
   { icon: Bell, title: 'School announcements', description: 'Receive key changes, reminders, and events in one clear communication channel.' },
-  { icon: Smartphone, title: 'Easy fee payments', description: 'Pay approved charges through a simple flow that fits how busy families already operate.' },
+  { icon: Smartphone, title: 'Payment information', description: 'Review payment records and instructions provided by the school.' },
   { icon: Users, title: 'Direct communication', description: 'Connect with teachers and school staff without losing context or missing updates.' },
   { icon: CreditCard, title: 'Payment history', description: 'Review invoices, receipts, and past payments whenever you need a clear record.' },
 ]
@@ -71,7 +71,7 @@ export default function ParentsPage() {
               Keep fees, announcements, and academic updates in one simple, mobile-friendly place that is easy to follow.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/login" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
+              <Link href="/parent/login" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
                 Parent login <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link href="/docs/parents" className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-5 py-3 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand">
@@ -94,7 +94,7 @@ export default function ParentsPage() {
                 {[
                   { label: 'Fees', value: 'Due', tone: 'bg-[#eaf4ff]' },
                   { label: 'Results', value: 'Live', tone: 'bg-[#f1f7f4]' },
-                  { label: 'Alerts', value: 'Instant', tone: 'bg-[#fff7e8]' },
+                  { label: 'Alerts', value: 'Configured', tone: 'bg-[#fff7e8]' },
                   { label: 'Updates', value: 'Clear', tone: 'bg-[#f2efff]' },
                   { label: 'History', value: 'View', tone: 'bg-[#edf7f8]' },
                   { label: 'Support', value: 'Easy', tone: 'bg-[#fff0f0]' },
@@ -141,7 +141,7 @@ export default function ParentsPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A clearer parent experience</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The parent-side benefits that make the difference.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

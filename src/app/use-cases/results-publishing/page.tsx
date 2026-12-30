@@ -3,6 +3,7 @@ import { CheckCircle, Clock, AlertCircle, BarChart3, Users } from 'lucide-react'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/use-cases/results-publishing" },
   title: 'Result Publishing & Reporting Software | SchoolBase',
   description:
     'Publish school results through configured assessment, review, reporting, and parent-access workflows.',
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Result Publishing & Reporting Software | SchoolBase',
-    description: 'Publish grades instantly. Every student gets their results. Parents see it on WhatsApp.',
+    description: 'Review assessment data, publish school results, and provide access through the channels configured by each school.',
   },
 }
 
@@ -28,10 +29,10 @@ export default function ResultsPublishingPage() {
       <section className="text-white py-20 px-4 sm:px-6 lg:px-8" style={{ background: 'linear-gradient(90deg, #0A66C2 0%, #084a9a 100%)' }}>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl sm:text-5xl font-bold mb-6">
-            Publish Grades in Minutes
+            Manage and Publish School Results
           </h1>
           <p className="text-xl text-[#bfdbfe] mb-8">
-            No more printing. No manual sorting. One click and every student, parent, and teacher sees the results.
+            Organize assessment entry, school review, and result publication in a controlled workflow.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
@@ -44,7 +45,7 @@ export default function ResultsPublishingPage() {
               href="/demo"
               className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#084a9a] transition-colors"
             >
-              Watch Demo
+              Request a Walkthrough
             </Link>
           </div>
         </div>
@@ -53,28 +54,28 @@ export default function ResultsPublishingPage() {
       {/* The Problem */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-slate-900 mb-12">The Result Publishing Nightmare</h2>
+          <h2 className="text-3xl font-bold text-slate-900 mb-12">Common result-publishing challenges</h2>
           <div className="grid md:grid-cols-2 gap-8">
             {[
               {
                 icon: Clock,
-                title: '3 Days of Work',
-                description: 'Teachers hand-write or copy-paste grades. Admin collates everything manually. Errors appear halfway through.'
+                title: 'Disconnected records',
+                description: 'When marks are kept in multiple places, staff may need extra steps to collate and review results.'
               },
               {
                 icon: AlertCircle,
-                title: 'Manual Errors',
-                description: 'Grades get mixed up. Wrong students get wrong results. You have to reprint everything.'
+                title: 'Reviewing grades',
+                description: 'A clear review step helps school staff check entries before results are made available.'
               },
               {
                 icon: BarChart3,
-                title: 'No Real Reporting',
-                description: 'Results are just printed papers. No data analysis. No way to track progress over time.'
+                title: 'Reporting context',
+                description: 'Connected assessment data can help school leaders review recorded results by class and subject.'
               },
               {
                 icon: Users,
-                title: 'Parent Frustration',
-                description: 'Parents wait weeks for results. Some never get them at all. Complaints pile up.'
+                title: 'Family access',
+                description: 'Schools need a clear process for deciding when and how results are shared with students and families.'
               },
             ].map((problem, idx) => (
               <div key={idx} className="p-6 bg-white border-l-4 border-[#0A66C2] rounded-lg shadow-sm">
@@ -97,23 +98,23 @@ export default function ResultsPublishingPage() {
             {[
               {
                 step: '1',
-                title: 'Teachers Enter Grades',
-                description: 'Teachers log in and enter grades for their classes. SchoolBase auto-calculates totals, percentages, and grades.'
+                title: 'Teachers enter assessment data',
+                description: 'Teachers record marks for their assigned classes using the school’s configured academic workflow.'
               },
               {
                 step: '2',
-                title: 'Auto-Review & Approval',
-                description: 'Admin sees a summary. Spot-check any suspicious grades. Approve with one click.'
+                title: 'Review and approval',
+                description: 'Authorized school staff review recorded results and follow the school’s approval process.'
               },
               {
                 step: '3',
-                title: 'Instant Publishing',
-                description: 'Hit "Publish." Results go live. Every student sees their grades. Every parent gets a WhatsApp notification.'
+                title: 'School-controlled publication',
+                description: 'After school staff publish results, students and guardians can use the access options made available by the school.'
               },
               {
                 step: '4',
-                title: 'Automatic Reports',
-                description: 'School-wide reports auto-generate showing class performance, top/bottom performers, grade distribution.'
+                title: 'Result reporting',
+                description: 'Review available class and subject summaries based on the school’s recorded assessment data.'
               },
             ].map((item, idx) => (
               <div key={idx} className="flex gap-6">
@@ -140,19 +141,19 @@ export default function ResultsPublishingPage() {
             {[
               {
                 title: 'Grade Entry',
-                items: ['Quick data entry', 'Auto-calculations', 'Bulk import', 'Grade templates', 'Weighted scoring']
+                items: ['Assessment entry', 'Configured grading rules', 'Class and subject records', 'Result review']
               },
               {
                 title: 'Quality Control',
-                items: ['Error detection', 'Approval workflow', 'Change history', 'Duplicate checks', 'Data validation']
+                items: ['Review workflow', 'School approval process', 'Recorded result changes', 'Data checks']
               },
               {
                 title: 'Publishing',
-                items: ['One-click release', 'Scheduled publishing', 'Parent notifications', 'Student portal', 'Print options']
+                items: ['School-controlled release', 'Published result access', 'Parent portal access where enabled', 'Print options']
               },
               {
                 title: 'Reporting & Analytics',
-                items: ['Class reports', 'Subject analysis', 'Trend tracking', 'Export to PDF', 'Comparative data']
+                items: ['Class reports', 'Subject summaries', 'Performance review', 'Available report exports']
               },
             ].map((section, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-blue-50 to-slate-50 rounded-lg border border-slate-200">
@@ -174,28 +175,28 @@ export default function ResultsPublishingPage() {
       {/* Before & After */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">Before & After</h2>
+          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">A connected result workflow</h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div className="p-8 bg-red-50 rounded-lg border-2 border-red-200">
-              <h3 className="font-bold text-red-900 mb-6 text-lg">❌ Without SchoolBase</h3>
+              <h3 className="font-bold text-red-900 mb-6 text-lg">Separate processes can involve</h3>
               <ul className="space-y-3 text-red-800">
-                <li>• 2-3 days to publish results</li>
-                <li>• Manual errors (wrong grades)</li>
-                <li>• Parents wait weeks</li>
-                <li>• Paper-based records</li>
-                <li>• Hard to find trends</li>
-                <li>• Reprinting required</li>
+                <li>• Re-entering assessment information across tools</li>
+                <li>• Manual review and handoffs</li>
+                <li>• Separate steps for sharing results</li>
+                <li>• Records spread across files and paper</li>
+                <li>• Extra work to prepare summaries</li>
+                <li>• More effort to trace changes</li>
               </ul>
             </div>
             <div className="p-8 bg-green-50 rounded-lg border-2 border-green-200">
-              <h3 className="font-bold text-green-900 mb-6 text-lg">✅ With SchoolBase</h3>
+              <h3 className="font-bold text-green-900 mb-6 text-lg">SchoolBase provides workflows for</h3>
               <ul className="space-y-3 text-green-800">
-                <li>• Results published in 5 minutes</li>
-                <li>• Auto-calculations (no errors)</li>
-                <li>• Parents notified instantly</li>
-                <li>• Digital with backups</li>
-                <li>• Analytics & reports</li>
-                <li>• One-click access</li>
+                <li>• Assessment entry and result review</li>
+                <li>• School-configured grading rules</li>
+                <li>• Controlled result publication</li>
+                <li>• Digital academic records</li>
+                <li>• Class and subject reporting</li>
+                <li>• Parent access to published results</li>
               </ul>
             </div>
           </div>
@@ -205,20 +206,20 @@ export default function ResultsPublishingPage() {
       {/* Results */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#0A66C2] text-white">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-12">What Schools Achieve</h2>
+          <h2 className="text-3xl font-bold mb-12">Result workflow capabilities</h2>
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                number: 'Connected',
-                label: 'Faster Publishing'
+                number: 'Entry',
+                label: 'School-configured academic workflows'
               },
               {
-                number: 'Clear',
-                label: 'Error-Free Results'
+                number: 'Review',
+                label: 'School review before publication'
               },
               {
-                number: '1 Day',
-                label: 'Instead of 3'
+                number: 'Access',
+                label: 'Results available after school publication'
               },
             ].map((stat, idx) => (
               <div key={idx}>
@@ -233,7 +234,7 @@ export default function ResultsPublishingPage() {
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto bg-gradient-to-r from-[#0A66C2] to-[#084a9a] text-white rounded-lg p-12 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Publish Results in Minutes?</h2>
+          <h2 className="text-3xl font-bold mb-4">Explore a more organized results workflow.</h2>
           <p className="text-[#bfdbfe] mb-8 text-lg">
             Give your school a clearer result publishing workflow.
           </p>

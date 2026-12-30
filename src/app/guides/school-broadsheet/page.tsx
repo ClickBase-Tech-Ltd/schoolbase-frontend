@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BarChart3, FileSpreadsheet, Search } from "lucide-react";
 import { PublicGuideShell } from "@/components/public-guide-shell";
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/guides/school-broadsheet" },
   title: "School Broadsheet Guide | SchoolBase",
   description:
     "Understand how a digital school broadsheet helps teams review student and subject performance.",
@@ -57,7 +59,7 @@ export default function SchoolBroadsheetGuidePage() {
         The broadsheet connects to the wider results workflow: assessments are
         entered, grades and positions are calculated, reports are prepared, and
         the right information can reach parents. See the{" "}
-        <a href="/docs/reports">reports documentation</a> for the broader
+        <Link href="/docs/reports">reports documentation</Link> for the broader
         reporting context.
       </p>
     </PublicGuideShell>

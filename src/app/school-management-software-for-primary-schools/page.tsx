@@ -3,6 +3,7 @@ import { BookOpen, ClipboardCheck, MessageSquareText, ShieldCheck, Sparkles, Use
 import { PublicProductShell } from '@/components/public-product-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/school-management-software-for-primary-schools" },
   title: 'School Management Software for Primary Schools | SchoolBase',
   description: 'Practical school management software for primary schools with attendance, parent communication, student records, and connected daily workflows.',
   keywords: ['school management software for primary schools', 'primary school management system', 'school software for primary schools', 'primary school admin software'],

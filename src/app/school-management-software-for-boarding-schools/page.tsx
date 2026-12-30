@@ -3,9 +3,10 @@ import { BedDouble, CalendarClock, MessageSquareText, Receipt, ShieldCheck, User
 import { SeoPageShell } from '@/components/seo-page-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/school-management-software-for-boarding-schools" },
   title: 'School Management Software for Boarding Schools | SchoolBase',
   description:
-    'School management software for boarding schools with hostel tracking, fee automation, parent communication, and secure school administration.',
+    'Explore SchoolBase for student records, academics, fees and family communication in boarding schools. Confirm boarding-specific workflows during a walkthrough.',
   keywords: [
     'school management software for boarding schools',
     'boarding school management system',
@@ -19,17 +20,17 @@ export default function BoardingSchoolsPage() {
     <SeoPageShell
       eyebrow="BOARDING SCHOOLS"
       title="School Management Software for Boarding Schools"
-      description="SchoolBase supports boarding schools with calm, reliable operations for hostels, fees, communication, and daily routines so school teams can focus on care and academics."
-      highlights={['Hostel records', 'Parent updates', 'Fee tracking', 'Operational clarity']}
+      description="SchoolBase supports core student, academic, fee and family communication workflows for boarding schools. Confirm any hostel, room, leave, or student-movement requirements during a walkthrough before choosing a system."
+      highlights={['Student records', 'Academic workflows', 'Fee information', 'Family communication']}
       features={[
         {
-          title: 'Manage Boarding Daily Operations',
-          description: 'Coordinate routines, staff responsibilities, and student movement with a record system that makes administration easier.',
+          title: 'Manage core school operations',
+          description: 'Use student records, class assignments, fees, and academic workflows for the school’s general administration.',
           icon: BedDouble,
         },
         {
           title: 'Keep Parents Informed',
-          description: 'Send updates on fees, academic progress, and school events without relying on scattered messages or paper notices.',
+          description: 'Use communication workflows configured by the school to share fee, academic, and event information with families.',
           icon: MessageSquareText,
         },
         {
@@ -39,36 +40,36 @@ export default function BoardingSchoolsPage() {
         },
         {
           title: 'Plan Schedules with Confidence',
-          description: 'Coordinate academic calendars, hostels, and school events from a central platform that supports daily planning.',
+          description: 'Coordinate academic calendars and school events through the school’s configured planning workflows.',
           icon: CalendarClock,
         },
         {
           title: 'Support Staff Across Departments',
-          description: 'Give admins, bursars, teachers, and boarding staff aligned access to the information they need.',
+          description: 'Give school staff access to information according to their assigned roles and responsibilities.',
           icon: Users,
         },
         {
-          title: 'Secure and Dependable',
-          description: 'Keep boarding records and school data safe with permission-based access and dependable backup processes.',
+          title: 'Role-based access',
+          description: 'Use school roles and permissions to manage access to school information.',
           icon: ShieldCheck,
         },
       ]}
       proofItems={[
         {
-          title: 'More organized daily operations',
-          detail: 'Reduce manual coordination between departments and keep records consistent from one place.',
+          title: 'Core school workflows',
+          detail: 'Review how student, academic, fee, and communication workflows fit the school’s existing processes.',
         },
         {
-          title: 'Better communication with families',
-          detail: 'Parents receive timely updates, reminders, and fee notifications through channels they use daily.',
+          title: 'Family communication',
+          detail: 'Use the communication channels configured for the school to share updates with families.',
         },
         {
-          title: 'A calmer admin experience',
-          detail: 'School leaders spend less time chasing paper or duplicated records and more time supporting students.',
+          title: 'Boarding-specific requirements',
+          detail: 'Discuss hostel, room, leave, and student-movement workflows during a walkthrough; confirm that each required process is supported before adoption.',
         },
         {
-          title: 'Designed for real school environments',
-          detail: 'SchoolBase fits the practical needs of boarding schools in West Africa with flexible workflows and strong support.',
+          title: 'Evaluate school fit',
+          detail: 'Compare the SchoolBase workflows with your school’s needs before moving records or changing staff processes.',
         },
       ]}
       primaryCtaLabel="Get Started"

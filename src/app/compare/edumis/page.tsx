@@ -10,6 +10,7 @@ import {
 import { PublicComparisonShell } from "@/components/public-comparison-shell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/compare/edumis" },
   title: "SchoolBase vs EduMIS | School Management Comparison",
   description:
     "Compare SchoolBase and EduMIS across school workflows, implementation, communication, fees, results, and support.",

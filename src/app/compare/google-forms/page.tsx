@@ -10,6 +10,7 @@ import {
 import { PublicComparisonShell } from "@/components/public-comparison-shell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/compare/google-forms" },
   title: "SchoolBase vs Google Forms | School Management Comparison",
   description:
     "Compare Google Forms with SchoolBase for attendance, fees, results, communication, and school workflows.",

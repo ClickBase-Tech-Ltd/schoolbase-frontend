@@ -10,6 +10,7 @@ import {
 import { PublicComparisonShell } from "@/components/public-comparison-shell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/compare/free-vs-paid" },
   title: "Free vs Paid School Management Software | SchoolBase",
   description:
     "Understand the practical tradeoffs between free tools and a connected school management platform.",

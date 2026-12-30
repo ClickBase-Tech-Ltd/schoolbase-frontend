@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BookOpen, CheckCircle2, Heart, Users } from "lucide-react";
 import { PublicIndustryShell } from "@/components/public-industry-shell";
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/industries/primary-schools" },
   title: "Primary School Management Software | SchoolBase",
   description:
     "Connected school management workflows for primary schools, teachers, and parents.",

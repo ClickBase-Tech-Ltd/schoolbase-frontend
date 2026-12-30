@@ -3,6 +3,7 @@ import { TrendingDown, AlertCircle, CheckCircle, BarChart3 } from 'lucide-react'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/use-cases/fee-collection" },
   title: 'Fee Collection Solution | SchoolBase',
   description:
     'Organize school fee collection with itemized schedules, payment tracking, reminders, receipts, and clear financial reports.',
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Fee Collection Solution | SchoolBase',
-    description: 'Transform how you collect school fees with automation',
+    description: 'Organize fee schedules, invoices, payments and follow-up within a school fee-management workflow.',
   },
 }
 
@@ -25,10 +26,10 @@ export default function FeeCollectionPage() {
       <section className="text-white py-20 px-4 sm:px-6 lg:px-8" style={{ background: 'linear-gradient(90deg, #0A66C2 0%, #084a9a 100%)' }}>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl sm:text-5xl font-bold mb-6">
-            Never Chase Fees Again
+            Organize School Fee Collection
           </h1>
           <p className="text-xl text-[#bfdbfe] mb-8">
-            Organize fee collection with payment tracking, configured reminders, receipts, and detailed reports.
+            Manage fee schedules, payment records, receipts, reminders, and available fee reports in one school workflow.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
@@ -41,7 +42,7 @@ export default function FeeCollectionPage() {
               href="/demo"
               className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#084a9a] transition-colors"
             >
-              Watch Demo
+              Request a Walkthrough
             </Link>
           </div>
         </div>
@@ -57,21 +58,21 @@ export default function FeeCollectionPage() {
             {[
               {
                 icon: TrendingDown,
-                title: 'High Default Rates',
+                title: 'Fee follow-up',
                 description:
-                  'Many parents forget fees or avoid payment. You\'re constantly chasing them for money.',
+                  'Schools need a consistent way to review balances and follow up on outstanding fee records.',
               },
               {
                 icon: AlertCircle,
-                title: 'Manual Tracking',
+                title: 'Separate payment records',
                 description:
-                  'Tracking who paid what in spreadsheets is error-prone and time-consuming.',
+                  'When fee and payment information is kept in separate places, staff may need extra steps to review it.',
               },
               {
                 icon: BarChart3,
-                title: 'No Visibility',
+                title: 'Collection visibility',
                 description:
-                  'Hard to know your real cash position or forecast revenue.',
+                  'Organized records can help authorized staff review the payments and balances recorded for the school.',
               },
             ].map((item, idx) => {
               const Icon = item.icon
@@ -104,21 +105,21 @@ export default function FeeCollectionPage() {
               },
               {
                 step: '2',
-                title: 'Automated Reminders',
+                title: 'Configured reminders',
                 description:
-                  'Parents get WhatsApp reminders before the due date. No manual work needed.',
+                  'Use the reminder and communication workflows configured by the school for fee follow-up.',
               },
               {
                 step: '3',
-                title: 'Track Payments',
+                title: 'Review payments',
                 description:
-                  'See who paid, who didn\'t, and payment amounts in real-time. No spreadsheets.',
+                  'Review recorded payments, outstanding balances, and invoice information in the school workspace.',
               },
               {
                 step: '4',
-                title: 'Generate Reports',
+                title: 'Review fee activity',
                 description:
-                  'Get detailed financial reports: collection rate, defaults, revenue forecasts.',
+                  'Use available fee reports to review recorded collection activity and outstanding items.',
               },
             ].map((item, idx) => (
               <div key={idx} className="flex gap-6 items-start">
@@ -139,7 +140,7 @@ export default function FeeCollectionPage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">
-            Results Schools See
+            Fee workflow capabilities
           </h2>
           <div className="grid md:grid-cols-2 gap-8">
             {[
@@ -165,16 +166,16 @@ export default function FeeCollectionPage() {
           </h2>
           <div className="space-y-4">
             {[
-              'Flexible fee structure (per class, per term, custom amounts)',
-              'Batch fee management (set fees for 100+ students at once)',
-              'Automated WhatsApp reminders (configurable timing)',
-              'Multiple payment methods integration',
+              'Fee schedules for classes, terms, and school-defined charges',
+              'Manage fee records for students and classes',
+              'Configured reminders and school-managed follow-up',
+              'Review payment options available to the school',
               'Payment tracking dashboard',
-              'Exception handling (waivers, discounts, refunds)',
-              'Complete payment history & receipts',
-              'Financial reports (collection rate, defaults, revenue)',
+              'Review adjustments supported by the school’s fee workflow',
+              'Payment history and receipts',
+              'Available reports for recorded fee activity',
               'Parent fee portal (parents see their balance)',
-              'Email notifications for school staff',
+              'Parent access to fee information shared by the school',
             ].map((feature, idx) => (
               <div key={idx} className="flex items-center gap-3 bg-white p-4 rounded-lg">
                 <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />

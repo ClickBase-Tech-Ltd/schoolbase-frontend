@@ -16,7 +16,8 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Teacher Solutions | SchoolBase',
   description:
-    'Publish results in minutes, track student progress, and communicate with parents. Free teachers from paperwork.',
+    'Manage classes, attendance, assessments, results and parent communication through connected school workflows for teachers.',
+  alternates: { canonical: 'https://schoolbase.live/solutions/teachers' },
   keywords: [
     'teacher management system',
     'result publishing platform',
@@ -30,25 +31,25 @@ export const metadata: Metadata = {
 }
 
 const statCards = [
-  { label: 'Results published', value: '3x faster', sub: 'Compared to manual reporting', href: '/admin/results', icon: TrendingUp },
-  { label: 'Parent updates', value: 'Instant', sub: 'Sent directly on WhatsApp', href: '/parent', icon: MessageSquare },
-  { label: 'Classes tracked', value: '24/7', sub: 'Progress visibility', href: '/admin/classes', icon: Users },
-  { label: 'Reporting load', value: '5h+', sub: 'Saved each term', href: '/admin', icon: LayoutDashboard },
+  { label: 'Results workflow', value: 'Connected', sub: 'Enter, review and publish school results.', href: '/docs/academics', icon: TrendingUp },
+  { label: 'Parent updates', value: 'Configured', sub: 'Coordinate school-family communication workflows.', href: '/docs/communication', icon: MessageSquare },
+  { label: 'Class records', value: 'In context', sub: 'Keep classes, rosters and attendance organized.', href: '/docs/admin', icon: Users },
+  { label: 'Reporting work', value: 'Organized', sub: 'Manage teaching and reporting workflows.', href: '/docs/teachers', icon: LayoutDashboard },
 ]
 
 const featureCards = [
   { icon: TrendingUp, title: 'One-click result publishing', description: 'Enter grades once and publish to parents, students, and staff without extra admin steps.' },
-  { icon: MessageSquare, title: 'Direct parent communication', description: 'Send updates and check-ins on WhatsApp while keeping all communication in one place.' },
+  { icon: MessageSquare, title: 'Parent communication', description: 'Coordinate school-family updates through the communication workflows configured by the school.' },
   { icon: BookOpen, title: 'Grade and performance tracking', description: 'Track progress across subjects, terms, and academic years in a cleaner reporting flow.' },
-  { icon: Clock, title: 'Faster reporting cycles', description: 'Reduce the time spent on grading workflows and routine follow-up tasks at term-end.' },
+  { icon: Clock, title: 'Structured reporting cycles', description: 'Organize grading workflows and routine follow-up tasks during the school term.' },
   { icon: Users, title: 'Class and student visibility', description: 'See class rosters, attendance, and student information in one shared workspace.' },
   { icon: Zap, title: 'Bulk grading support', description: 'Upload or update results efficiently across a class or year group without duplicate effort.' },
 ]
 
 const quickWins = [
   'Spend less time on paperwork and more time teaching',
-  'Publish result updates faster and more consistently',
-  'Keep parents informed without repeated manual messages',
+  'Manage result publishing through a consistent school workflow',
+  'Coordinate parent updates through available school workflows',
   'Review class performance with clear subject-level insight',
   'Reduce admin stress during reporting cycles',
   'Stay focused on student outcomes instead of operational friction',
@@ -89,10 +90,10 @@ export default function TeachersPage() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
-                  { label: 'Results', value: '3x faster', tone: 'bg-[#eaf4ff]' },
-                  { label: 'Parents', value: 'Instant', tone: 'bg-[#f1f7f4]' },
-                  { label: 'Tracking', value: 'Live', tone: 'bg-[#fff7e8]' },
-                  { label: 'Classes', value: '24/7', tone: 'bg-[#f2efff]' },
+                  { label: 'Results', value: 'Connected', tone: 'bg-[#eaf4ff]' },
+                  { label: 'Parents', value: 'Configured', tone: 'bg-[#f1f7f4]' },
+                  { label: 'Tracking', value: 'Organized', tone: 'bg-[#fff7e8]' },
+                  { label: 'Classes', value: 'In context', tone: 'bg-[#f2efff]' },
                   { label: 'Grading', value: 'Clear', tone: 'bg-[#edf7f8]' },
                   { label: 'Load', value: 'Lower', tone: 'bg-[#fff0f0]' },
                 ].map((item) => (
@@ -138,8 +139,8 @@ export default function TeachersPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The teacher-side wins that matter most.</h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A clearer teacher workflow</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The teacher-side workflows that matter most.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {quickWins.map((item) => (

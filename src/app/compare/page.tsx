@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/compare" },
   title: "Why SchoolBase | Compare School Management Alternatives",
   description:
     "Compare SchoolBase with spreadsheets and complex enterprise software across setup, fees, communication, results, and support.",

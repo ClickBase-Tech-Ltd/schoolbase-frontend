@@ -32,12 +32,12 @@ export const metadata: Metadata = {
 }
 
 const featureCards = [
-  { icon: Banknote, title: 'Real-time fee visibility', description: 'Track balances, payment status, and collection health in a single financial overview.' },
-  { icon: BarChart3, title: 'Live performance reporting', description: 'See trends across enrollment, tuition, and school-wide financial activity in real time.' },
-  { icon: Clock3, title: 'Automated payment reminders', description: 'Send reminders on WhatsApp without having to chase parents manually every week.' },
+  { icon: Banknote, title: 'Fee visibility', description: 'Review recorded balances, payment status, and collection activity in the school workspace.' },
+  { icon: BarChart3, title: 'School reporting', description: 'Review available summaries of enrollment, fees, and school activity.' },
+  { icon: Clock3, title: 'School-configured reminders', description: 'Use the reminder and communication workflows configured by the school.' },
   { icon: Users, title: 'Role-based access for leaders', description: 'Give bursars, school heads, and admins exactly the information they need to do their jobs.' },
-  { icon: Zap, title: 'Bulk operations at scale', description: 'Update fees, create accounts, publish notices, and manage school data faster as you grow.' },
-  { icon: ShieldCheck, title: 'Secure financial recordkeeping', description: 'Keep payment records and school data protected with a system built for governance and trust.' },
+  { icon: Zap, title: 'Connected school operations', description: 'Manage school information through connected administrative, academic, and fee workflows.' },
+  { icon: ShieldCheck, title: 'Role-based access', description: 'Use school roles and permissions to manage access to financial and operational information.' },
 ]
 
 const quickWins = [
@@ -60,7 +60,7 @@ export default function SchoolOwnersPage() {
               Run your school with clarity, control, and confidence.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Keep finances transparent, parent communication consistent, and school decisions grounded in live operational data.
+              Review recorded financial and school activity, coordinate parent communication, and organize everyday school operations.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -133,7 +133,7 @@ export default function SchoolOwnersPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A clearer owner view</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The practical wins owners notice first.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

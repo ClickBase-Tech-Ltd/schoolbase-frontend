@@ -11,12 +11,12 @@ export const metadata: Metadata = {
     'attendance tracking app',
     'school attendance software',
     'digital attendance system',
-    'automated attendance tracking',
+    'school attendance reporting',
     'attendance management school',
   ],
   openGraph: {
     title: 'Student Attendance Management System | SchoolBase',
-    description: 'Automate student attendance tracking with real-time reports and parent alerts',
+    description: 'Review digital attendance records, available summaries, and school-configured family communication workflows.',
     url: 'https://schoolbase.live/use-cases/student-attendance',
     type: 'website',
   },
@@ -46,7 +46,7 @@ export default function StudentAttendancePage() {
               href="/demo"
               className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#084a9a] transition-colors"
             >
-              Watch Demo
+              Request a Walkthrough
             </Link>
           </div>
         </div>
@@ -60,23 +60,23 @@ export default function StudentAttendancePage() {
             {[
               {
                 icon: AlertCircle,
-                title: 'Time Wasted',
-                description: 'Teachers spend 30+ minutes per class taking attendance, leaving no time for teaching.'
+                title: 'Manual routines',
+                description: 'Paper registers and separate records can add steps to class attendance and follow-up.'
               },
               {
                 icon: Users,
-                title: 'No Parent Visibility',
-                description: 'Parents don\'t know if their child is absent until a note comes home—often too late.'
+                title: 'Family updates',
+                description: 'Schools need a clear way to share the attendance information they choose to make available to families.'
               },
               {
                 icon: BarChart3,
-                title: 'Hidden Patterns',
-                description: 'Absenteeism trends go unnoticed. You can\'t address problems you can\'t see.'
+                title: 'Attendance patterns',
+                description: 'Reviewing records over time can help staff identify attendance patterns that may need attention.'
               },
               {
                 icon: Clock,
-                title: 'Manual Recording',
-                description: 'Paper registers get lost. Data isn\'t accurate. Disputes over who was marked absent.'
+                title: 'Record review',
+                description: 'A consistent digital record gives authorized staff a place to review attendance entries.'
               },
             ].map((problem, idx) => (
               <div key={idx} className="p-6 bg-white border-l-4 border-[#0A66C2] rounded-lg shadow-sm">
@@ -99,23 +99,23 @@ export default function StudentAttendancePage() {
             {[
               {
                 step: '1',
-                title: 'Take Attendance in Seconds',
-                description: 'Teachers check boxes in the app or mark attendance on a tablet. Done in under 2 minutes per class.'
+                title: 'Record class attendance',
+                description: 'Teachers record attendance through the digital workflow configured for their school.'
               },
               {
                 step: '2',
-                title: 'Automatic Reports Generated',
-                description: 'Daily summaries show who\'s absent. Weekly trend reports highlight students at risk.'
+                title: 'Review attendance summaries',
+                description: 'Authorized staff can review recorded attendance and available class summaries.'
               },
               {
                 step: '3',
-                title: 'Parents Get Alerts',
-                description: 'Automatic WhatsApp notifications: "Your child was absent today from 8am-10am." Parents respond immediately.'
+                title: 'Coordinate family follow-up',
+                description: 'Use communication channels configured by the school when attendance information needs to be shared.'
               },
               {
                 step: '4',
-                title: 'Admin Sees Everything',
-                description: 'Dashboard shows school-wide absenteeism rates, class-by-class breakdowns, seasonal patterns.'
+                title: 'Review school records',
+                description: 'School staff can review attendance records and available summaries within their assigned access.'
               },
             ].map((item, idx) => (
               <div key={idx} className="flex gap-6">
@@ -141,20 +141,20 @@ export default function StudentAttendancePage() {
           <div className="grid md:grid-cols-2 gap-8">
             {[
               {
-                title: 'Quick Check-In',
-                items: ['One-tap marking', 'Bulk operations', 'Offline mode', 'Multi-class marking']
+                title: 'Attendance records',
+                items: ['Digital class records', 'Class-level review', 'Attendance history']
               },
               {
-                title: 'Smart Reporting',
-                items: ['Daily summaries', 'Trend analysis', 'Pattern detection', 'Predictive alerts']
+                title: 'Reporting and review',
+                items: ['Available summaries', 'Attendance history', 'Pattern review']
               },
               {
-                title: 'Parent Communication',
-                items: ['WhatsApp alerts', 'Real-time updates', 'Custom messages', 'Two-way chat']
+                title: 'Family communication',
+                items: ['Configured communication channels', 'School-published updates', 'Parent portal access']
               },
               {
-                title: 'Admin Dashboard',
-                items: ['School-wide views', 'Class comparisons', 'Export reports', 'Attendance records']
+                title: 'School administration',
+                items: ['Authorized record access', 'Class attendance', 'Available reports', 'Attendance records']
               },
             ].map((section, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-blue-50 to-slate-50 rounded-lg border border-slate-200">
@@ -189,7 +189,7 @@ export default function StudentAttendancePage() {
               },
               {
                 number: 'Digital',
-                label: 'Parent Notification Rate'
+                label: 'Parent communication options'
               },
             ].map((stat, idx) => (
               <div key={idx}>
@@ -204,7 +204,7 @@ export default function StudentAttendancePage() {
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto bg-gradient-to-r from-[#0A66C2] to-[#084a9a] text-white rounded-lg p-12 text-center">
-          <h2 className="text-3xl font-bold mb-4">Stop Wasting Time on Attendance</h2>
+          <h2 className="text-3xl font-bold mb-4">Organize school attendance workflows</h2>
           <p className="text-[#bfdbfe] mb-8 text-lg">
             See how SchoolBase can organize attendance for your school.
           </p>

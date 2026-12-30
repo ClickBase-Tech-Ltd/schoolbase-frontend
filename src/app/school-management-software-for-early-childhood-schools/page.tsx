@@ -3,6 +3,7 @@ import { Baby, CalendarCheck2, MessageSquareText, ShieldCheck, Sparkles, Users }
 import { PublicProductShell } from '@/components/public-product-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/school-management-software-for-early-childhood-schools" },
   title: 'School Management Software for Early Childhood Schools | SchoolBase',
   description: 'Simple school management software for early childhood schools with attendance, parent communication, and connected daily records.',
   keywords: ['school management software for early childhood schools', 'nursery school management system', 'preschool management software', 'early childhood school software'],

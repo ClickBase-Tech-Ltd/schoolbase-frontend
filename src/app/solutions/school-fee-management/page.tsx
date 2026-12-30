@@ -38,28 +38,28 @@ export const metadata: Metadata = {
 }
 
 const statCards = [
-  { label: 'Collection view', value: 'Balances', sub: 'Invoice and payment visibility', href: '/admin/fees', icon: CreditCard },
-  { label: 'Fee records', value: 'Itemized', sub: 'Separate charges and adjustments', href: '/admin/fees', icon: FileText },
-  { label: 'Reminder flow', value: 'Configured', sub: 'School-managed follow-up', href: '/admin/fees', icon: Clock3 },
-  { label: 'Operations', value: 'Connected', sub: 'Fees and school records', href: '/admin', icon: LayoutDashboard },
+  { label: 'Collection view', value: 'Balances', sub: 'Invoice and payment visibility', href: '/docs/fees', icon: CreditCard },
+  { label: 'Fee records', value: 'Itemized', sub: 'Separate charges and adjustments', href: '/docs/fees', icon: FileText },
+  { label: 'Reminder flow', value: 'Configured', sub: 'School-managed follow-up', href: '/docs/fees', icon: Clock3 },
+  { label: 'Operations', value: 'Connected', sub: 'Fees and school records', href: '/docs/accounting', icon: LayoutDashboard },
 ]
 
 const featureCards = [
-  { icon: CreditCard, title: 'Automated invoicing', description: 'Generate invoices for multiple students and classes in seconds with set payment deadlines.' },
+  { icon: CreditCard, title: 'Invoice creation', description: 'Create invoices for students and classes with payment deadlines.' },
   { icon: CheckCircle2, title: 'Payment tracking', description: 'Track who paid, what is due, and how much remains across the whole school.' },
-  { icon: TrendingUp, title: 'Multiple payment methods', description: 'Accept online transfers, cash, and student payments through one clean workflow.' },
-  { icon: FileText, title: 'Auto-generated receipts', description: 'Send instant proof of payment and reduce misunderstandings for parents and staff.' },
+  { icon: TrendingUp, title: 'Payment tracking', description: 'Review payment records and the payment options available to the school.' },
+  { icon: FileText, title: 'Payment receipts', description: 'Record payments and provide receipts to families and staff.' },
   { icon: Users, title: 'Parent visibility', description: 'Give families a simple portal to see invoices, due balances, and payment history.' },
-  { icon: Clock3, title: 'Time savings', description: 'Reduce repetitive billing admin and focus more attention on financial planning.' },
+  { icon: Clock3, title: 'Fee records and reporting', description: 'Review billing activity and available fee reports for school planning.' },
 ]
 
 const quickWins = [
-  'Reduce overdue balances through clearer reminders and payment visibility',
-  'Track collection performance by class, term, and student in real time',
-  'Give parents a cleaner way to pay and understand what they owe',
-  'Keep billing records accurate with digital receipts and audit-friendly logs',
-  'Cut manual reconciliation and administrative bottlenecks',
-  'Make fee health part of your school’s daily operational dashboard',
+  'Review outstanding fee records using payment information and school-configured reminders',
+  'Review recorded fee activity by class, term, and student',
+  'Give parents access to fee information and payment instructions provided by the school',
+  'Maintain digital receipts and payment records for staff review',
+  'Support fee reconciliation with organized records',
+  'Review available fee reports alongside other school information',
 ]
 
 export default function FeesManagementPage() {
@@ -73,7 +73,7 @@ export default function FeesManagementPage() {
               Digital fee management for schools.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Stop chasing payments. SchoolBase automates invoicing, tracking, and follow-up so school teams can focus on operations rather than admin bottlenecks.
+              Stop chasing payments.               SchoolBase supports invoicing, payment tracking, and follow-up workflows so school teams can manage fee records in one place.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -99,9 +99,9 @@ export default function FeesManagementPage() {
                 {[
                   { label: 'Collection', value: 'Visible', tone: 'bg-[#eaf4ff]' },
                   { label: 'Invoices', value: 'Live', tone: 'bg-[#f1f7f4]' },
-                  { label: 'Reminders', value: '24/7', tone: 'bg-[#fff7e8]' },
+                  { label: 'Reminders', value: 'Configured', tone: 'bg-[#fff7e8]' },
                   { label: 'Parents', value: 'Clear', tone: 'bg-[#f2efff]' },
-                  { label: 'Receipts', value: 'Auto', tone: 'bg-[#edf7f8]' },
+                  { label: 'Receipts', value: 'Recorded', tone: 'bg-[#edf7f8]' },
                   { label: 'Accounting', value: 'Linked', tone: 'bg-[#fff0f0]' },
                 ].map((item) => (
                   <div key={item.label} className={`${item.tone} border border-black/5 p-4`}>
@@ -146,7 +146,7 @@ export default function FeesManagementPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A clearer fee-management workflow</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The fee-side wins that matter to every school.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

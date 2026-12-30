@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/industries" },
   title: "School Management by Industry | SchoolBase",
   description:
     "Explore SchoolBase workflows for primary, secondary, international, and private schools.",

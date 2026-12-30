@@ -3,6 +3,7 @@ import { BarChart3, BookMarked, ClipboardList, MessageSquareText, ShieldCheck, T
 import { PublicProductShell } from '@/components/public-product-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/school-management-software-for-secondary-schools" },
   title: 'School Management Software for Secondary Schools | SchoolBase',
   description: 'Connected school management software for secondary schools with assessments, results, broadsheets, subject tracking, fees, and parent communication.',
   keywords: ['school management software for secondary schools', 'secondary school management system', 'school software for secondary schools', 'exam management software'],

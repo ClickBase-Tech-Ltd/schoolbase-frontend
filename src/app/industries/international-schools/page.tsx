@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BookOpen, Globe2, MessageCircle, WalletCards } from "lucide-react";
 import { PublicIndustryShell } from "@/components/public-industry-shell";
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/industries/international-schools" },
   title: "International School Management Software | SchoolBase",
   description:
     "A connected operational foundation for international schools with diverse curricula, families, and reporting needs.",

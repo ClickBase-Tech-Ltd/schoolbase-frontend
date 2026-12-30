@@ -3,6 +3,7 @@ import { BarChart3, ShieldCheck, Users, Shield, Printer, ClipboardList } from 'l
 import { SeoPageShell } from '@/components/seo-page-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/result-checker" },
   title: 'Result Checker & PIN Management | SchoolBase',
   description:
     'A secure result checker designed for parents and students, with an admin PIN settings page to generate, manage, and publish result access codes.',

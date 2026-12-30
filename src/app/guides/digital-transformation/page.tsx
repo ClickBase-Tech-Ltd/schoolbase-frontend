@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClipboardList, Layers3, Users } from "lucide-react";
 import { PublicGuideShell } from "@/components/public-guide-shell";
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/guides/digital-transformation" },
   title: "School Digital Transformation Guide | SchoolBase",
   description:
     "A practical guide to moving school operations from disconnected paper and spreadsheet processes into a connected system.",

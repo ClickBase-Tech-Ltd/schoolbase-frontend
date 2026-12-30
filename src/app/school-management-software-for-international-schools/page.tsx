@@ -3,6 +3,7 @@ import { Globe2, GraduationCap, Languages, ShieldCheck, Sparkles, Users } from '
 import { PublicProductShell } from '@/components/public-product-shell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/school-management-software-for-international-schools" },
   title: 'School Management Software for International Schools | SchoolBase',
   description: 'Flexible school management software for international schools with connected administration, academics, fees, results, and parent communication.',
   keywords: ['school management software for international schools', 'international school management system', 'school software for international schools', 'international school admin software'],

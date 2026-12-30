@@ -10,6 +10,7 @@ import {
 import { PublicComparisonShell } from "@/components/public-comparison-shell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/compare/manual-systems" },
   title: "SchoolBase vs Manual Systems | School Management Comparison",
   description:
     "Compare digital school management with paper and spreadsheet-based workflows across time, records, fees, results, and communication.",

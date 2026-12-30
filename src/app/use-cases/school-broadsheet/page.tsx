@@ -3,9 +3,10 @@ import { CheckCircle, BarChart3, AlertCircle, Users, TrendingUp } from 'lucide-r
 import Link from 'next/link'
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/use-cases/school-broadsheet" },
   title: 'Digital Broadsheet & Grade Book | SchoolBase',
   description:
-    'Create digital broadsheets with automatic calculations. Track student performance across subjects and terms. Export professional reports.',
+    'Create and review digital school broadsheets across subjects and terms, then export available academic reports for school review.',
   keywords: [
     'school broadsheet software',
     'digital broadsheet',
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Digital Broadsheet & Grade Book | SchoolBase',
-    description: 'Professional digital broadsheets with automatic calculations and analytics',
+    description: 'Review digital school broadsheets across subjects and terms, and export result reports for school review.',
   },
 }
 
@@ -30,7 +31,7 @@ export default function SchoolBroadsheetPage() {
             Professional Digital Broadsheets
           </h1>
           <p className="text-xl text-[#bfdbfe] mb-8">
-            No more Excel. Create beautiful broadsheets with automatic calculations, weighted scoring, and instant analytics.
+            Organize assessment results across subjects and terms, review recorded performance, and export reports for school use.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
@@ -43,7 +44,7 @@ export default function SchoolBroadsheetPage() {
               href="/demo"
               className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#084a9a] transition-colors"
             >
-              Watch Demo
+              Request a Walkthrough
             </Link>
           </div>
         </div>
@@ -57,23 +58,23 @@ export default function SchoolBroadsheetPage() {
             {[
               {
                 icon: AlertCircle,
-                title: 'Formula Errors',
-                description: 'One wrong formula and all calculations are broken. Hours spent debugging.'
+                title: 'Formula maintenance',
+                description: 'Spreadsheet-based result workflows may require staff to maintain and review calculations.'
               },
               {
                 icon: Users,
-                title: 'Version Confusion',
-                description: 'Teachers keep sending different versions. You don\'t know which is the latest.'
+                title: 'Separate files',
+                description: 'When staff exchange separate files, it can take extra work to identify the current record.'
               },
               {
                 icon: TrendingUp,
-                title: 'No Insights',
-                description: 'Raw data doesn\'t show patterns. You can\'t identify struggling students quickly.'
+                title: 'Reviewing performance',
+                description: 'School teams need a clear way to review recorded results by student, class, and subject.'
               },
               {
                 icon: BarChart3,
-                title: 'Hard to Share',
-                description: 'Can\'t easily show parents. Difficult to print professionally. Merging results takes forever.'
+                title: 'Sharing reports',
+                description: 'Preparing a report for staff or families can involve additional steps when information is spread across tools.'
               },
             ].map((problem, idx) => (
               <div key={idx} className="p-6 bg-white border-l-4 border-[#0A66C2] rounded-lg shadow-sm">
@@ -90,29 +91,29 @@ export default function SchoolBroadsheetPage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-100">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">
-            SchoolBase Broadsheets: Smart, Automatic, Professional
+            Organize School Results in a Broadsheet
           </h2>
           <div className="space-y-8">
             {[
               {
                 step: '1',
                 title: 'Set Up Your Broadsheet',
-                description: 'Define subjects, weightings, grading scale. No formulas needed—SchoolBase handles it all.'
+                description: 'Use the school’s configured subjects and grading settings for result entry and review.'
               },
               {
                 step: '2',
                 title: 'Teachers Enter Scores',
-                description: 'Teachers enter test scores, assignments, class work. Calculations happen automatically.'
+                description: 'Teachers record assessment results for their assigned classes using the school’s configured workflow.'
               },
               {
                 step: '3',
-                title: 'Instant Analytics',
-                description: 'See class averages, identify top/bottom performers, spot grade trends. All in real-time.'
+                title: 'Performance review',
+                description: 'Review available class and subject summaries based on recorded assessment results.'
               },
               {
                 step: '4',
-                title: 'Professional Reports',
-                description: 'Export beautiful PDF broadsheets, class reports, or individual report cards. Ready to share.'
+                title: 'Reports and exports',
+                description: 'Prepare available broadsheet and academic reports for school review and sharing.'
               },
             ].map((item, idx) => (
               <div key={idx} className="flex gap-6">
@@ -138,20 +139,20 @@ export default function SchoolBroadsheetPage() {
           <div className="grid md:grid-cols-2 gap-8">
             {[
               {
-                title: 'Smart Calculations',
-                items: ['Weighted scoring', 'Auto-totals', 'Grade assignment', 'Percentage conversion', 'Rank calculations']
+                title: 'Assessment settings',
+                items: ['School-configured assessments', 'Recorded scores', 'Configured grading rules', 'Result review']
               },
               {
-                title: 'Performance Analytics',
-                items: ['Class statistics', 'Grade distribution', 'Student ranking', 'Progress tracking', 'Comparative data']
+                title: 'Performance review',
+                items: ['Available class summaries', 'Subject results', 'Student positions', 'Recorded assessment data']
               },
               {
-                title: 'Easy Data Entry',
-                items: ['Quick input forms', 'Bulk upload', 'Mobile entry', 'Auto-save', 'Edit history']
+                title: 'Result records',
+                items: ['Teacher result entry', 'Class assessment records', 'School review workflow']
               },
               {
-                title: 'Professional Output',
-                items: ['PDF export', 'Print-ready', 'Custom templates', 'Report cards', 'Summary sheets']
+                title: 'Reports and access',
+                items: ['Available exports', 'Printable reports', 'Report cards', 'Summary views']
               },
             ].map((section, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-blue-50 to-slate-50 rounded-lg border border-slate-200">
@@ -206,7 +207,7 @@ export default function SchoolBroadsheetPage() {
               {
                 role: 'Principals',
                 uses: [
-                  'Get instant school performance overview',
+                  'Review available school performance summaries',
                   'Make data-driven decisions',
                   'Report to board on academics',
                   'Identify areas needing support'
@@ -232,20 +233,20 @@ export default function SchoolBroadsheetPage() {
       {/* Results */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[#0A66C2] text-white">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-12">What Schools Achieve</h2>
+          <h2 className="text-3xl font-bold mb-12">Broadsheet workflow capabilities</h2>
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                number: '60%',
-                label: 'Less Time on Grading'
+                number: 'Results',
+                label: 'Organized by class and subject'
               },
               {
-                number: '100%',
-                label: 'Calculation Accuracy'
+                number: 'Review',
+                label: 'School-configured assessment workflow'
               },
               {
-                number: '5 min',
-                label: 'To Export Reports'
+                number: 'Reports',
+                label: 'Available for school review'
               },
             ].map((stat, idx) => (
               <div key={idx}>
@@ -260,9 +261,9 @@ export default function SchoolBroadsheetPage() {
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto bg-gradient-to-r from-[#0A66C2] to-[#084a9a] text-white rounded-lg p-12 text-center">
-          <h2 className="text-3xl font-bold mb-4">Say Goodbye to Excel Broadsheets</h2>
+          <h2 className="text-3xl font-bold mb-4">Explore School Broadsheet Workflows</h2>
           <p className="text-[#bfdbfe] mb-8 text-lg">
-            Create professional broadsheets in minutes. Get insights instantly. Export reports with one click.
+            See how SchoolBase organizes assessment records, broadsheet review, and available report exports.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

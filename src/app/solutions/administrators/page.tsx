@@ -34,19 +34,19 @@ export const metadata: Metadata = {
 const featureCards = [
   { icon: Database, title: 'Centralized data hub', description: 'Keep students, staff, fees, results, and attendance in one reliable system your team can trust.' },
   { icon: Users, title: 'Role-based access control', description: 'Set permissions by team and keep every user focused on the right work and information.' },
-  { icon: Zap, title: 'Bulk operations', description: 'Upload, update, and publish at scale without spending hours on repetitive admin work.' },
-  { icon: RefreshCw, title: 'Automated workflows', description: 'Reduce manual reminders, notifications, and recurring actions with built-in automation.' },
-  { icon: BarChart3, title: 'Operational analytics', description: 'Monitor school performance, fee health, and operational trends from a live dashboard.' },
-  { icon: Lock, title: 'Secure governance', description: 'Protect sensitive school data with role-based access, backups, and structured controls.' },
+  { icon: Zap, title: 'Administrative workflows', description: 'Manage school records and routine administrative work through configured workflows.' },
+  { icon: RefreshCw, title: 'School-configured reminders', description: 'Use the reminder and notification options configured for the school.' },
+  { icon: BarChart3, title: 'Operational reporting', description: 'Review available school, fee, and academic information through reporting views.' },
+  { icon: Lock, title: 'Access controls', description: 'Use school roles and permissions to manage access to school information.' },
 ]
 
 const quickWins = [
-  'Replace scattered spreadsheets with one reliable source of truth',
-  'Simplify onboarding, role setup, and staff access',
-  'Automate routine operations without losing control',
-  'Monitor school performance with clear live data',
-  'Reduce delays in communication and reporting',
-  'Run your school more efficiently every single day',
+  'Bring school records and workflows into one administrative workspace',
+  'Organize role setup and staff access',
+  'Use school-configured workflows for routine operations',
+  'Review available school information and reports',
+  'Coordinate communication and reporting workflows',
+  'Give administrators a clearer view of school operations',
 ]
 
 export default function AdministratorsPage() {
@@ -60,7 +60,7 @@ export default function AdministratorsPage() {
               A calmer, smarter way to run school operations.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Centralize data, automate routine work, and keep every school function moving without manual bottlenecks or scattered tools.
+              Organize school records and routine workflows, with staff access managed through school roles and permissions.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -133,7 +133,7 @@ export default function AdministratorsPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A clearer administrative workflow</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The admin gains that show up first.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { ContentItem, ContentSection, PublicContentShell } from "@/components/public-content-shell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/demo" },
   title: "SchoolBase Walkthrough | See the Platform",
   description: "Talk with SchoolBase about your school's operations and see how the platform connects administration, academics, fees, communication, and parents.",
   openGraph: {

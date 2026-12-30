@@ -10,34 +10,35 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
+  alternates: { canonical: "https://schoolbase.live/solutions/student-attendance-tracking" },
   title: 'Student Attendance Tracking System | SchoolBase',
   description:
-    'Track student attendance with one-click marking. Get absence alerts, attendance reports, and parent notifications automatically.',
+    'Track student attendance with digital class records, reviewable summaries and communication workflows configured by the school.',
 }
 
 const statCards = [
-  { label: 'Daily marking', value: 'Digital', sub: 'Class attendance records', href: '/admin/attendance', icon: Clock3 },
-  { label: 'Attendance updates', value: 'Configured', sub: 'School-managed communication', href: '/parent', icon: AlertCircle },
-  { label: 'Class visibility', value: 'Tracked', sub: 'Attendance history available', href: '/admin/attendance', icon: Users },
-  { label: 'Operations', value: 'Central', sub: 'School attendance workspace', href: '/admin', icon: LayoutDashboard },
+  { label: 'Daily marking', value: 'Digital', sub: 'Class attendance records', href: '/docs/admin', icon: Clock3 },
+  { label: 'Attendance updates', value: 'Configured', sub: 'School-managed communication', href: '/docs/communication', icon: AlertCircle },
+  { label: 'Class visibility', value: 'In context', sub: 'Attendance history for review', href: '/docs/admin', icon: Users },
+  { label: 'Operations', value: 'Central', sub: 'School attendance workspace', href: '/docs/admin', icon: LayoutDashboard },
 ]
 
 const featureCards = [
-  { icon: Clock3, title: 'One-click marking', description: 'Mark attendance for the whole class in a few seconds without paper registers.' },
+  { icon: Clock3, title: 'Digital class registers', description: 'Record class attendance in the school’s configured digital workflow.' },
   { icon: AlertCircle, title: 'Attendance notifications', description: 'Use the available school notification workflow when attendance updates need to reach families.' },
   { icon: BarChart3, title: 'Analytics and patterns', description: 'Spot frequent absenteeism and flag students who need early intervention.' },
   { icon: Users, title: 'Class-level tracking', description: 'Monitor attendance by class and identify where support is needed.' },
-  { icon: CheckCircle2, title: 'Instant reports', description: 'Generate monthly or termly attendance reports with a clean operational view.' },
-  { icon: BarChart3, title: 'Parent portal access', description: 'Let parents review records and keep track of attendance history anytime.' },
+  { icon: CheckCircle2, title: 'Attendance reports', description: 'Prepare monthly or termly attendance reports for school review.' },
+  { icon: BarChart3, title: 'Parent portal access', description: 'Give parents access to attendance information made available by the school.' },
 ]
 
 const quickWins = [
-  'Reduce the daily time teachers spend on manual attendance routines',
-  'Keep accurate records with an automatic, traceable attendance history',
-  'Notify parents the same day when attendance issues emerge',
-  'Identify at-risk students before the problem grows',
+  'Replace paper registers with digital attendance records',
+  'Maintain attendance information that authorized staff can review',
+  'Use configured communication channels to follow up with families',
+  'Review attendance patterns and identify students who may need support',
   'Make class-level attendance trends easy to act on',
-  'Support compliance and stronger parent communication with one system',
+  'Support school record-keeping and family communication with connected workflows',
 ]
 
 export default function AttendancePage() {
@@ -51,7 +52,7 @@ export default function AttendancePage() {
               Digital student attendance tracking.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Mark attendance with a single click, keep records clean, and notify parents automatically when an absence needs attention.
+              Record class attendance, review school summaries, and use configured communication workflows for family follow-up.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -75,12 +76,12 @@ export default function AttendancePage() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
-                  { label: 'Marking', value: '30 sec', tone: 'bg-[#eaf4ff]' },
-                  { label: 'Alerts', value: 'Same day', tone: 'bg-[#f1f7f4]' },
-                  { label: 'Coverage', value: '100%', tone: 'bg-[#fff7e8]' },
-                  { label: 'Reports', value: 'Instant', tone: 'bg-[#f2efff]' },
+                  { label: 'Marking', value: 'Digital', tone: 'bg-[#eaf4ff]' },
+                  { label: 'Alerts', value: 'Configured', tone: 'bg-[#f1f7f4]' },
+                  { label: 'Coverage', value: 'Class records', tone: 'bg-[#fff7e8]' },
+                  { label: 'Reports', value: 'Reviewable', tone: 'bg-[#f2efff]' },
                   { label: 'Trends', value: 'Visible', tone: 'bg-[#edf7f8]' },
-                  { label: 'Savings', value: '80%', tone: 'bg-[#fff0f0]' },
+                  { label: 'Follow-up', value: 'Organized', tone: 'bg-[#fff0f0]' },
                 ].map((item) => (
                   <div key={item.label} className={`${item.tone} border border-black/5 p-4`}>
                     <p className="text-xs text-muted">{item.label}</p>
@@ -101,7 +102,7 @@ export default function AttendancePage() {
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">The core idea</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Accurate attendance patterns help schools act earlier and communicate better.</h2>
-            <p className="mt-5 text-lg leading-8 text-muted">SchoolBase helps schools record attendance in seconds, surface patterns quickly, and notify families when a student’s attendance needs attention without adding more admin burden.</p>
+            <p className="mt-5 text-lg leading-8 text-muted">SchoolBase brings attendance records, review and family follow-up into school workflows. The available notifications depend on the channels configured by each school.</p>
           </div>
 
           <div className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -124,8 +125,8 @@ export default function AttendancePage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The attendance gains schools can act on right away.</h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A more structured attendance workflow</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Keep class records, review and follow-up connected.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {quickWins.map((item) => (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CalendarDays, Heart, MessageCircle, Users } from "lucide-react";
 import { PublicIndustryShell } from "@/components/public-industry-shell";
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/industries/early-childhood-centers" },
   title: "Early Childhood Center Management Software | SchoolBase",
   description:
     "Connected operational workflows for early childhood centers, teachers, and families.",

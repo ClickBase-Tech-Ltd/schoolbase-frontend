@@ -39,25 +39,25 @@ export const metadata: Metadata = {
 }
 
 const statCards = [
-  { label: 'Result entry', value: 'Digital', sub: 'Teacher score workflows', href: '/admin/results', icon: Zap },
-  { label: 'Grade calculation', value: 'Configured', sub: 'School assessment rules', href: '/admin/results', icon: BarChart3 },
-  { label: 'Parent visibility', value: 'Published', sub: 'After admin release', href: '/parent/results', icon: FileText },
-  { label: 'Operations', value: 'Connected', sub: 'Admin and teacher workflow', href: '/admin', icon: LayoutDashboard },
+  { label: 'Result entry', value: 'Digital', sub: 'Teacher score workflows', href: '/docs/academics', icon: Zap },
+  { label: 'Grade calculation', value: 'Configured', sub: 'School assessment rules', href: '/docs/academics', icon: BarChart3 },
+  { label: 'Parent visibility', value: 'Published', sub: 'After school release', href: '/docs/parents', icon: FileText },
+  { label: 'Operations', value: 'Connected', sub: 'Admin and teacher workflow', href: '/docs/reports', icon: LayoutDashboard },
 ]
 
 const featureCards = [
-  { icon: Zap, title: 'Fast result entry', description: 'Teachers enter marks once and the system handles calculation, ranking, and review.' },
-  { icon: BarChart3, title: 'Automatic grading', description: 'Apply school grading rules consistently without manual formula errors or data loss.' },
-  { icon: FileText, title: 'Instant reports', description: 'Generate professional result reports in seconds and share them to parents immediately.' },
+  { icon: Zap, title: 'Teacher result entry', description: 'Teachers enter marks through the school’s configured academic workflow.' },
+  { icon: BarChart3, title: 'Configured grading', description: 'Apply the school’s grading rules to recorded assessment marks through configured calculations.' },
+  { icon: FileText, title: 'Digital reports', description: 'Prepare result reports for review and make them available after the school publishes them.' },
   { icon: Users, title: 'Class positioning', description: 'Show each student’s rank and class performance at a glance across the entire cohort.' },
   { icon: BarChart3, title: 'School broadsheet', description: 'View subject-by-student performance in one clean matrix for quick decision-making.' },
   { icon: TrendingDown, title: 'Progress tracking', description: 'Compare term-to-term performance to catch gaps early and support each learner.' },
 ]
 
 const quickWins = [
-  'Reduce teacher workload and eliminate repetitive score calculations',
+  'Organize teacher result entry and school review in a connected workflow',
   'Keep grade records consistent and traceable across the school term',
-  'Give parents access to academic progress as soon as results are published',
+  'Give parents access to academic results after the school publishes them',
   'Identify weak subjects and intervention needs without manual spreadsheet work',
   'Use class-wide data to guide academic planning and leadership reviews',
   'Turn reporting cycles into a predictable, organized process',
@@ -74,7 +74,7 @@ export default function ResultsPage() {
               Digital result management for schools.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Stop using paper result sheets. SchoolBase handles grading, class positioning, and publishing in one connected workflow so teachers move faster with fewer errors.
+              SchoolBase supports grading, class positioning, review, and publishing in one connected workflow for teachers and school leaders.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -98,11 +98,11 @@ export default function ResultsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
-                  { label: 'Entry', value: '3x faster', tone: 'bg-[#eaf4ff]' },
-                  { label: 'Grading', value: '100%', tone: 'bg-[#f1f7f4]' },
-                  { label: 'Reports', value: 'Live', tone: 'bg-[#fff7e8]' },
-                  { label: 'Parents', value: '24h', tone: 'bg-[#f2efff]' },
-                  { label: 'Ranking', value: 'Auto', tone: 'bg-[#edf7f8]' },
+                  { label: 'Entry', value: 'Digital', tone: 'bg-[#eaf4ff]' },
+                  { label: 'Grading', value: 'Configured', tone: 'bg-[#f1f7f4]' },
+                  { label: 'Reports', value: 'Reviewable', tone: 'bg-[#fff7e8]' },
+                  { label: 'Parents', value: 'After release', tone: 'bg-[#f2efff]' },
+                  { label: 'Ranking', value: 'Configured', tone: 'bg-[#edf7f8]' },
                   { label: 'Tracking', value: 'Clear', tone: 'bg-[#fff0f0]' },
                 ].map((item) => (
                   <div key={item.label} className={`${item.tone} border border-black/5 p-4`}>
@@ -123,7 +123,7 @@ export default function ResultsPage() {
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">The core idea</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Modern result workflows that save time and improve accuracy.</h2>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">A controlled workflow for school results and reporting.</h2>
             <p className="mt-5 text-lg leading-8 text-muted">SchoolBase turns result entry, grading, class ranking, and parent publishing into a single connected process so schools can move faster without losing control of standards.</p>
           </div>
 
@@ -147,8 +147,8 @@ export default function ResultsPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The wins schools notice first.</h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A connected results workflow</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Keep result entry, review and publication organized.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {quickWins.map((item) => (
@@ -165,7 +165,7 @@ export default function ResultsPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-center">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">Better results</p>
-            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Turn result publishing into a faster, cleaner workflow.</h2>
+            <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Turn result publishing into a clear, controlled workflow.</h2>
           </div>
           <Link href="/signup" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-brand hover:bg-blue-50">Start Your School <ArrowUpRight className="h-4 w-4" /></Link>
         </div>

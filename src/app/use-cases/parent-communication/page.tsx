@@ -5,7 +5,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Parent Communication Solution | SchoolBase',
   description:
-    'Reach every parent instantly on WhatsApp. Send announcements, fee reminders, and results directly to their phone.',
+    'Organize school announcements, fee updates and published-result notices using communication channels configured by each school.',
   keywords: [
     'parent communication app',
     'WhatsApp school messaging',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Parent Communication Solution | SchoolBase',
-    description: 'Connect with parents on the app they use most: WhatsApp',
+    description: 'Coordinate school-family updates through communication channels configured by the school.',
     url: 'https://schoolbase.live/use-cases/parent-communication',
     type: 'website',
   },
@@ -28,10 +28,10 @@ export default function ParentCommunicationPage() {
       <section className="text-white py-20 px-4 sm:px-6 lg:px-8" style={{ background: 'linear-gradient(90deg, #0A66C2 0%, #084a9a 100%)' }}>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl sm:text-5xl font-bold mb-6">
-            Reach Parents Where They Are
+            Coordinate School Updates with Families
           </h1>
           <p className="text-xl text-[#bfdbfe] mb-8">
-            Send fee reminders, announcements, and results directly on WhatsApp. Guaranteed delivery. Two-way conversations.
+            SchoolBase supports school-managed announcements, fee updates, and published-result notices through the communication channels configured by each school.
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
@@ -54,24 +54,24 @@ export default function ParentCommunicationPage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
-            Why Parents Love WhatsApp Communication
+            Communication Families Can Access
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 emoji: '📱',
-                title: 'Familiar',
-                description: 'Parents already use WhatsApp daily. No new apps to download.',
+                title: 'Configured channels',
+                description: 'Schools can use the communication options configured for their accounts and families.',
               },
               {
                 emoji: '⚡',
-                title: 'Instant',
-                description: 'Messages delivered in seconds. Real-time conversations.',
+                title: 'Message status',
+                description: 'A sent message does not guarantee delivery or that a recipient has read it.',
               },
               {
                 emoji: '✓',
-                title: 'Reliable',
-                description: 'Read receipts confirm parents saw the message.',
+                title: 'School-managed updates',
+                description: 'Keep announcements and follow-up within the school’s configured communication workflows.',
               },
             ].map((item, idx) => (
               <div key={idx} className="text-center p-6 bg-white rounded-lg border border-slate-200">
@@ -88,13 +88,13 @@ export default function ParentCommunicationPage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-100">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">
-            What Schools Send on WhatsApp
+            Examples of School-Family Updates
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             {[
               {
                 title: 'Fee Reminders',
-                description: 'Automatic reminders when fees are due. Parents never forget.',
+                description: 'Share fee reminders with intended parent groups through configured channels.',
               },
               {
                 title: 'School Announcements',
@@ -102,19 +102,19 @@ export default function ParentCommunicationPage() {
               },
               {
                 title: 'Result Notifications',
-                description: 'Notify parents when exam results are published.',
+                description: 'Let families know when the school publishes exam results.',
               },
               {
                 title: 'Attendance Reports',
-                description: 'Daily or weekly attendance summaries for each child.',
+                description: 'Share attendance information made available by the school.',
               },
               {
-                title: 'Emergency Messages',
-                description: 'Reach all parents instantly for urgent situations.',
+                title: 'Urgent School Updates',
+                description: 'Use the school’s configured channels to share time-sensitive information.',
               },
               {
                 title: 'Event Invitations',
-                description: 'Invite parents to school events and get RSVP responses.',
+                description: 'Share event details and any response instructions with families.',
               },
             ].map((item, idx) => (
               <div key={idx} className="bg-white p-6 rounded-lg">
@@ -134,18 +134,12 @@ export default function ParentCommunicationPage() {
           </h2>
           <div className="space-y-4">
             {[
-              'Broadcast messages to multiple parents at once',
-              'Automatic reminders on schedule',
-              'Two-way conversations (parents can reply)',
-              'Message templates for common messages',
-              'Personalized messages (include child\'s name, amount due, etc.)',
-              'Delivery & read status tracking',
-              'Schedule messages for future sending',
-              'Bulk upload recipient lists',
-              'Media support (images, documents)',
-              'Message history archive',
-              'Response management (parents reply to your messages)',
-              'Opt-in/opt-out management',
+              'Organize school announcements and parent updates',
+              'Use communication channels configured for the school',
+              'Select the intended school audience for an update',
+              'Share fee, attendance, and result information through supported workflows',
+              'Review available message history and status information',
+              'Follow the communication and consent settings applicable to each channel',
             ].map((feature, idx) => (
               <div key={idx} className="flex items-center gap-3 bg-[#eff6ff] p-4 rounded-lg">
                 <CheckCircle className="w-5 h-5 text-[#0A66C2] flex-shrink-0" />

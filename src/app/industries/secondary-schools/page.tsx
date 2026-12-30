@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BarChart3, BookOpen, ClipboardList, Users } from "lucide-react";
 import { PublicIndustryShell } from "@/components/public-industry-shell";
 export const metadata: Metadata = {
+  alternates: { canonical: "https://schoolbase.live/industries/secondary-schools" },
   title: "Secondary School Management Software | SchoolBase",
   description:
     "Structured school management workflows for secondary schools, subjects, assessments, results, and reporting.",

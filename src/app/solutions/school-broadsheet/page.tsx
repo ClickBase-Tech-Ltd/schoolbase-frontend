@@ -13,25 +13,26 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
+  alternates: { canonical: "https://schoolbase.live/solutions/school-broadsheet" },
   title: 'School Broadsheet Software | SchoolBase',
   description:
-    'View all student results in one table (pupils × subjects). Export to CSV/PDF. Identify top/bottom performers instantly. Professional reporting.',
+    'Review student results across subjects in a broadsheet, export records for review, and examine performance patterns in one school workflow.',
 }
 
 const statCards = [
-  { label: 'Analysis time', value: '30 min', sub: 'Saved per broadsheet', href: '/admin/results', icon: BarChart3 },
-  { label: 'Accuracy', value: '100%', sub: 'Auto-ranked performance', href: '/admin/results', icon: CheckCircle2 },
-  { label: 'Visibility', value: 'All classes', sub: 'At a glance', href: '/admin/results', icon: Eye },
-  { label: 'Operations', value: '3x', sub: 'Faster decision making', href: '/admin', icon: LayoutDashboard },
+  { label: 'Analysis', value: 'Reviewable', sub: 'School results in a broadsheet', href: '/docs/reports', icon: BarChart3 },
+  { label: 'Ranking', value: 'Configured', sub: 'Based on recorded results', href: '/docs/academics', icon: CheckCircle2 },
+  { label: 'Visibility', value: 'By class', sub: 'Review results in context', href: '/docs/reports', icon: Eye },
+  { label: 'Operations', value: 'Connected', sub: 'Academic review workflows', href: '/docs/reports', icon: LayoutDashboard },
 ]
 
 const featureCards = [
-  { icon: Table2, title: 'Instant broadsheet view', description: 'See the full pupil-by-subject matrix without building reports by hand.' },
-  { icon: Users, title: 'Automatic ranking', description: 'Rank students by total score accurately and consistently every term.' },
+  { icon: Table2, title: 'Broadsheet overview', description: 'Review the pupil-by-subject matrix without building a report by hand.' },
+  { icon: Users, title: 'Configured ranking', description: 'Review student positions based on recorded results and school settings.' },
   { icon: BarChart3, title: 'Subject analytics', description: 'Spot the strongest and weakest subjects across the class quickly.' },
   { icon: Eye, title: 'Mobile view', description: 'Review class data cleanly on phone or desktop without losing context.' },
   { icon: Download, title: 'Export options', description: 'Download the data as CSV or PDF and share it with stakeholders when needed.' },
-  { icon: TrendingUp, title: 'Data-driven insights', description: 'See top performers, intervention needs, and subject trends from one dashboard.' },
+  { icon: TrendingUp, title: 'Performance patterns', description: 'Review student performance and subject trends from one dashboard.' },
 ]
 
 const quickWins = [
@@ -54,7 +55,7 @@ export default function BroadsheetPage() {
               Digital school broadsheet software.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              View every student and every subject in one table, export the data when needed, and spot performance patterns without spreadsheets and manual sorting.
+              Review student results across subjects in one table, export available data, and examine performance patterns in context.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -72,15 +73,15 @@ export default function BroadsheetPage() {
               <div className="flex items-center justify-between border-b border-border pb-5">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">School view</p>
-                  <p className="mt-2 text-xl font-semibold text-foreground">Every student, every subject, one table</p>
+                  <p className="mt-2 text-xl font-semibold text-foreground">Student and subject results in one table</p>
                 </div>
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white"><Table2 className="h-5 w-5" /></div>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
-                  { label: 'Analysis', value: '30 min', tone: 'bg-[#eaf4ff]' },
-                  { label: 'Accuracy', value: '100%', tone: 'bg-[#f1f7f4]' },
-                  { label: 'Visibility', value: 'All classes', tone: 'bg-[#fff7e8]' },
+                  { label: 'Analysis', value: 'Reviewable', tone: 'bg-[#eaf4ff]' },
+                  { label: 'Ranking', value: 'Configured', tone: 'bg-[#f1f7f4]' },
+                  { label: 'Visibility', value: 'By class', tone: 'bg-[#fff7e8]' },
                   { label: 'Exports', value: 'CSV/PDF', tone: 'bg-[#f2efff]' },
                   { label: 'Ranking', value: 'Auto', tone: 'bg-[#edf7f8]' },
                   { label: 'Insights', value: 'Clear', tone: 'bg-[#fff0f0]' },
@@ -127,7 +128,7 @@ export default function BroadsheetPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A structured academic review</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The academic wins that matter most.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

@@ -25,19 +25,19 @@ export const metadata = {
 }
 
 const statCards = [
-  { label: 'Parent access', value: 'Linked', sub: 'Authorized child visibility', href: '/parent', icon: Users },
-  { label: 'Result access', value: 'Published', sub: 'Available after release', href: '/parent/results', icon: Bell },
-  { label: 'Communication', value: 'Connected', sub: 'School updates and notices', href: '/parent', icon: MessageSquare },
-  { label: 'Operations', value: 'Central', sub: 'School-managed workflows', href: '/admin', icon: LayoutDashboard },
+  { label: 'Parent access', value: 'Linked', sub: 'Authorized child visibility', href: '/docs/parents', icon: Users },
+  { label: 'Result access', value: 'Published', sub: 'Available after release', href: '/docs/parents', icon: Bell },
+  { label: 'Communication', value: 'Connected', sub: 'School updates and notices', href: '/docs/communication', icon: MessageSquare },
+  { label: 'Operations', value: 'Central', sub: 'School-managed workflows', href: '/docs/admin', icon: LayoutDashboard },
 ]
 
 const featureCards = [
   { icon: Bell, title: 'School notifications', description: 'Send result, fee, and announcement updates through the school’s configured communication workflows.' },
   { icon: Users, title: 'Parent portal', description: 'Give families one place to review academic performance, attendance, and fees.' },
-  { icon: TrendingUp, title: 'Progress tracking', description: 'Help parents monitor term-by-term growth and address issues before they widen.' },
-  { icon: MessageSquare, title: 'Two-way communication', description: 'Let parents ask questions and receive a faster, clearer school response.' },
-  { icon: Zap, title: 'Fee notifications', description: 'Ensure parents know when invoices are due and avoid late payment confusion.' },
-  { icon: CheckCircle2, title: 'Announcements', description: 'Broadcast exam dates, school events, and updates directly to families in one touchpoint.' },
+  { icon: TrendingUp, title: 'Progress tracking', description: 'Give parents access to term-by-term results published by the school.' },
+  { icon: MessageSquare, title: 'Communication workflows', description: 'Coordinate parent questions and school responses through configured channels.' },
+  { icon: Zap, title: 'Fee updates', description: 'Share invoice and payment information through the school’s configured workflows.' },
+  { icon: CheckCircle2, title: 'Announcements', description: 'Organize exam dates, school events, and updates for families.' },
 ]
 
 const quickWins = [
@@ -60,7 +60,7 @@ export default function ParentCommunicationPage() {
               Parent communication and results sharing, built for clarity.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Results, announcements, and fee updates are published in real time so families stay informed without the usual delays and confusion.
+              Families can review school-published results, announcements, and fee information through the communication workflows configured by the school.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
@@ -85,10 +85,10 @@ export default function ParentCommunicationPage() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
                   { label: 'Engagement', value: 'Connected', tone: 'bg-[#eaf4ff]' },
-                  { label: 'Alerts', value: 'Same day', tone: 'bg-[#f1f7f4]' },
+                  { label: 'Alerts', value: 'Configured', tone: 'bg-[#f1f7f4]' },
                   { label: 'Results', value: 'Live', tone: 'bg-[#fff7e8]' },
                   { label: 'Fees', value: 'Clear', tone: 'bg-[#f2efff]' },
-                  { label: 'Access', value: '24/7', tone: 'bg-[#edf7f8]' },
+                  { label: 'Access', value: 'Published', tone: 'bg-[#edf7f8]' },
                   { label: 'Replies', value: '2-way', tone: 'bg-[#fff0f0]' },
                 ].map((item) => (
                   <div key={item.label} className={`${item.tone} border border-black/5 p-4`}>
@@ -110,7 +110,7 @@ export default function ParentCommunicationPage() {
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">The core idea</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Clear communication gives families more confidence in the school.</h2>
-            <p className="mt-5 text-lg leading-8 text-muted">SchoolBase keeps parents informed with real-time academic updates, attendance insight, fee reminders, and school announcements without overloading them with scattered messages or delayed follow-up.</p>
+            <p className="mt-5 text-lg leading-8 text-muted">SchoolBase gives families access to school-published academic information, attendance records, fee updates, and announcements through the workflows configured by each school.</p>
           </div>
 
           <div className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -133,7 +133,7 @@ export default function ParentCommunicationPage() {
       <section className="border-y border-border bg-[#f6faff] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What improves immediately</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">A connected communication workflow</p>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">The communication gains that make the biggest difference.</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
