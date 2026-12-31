@@ -215,7 +215,8 @@ test("describes useful school-admin questions while disclosing unconnected capab
   assert.match(reply, /won’t submit forms/i);
 
   const platformReply = getAssistantConversationReply(request, null, "/schoolbase-admin");
-  assert.match(platformReply, /School-level records.*not included/i);
+  assert.match(platformReply, /verified aggregate school, subscription, activity, setup, and payment records/i);
+  assert.match(platformReply, /open AI Growth Centre/i);
 });
 
 test("recognizes logout requests without treating them as a command to log out automatically", () => {

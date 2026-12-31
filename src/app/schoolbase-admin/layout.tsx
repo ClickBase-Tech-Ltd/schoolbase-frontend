@@ -13,6 +13,7 @@ const nav = [
   { href: "/schoolbase-admin/pending-signups", label: "Pending Signups", icon: "ClipboardCheck", section: "Schools & lifecycle" },
   { href: "/schoolbase-admin/setup-reminders", label: "Setup Reminders", icon: "Mail", section: "Schools & lifecycle" },
   { href: "/schoolbase-admin/insights", label: "School Insights", icon: "BarChart3", section: "Schools & lifecycle" },
+  { href: "/schoolbase-admin/ai-growth", label: "AI Growth Centre", icon: "Sparkles", section: "Schools & lifecycle" },
   { href: "/schoolbase-admin/subscriptions", label: "Subscriptions & Renewals", icon: "CreditCard", section: "Billing" },
   { href: "/schoolbase-admin/support", label: "Support", icon: "Bell", section: "Customer operations" },
   { href: "/schoolbase-admin/shared-workspace", label: "Shared Workspace", icon: "CheckSquare", section: "Customer operations" },

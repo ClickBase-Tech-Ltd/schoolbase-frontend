@@ -120,12 +120,14 @@ export function getAssistantConversationReply(
     case "help":
       return `${opening}${portalRoot === "/admin"
         ? "Of course. I can explain a page or help with supported student counts and rosters, admission-status summaries, recorded fee balances and collections, individual student fee history, and published timetable lookups. Attendance analytics and examination comparisons aren’t connected yet. What would you like to check?"
-        : "Of course. I can explain a page, help find a section in your portal, or answer supported questions using verified SchoolBase information. What do you need help with?"}`;
+        : portalRoot === "/schoolbase-admin"
+          ? "Of course. I can explain and find platform-admin pages, and answer supported questions about verified aggregate school, subscription, activity, setup, and payment records. For individual school evidence, open AI Growth Centre. What would you like to check?"
+          : "Of course. I can explain a page, help find a section in your portal, or answer supported questions using verified SchoolBase information. What do you need help with?"}`;
     case "capabilities":
       return `${opening}${portalRoot === "/admin"
         ? "I can help you navigate and understand pages; check school-wide or class student counts and supported student and staff lists; summarize admission statuses; review recorded fee balances, collections, and an individual student’s fee history; and check the published timetable for today, now, or next when the school date and timezone are verified. For example, ask “How many active students are in Primary 4?”, “How many applications await review?”, or “What is the next scheduled lesson for Primary 5?” You can also ask me to prepare student form details for your review. I won’t submit forms, change records, or send an individual fee reminder without your confirmation. Attendance analytics, examination comparisons, school-calendar exceptions, and broad cross-module reports are not enabled here yet. A published timetable does not confirm that a person is free or account for cancellations, substitutions, or closures."
         : portalRoot === "/schoolbase-admin"
-          ? "I can help you navigate and explain SchoolBase Admin pages and answer the verified, role-authorized questions available in this portal. School-level records and sensitive operational data are not included unless an approved capability explicitly provides them."
+          ? "I can help you navigate and explain SchoolBase Admin pages and answer supported questions using verified aggregate school, subscription, activity, setup, and payment records. Ask questions such as “How many schools are registered?” or “What should I focus on to improve paid conversion?” I won’t provide individual school records in conversational answers; open AI Growth Centre to review school-specific evidence and prepare follow-ups."
           : "I can help you navigate and explain the sections available in this portal and check your own published timetable where that feature is enabled. I can’t confirm free periods, closures, cancellations, or substitutions."}`;
     case "interesting":
       return `${opening}I don’t have an approved general-knowledge source connected yet, so I won’t make up a fact. I can help with verified SchoolBase information available in this portal.`;

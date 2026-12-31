@@ -919,6 +919,31 @@ export default function SchoolBaseAssistant({
     }
   }, [addMessage, speak]);
 
+  const queryPlatformAdminAi = useCallback(async (question: string): Promise<void> => {
+    try {
+      const response = await fetch("/schoolbase-admin/api/ai-growth/assistant", {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: question }),
+      });
+      const payload = await response.json() as { answer?: string; error?: string };
+      if (!response.ok || typeof payload.answer !== "string" || !payload.answer.trim()) {
+        throw new Error(payload.error || `Platform Admin AI could not answer (HTTP ${response.status}).`);
+      }
+      addMessage("assistant", payload.answer);
+      speak(payload.answer);
+    } catch (error) {
+      console.error("Platform Admin floating assistant request failed:", error);
+      const reply = error instanceof Error
+        ? error.message
+        : "Platform Admin AI could not answer. Open AI Growth Centre to check its status.";
+      addMessage("assistant", reply);
+      speak(reply);
+    }
+  }, [addMessage, speak]);
+
   const queryAdmissionsSummary = useCallback(async (question: NonNullable<ReturnType<typeof getAdmissionsQuestion>>) => {
     setIsLookingUpFees(true);
     setFeeLookup(null);
@@ -1079,6 +1104,14 @@ export default function SchoolBaseAssistant({
     const { greeting, question: requestText } = splitAssistantGreeting(trimmed);
     pendingGreetingRef.current = greeting;
 
+    const isPlatformBusinessQuestion = portalRoot === "/schoolbase-admin"
+      && /\b(schools?|registered|paying|paid|subscriptions?|trials?|conversion|revenue|onboarding|inactive|activity|follow[\s-]?up|published results|fees schedules?)\b/i.test(requestText)
+      && /\b(how many|which|who|what|show|list|count|number|should|recommend|focus|status|have|has|are|is|without|not)\b/i.test(requestText);
+    if (isPlatformBusinessQuestion) {
+      void queryPlatformAdminAi(requestText);
+      return;
+    }
+
     const timetableQuestion = getTimetableQuestion(requestText);
     if (timetableQuestion) {
       aiContextTokenRef.current = null;
@@ -1199,6 +1232,10 @@ export default function SchoolBaseAssistant({
     }
 
     const result = resolveAssistantRequest(requestText, navItems, pathname);
+    if (portalRoot === "/schoolbase-admin" && !result.destination) {
+      void queryPlatformAdminAi(requestText);
+      return;
+    }
     addMessage("assistant", result.message);
     speak(result.message);
 
@@ -1217,7 +1254,7 @@ export default function SchoolBaseAssistant({
         router.push(result.destination.href);
       }
     }
-  }, [addMessage, answerConversationQuestion, destinations, lookupStudentFees, movePageTour, navItems, pageTourIndex, pathname, portalRoot, promptForStudentDetails, queryAdmissionsSummary, queryReadOnlyAiEngine, querySchoolIntelligence, queryTimetable, router, schoolIntelligence, speak, startPageTour, stopSpeaking, studentFillMode]);
+  }, [addMessage, answerConversationQuestion, destinations, lookupStudentFees, movePageTour, navItems, pageTourIndex, pathname, portalRoot, promptForStudentDetails, queryAdmissionsSummary, queryPlatformAdminAi, queryReadOnlyAiEngine, querySchoolIntelligence, queryTimetable, router, schoolIntelligence, speak, startPageTour, stopSpeaking, studentFillMode]);
 
   useEffect(() => {
     sendMessageRef.current = sendMessage;
