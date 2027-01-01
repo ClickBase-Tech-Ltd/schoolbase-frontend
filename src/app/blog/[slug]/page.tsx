@@ -404,6 +404,41 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </article>
 
       {post.slug === 'schoolbase-2026-year-in-review' ? (
+        <section className="border-y border-border bg-white py-12">
+          <div className="mx-auto max-w-6xl px-6">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">More 2026 reviews</p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
+              Read more from the ClickBase Group.
+            </h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <a
+                href="https://clickbasegroup.com/blog/clickbase-group-2026-year-in-review"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group border border-border bg-background p-5 transition hover:border-brand/40 hover:bg-brand-light/20"
+              >
+                <h3 className="font-semibold text-foreground group-hover:text-brand">ClickBase Group 2026 Year in Review</h3>
+                <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand">
+                  Read the review <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </span>
+              </a>
+              <a
+                href="https://clickinvoice.app/blog/clickinvoice-2026-year-in-review/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group border border-border bg-background p-5 transition hover:border-brand/40 hover:bg-brand-light/20"
+              >
+                <h3 className="font-semibold text-foreground group-hover:text-brand">ClickInvoice 2026 Year in Review</h3>
+                <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand">
+                  Read the review <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </span>
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {post.slug === 'schoolbase-2026-year-in-review' ? (
         <section className="border-y border-border bg-[#f6faff] py-14 sm:py-18">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-3xl">
