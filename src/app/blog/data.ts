@@ -12,8 +12,14 @@ export type BlogPost = {
   keywords: string[]
   hero: string
   image?: string
+  imageAlt?: string
   authorName?: string
   authorRole?: string
+  statistics?: Array<{
+    value: string
+    label: string
+  }>
+  statisticsNote?: string
   sections: Array<{
     heading: string
     body: string[]
@@ -28,6 +34,110 @@ export type BlogPost = {
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: 'schoolbase-2026-year-in-review',
+    title: 'SchoolBase 2026 Year in Review: From Launch to 75 Schools Across West Africa',
+    seoTitle: 'SchoolBase 2026 Year in Review: 75 Schools Across West Africa',
+    description:
+      'Since its June 2026 launch, SchoolBase has grown to 75 active schools across five West African countries. See the year’s verified milestones and priorities for 2027.',
+    seoDescription:
+      'SchoolBase launched on June 1, 2026 and reached 75 active schools across five West African countries. Explore verified platform milestones and our 2027 priorities.',
+    excerpt:
+      'From our June launch to 75 active schools across five West African countries, 2026 brought real school activity, connected workflows, and a clear direction for 2027.',
+    category: 'Company News / SchoolBase Updates',
+    readingTime: '5 min read',
+    publishedAt: 'December 31, 2026',
+    keywords: [
+      'SchoolBase 2026 year in review',
+      'School management software West Africa',
+      'education technology West Africa',
+      'school administration platform',
+      'SchoolBase schools',
+    ],
+    hero: '75 schools. 5 countries. One connected school management platform.',
+    image: '/images/schoolbase-2026-year-in-review.png',
+    imageAlt: 'SchoolBase 2026 year in review: 75 active schools across five West African countries',
+    authorName: 'SchoolBase Team',
+    authorRole: 'A year of school operations, academic activity, and progress across West Africa.',
+    statistics: [
+      { value: '75', label: 'active schools across West Africa' },
+      { value: '5', label: 'West African countries' },
+      { value: 'Thousands', label: 'of students represented in school records' },
+      { value: '200+', label: 'teacher and school administrator accounts' },
+      { value: '10,000+', label: 'academic result records' },
+      { value: '4,600+', label: 'published result records' },
+      { value: '1,500+', label: 'registered guardians' },
+      { value: '200+', label: 'configured classes' },
+      { value: '300+', label: 'configured subjects' },
+      { value: '49', label: 'assessments created' },
+    ],
+    statisticsNote:
+      'The 75-school figure is the latest overall milestone. Other rounded operational figures come from an administrative snapshot covering 70 schools; the measures do not all share the same population. These records describe platform activity, not the number of paying schools.',
+    sections: [
+      {
+        heading: 'Introduction: seven months of school activity',
+        body: [
+          'SchoolBase officially launched on June 1, 2026, with a simple mission: make school administration easier to manage and connect school administrators, teachers, parents, and students through one integrated digital platform.',
+          'In approximately seven months, the platform grew to 75 active schools across five West African countries. That milestone reflects schools putting a live system to work in real administrative and academic routines. It is a measure of reach and activity, not a claim that every school has the same setup or subscription status.',
+        ],
+      },
+      {
+        heading: 'Our West African footprint',
+        body: [
+          'SchoolBase is built for the practical realities of school operations across West Africa. During 2026, schools in five countries used the platform: Nigeria, Ghana, Liberia, The Gambia, and Sierra Leone.',
+          'Serving real educational institutions across these markets gives SchoolBase a grounded perspective on the records, responsibilities, and communication that schools need to coordinate. Each school remains in control of its own data, workflows, and decisions.',
+        ],
+        bullets: [
+          'Nigeria',
+          'Ghana',
+          'Liberia',
+          'The Gambia',
+          'Sierra Leone',
+        ],
+      },
+      {
+        heading: 'SchoolBase in numbers',
+        body: [
+          'The milestones below show the scale of SchoolBase’s reach and recorded academic activity by the end of 2026. Figures are rounded where appropriate so the story stays focused on meaningful progress rather than unnecessary operational detail.',
+        ],
+      },
+      {
+        heading: 'Real academic and administrative activity',
+        body: [
+          'Schools use SchoolBase to register and manage student records, organize staff, and structure classes and subjects. These shared records support the work school teams do throughout the year.',
+          'For academics, teams can create assessments, enter and review scores, prepare results, and publish approved records for parent access. Learn more about online result management and the connected school management software platform.',
+          'School teams can configure school fees management workflows to prepare fee schedules, issue invoices, record payments, and provide receipts. Parents can access information made available by their school through the platform’s parent communication and family-facing workflows.',
+          'Schools can also maintain an online presence through SchoolBase school websites and use available admissions management workflows to receive and manage applications. These tools complement school websites by bringing public information and school operations into a connected system.',
+        ],
+      },
+      {
+        heading: 'Our commitment to education',
+        body: [
+          'Affordable, accessible school management technology can help schools spend less time reconciling separate records and more time supporting the people and learning at the heart of the school. Better organized academic and administrative information can also make routine decisions easier to explain and review.',
+          'Technology alone does not improve a school. Clear processes, careful record keeping, trained staff, and thoughtful communication remain essential. SchoolBase’s role is to give school teams connected tools for those responsibilities and help make information easier to organize and share appropriately.',
+        ],
+      },
+      {
+        heading: 'Our 2027 outlook',
+        body: [
+          'In 2027, SchoolBase will focus on expanding adoption across West Africa while improving how schools get started and use the workflows already available to them. We will continue strengthening school administration, academic processes, parent and guardian experiences, and customer support.',
+          'We also intend to expand school partnerships and keep improving platform reliability and performance. These are priorities for the year, not promises of specific releases or dates. We will keep learning from schools and use that experience to guide the work.',
+        ],
+      },
+      {
+        heading: 'Register your school with SchoolBase',
+        body: [
+          'If you are a school owner, principal, or administrator looking for a more connected way to manage school operations, you can register your school with SchoolBase and explore the platform’s school management features. New schools can begin with the existing 7-day free trial, which includes access to all features and does not require a credit card. Plan prices and available payment options vary by country and are shown on the SchoolBase pricing page before you choose a plan.',
+          'Thank you to the school teams, teachers, parents, guardians, and students who made 2026 a meaningful first year. We look forward to continuing the work with you in 2027.',
+        ],
+      },
+    ],
+    relatedPosts: [
+      'schoolbase-one-platform-for-the-entire-school',
+      'best-school-management-software',
+      'digital-transformation-in-schools',
+    ],
+  },
   {
     slug: 'what-investors-should-look-for-in-african-edtech',
     title: 'What Investors Should Look for in African EdTech Beyond Market Size',

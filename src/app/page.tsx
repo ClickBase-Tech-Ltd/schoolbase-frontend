@@ -141,6 +141,16 @@ export default async function HomePage() {
 
   return (
     <div className="bg-background">
+      <section aria-label="SchoolBase 2026 year in review" className="border-b border-brand/20 bg-brand-light">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-6 text-foreground">
+            <span className="font-semibold text-brand">2026 Year in Review:</span> 75 active schools across five West African countries.
+          </p>
+          <Link href="/blog/schoolbase-2026-year-in-review" className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover">
+            Read the review <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
       <section className="border-b border-border bg-[#f6faff]">
         <div className="mx-auto grid max-w-7xl gap-14 px-6 py-16 sm:py-24 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-28">
           <div>

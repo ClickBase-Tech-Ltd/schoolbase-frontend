@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">SchoolBase 2026 Year in Review</title>
+  <desc id="description">Celebrating 75 active schools across five West African countries.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6faff"/>
+      <stop offset="1" stop-color="#e5f0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <circle cx="1035" cy="112" r="190" fill="#0052cc" opacity=".06"/>
+  <circle cx="1100" cy="570" r="250" fill="#0052cc" opacity=".05"/>
+  <rect x="62" y="62" width="1076" height="506" rx="24" fill="#fff" stroke="#b8d3ff" stroke-width="2"/>
+  <rect x="96" y="100" width="12" height="58" rx="6" fill="#0052cc"/>
+  <text x="130" y="141" fill="#0052cc" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" letter-spacing="2">SCHOOLBASE</text>
+  <text x="100" y="240" fill="#14315c" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" letter-spacing="4">2026 YEAR IN REVIEW</text>
+  <text x="90" y="403" fill="#0052cc" font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="700" letter-spacing="-8">75</text>
+  <text x="344" y="350" fill="#14315c" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="700">active schools</text>
+  <text x="348" y="412" fill="#385579" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="500">across five West African countries</text>
+  <line x1="100" y1="475" x2="1090" y2="475" stroke="#d8e5f7" stroke-width="2"/>
+  <text x="100" y="525" fill="#385579" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="500">Nigeria · Ghana · Liberia · The Gambia · Sierra Leone</text>
+</svg>

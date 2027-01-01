@@ -10,9 +10,17 @@ import { siteOgImage, siteUrl } from '@/lib/site-seo'
 const INTERNAL_LINKS = {
   'schoolbase platform': '/platform',
   'investor overview': '/investors',
+  'school management software': '/school-management-software',
   'best school management software': '/blog/best-school-management-software',
-  'parent communication software': '/blog/parent-communication-software',
-  'parent communication': '/blog/parent-communication-software',
+  'online result management': '/results-publishing-software',
+  'parent communication software': '/parent-communication-software',
+  'parent communication': '/parent-communication-software',
+  'school fees management': '/school-fee-management-software',
+  'admissions management': '/docs/admissions',
+  'school websites': '/blog/school-website-admissions-platform',
+  'register your school with schoolbase': '/signup',
+  'school management features': '/features',
+  'schoolbase pricing page': '/#pricing',
   'results publishing software': '/blog/results-publishing-software',
   'results publishing': '/blog/results-publishing-software',
   'school fee management software': '/blog/school-fee-management-software',
@@ -100,6 +108,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = getPostSeoTitle(post)
   const description = getPostSeoDescription(post)
   const imageUrl = post.image ? `${siteUrl}${post.image}` : siteOgImage
+  const publishedTime = Number.isNaN(Date.parse(post.publishedAt))
+    ? undefined
+    : new Date(post.publishedAt).toISOString()
+  const modifiedTime = post.updatedAt && !Number.isNaN(Date.parse(post.updatedAt))
+    ? new Date(post.updatedAt).toISOString()
+    : publishedTime
   return {
     title,
     description,
@@ -113,20 +127,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: canonicalUrl,
       siteName: 'SchoolBase',
       type: 'article',
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
+      publishedTime,
+      modifiedTime,
       authors: post.authorName === 'Nwokpor Raymond Ikenna'
         ? [`${siteUrl}/founder`]
         : undefined,
       section: post.category,
       tags: post.keywords,
-      images: [{ url: imageUrl, alt: post.title }],
+      images: [{ url: imageUrl, alt: post.imageAlt ?? post.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: post.imageAlt ?? post.title }],
     },
     robots: {
       index: true,
@@ -189,17 +203,33 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     keywords: post.keywords.join(', '),
     wordCount: post.sections
       .flatMap((section) => [section.heading, ...section.body, ...(section.bullets ?? [])])
+      .concat(post.statistics?.flatMap((statistic) => [statistic.value, statistic.label]) ?? [])
+      .concat(post.statisticsNote ? [post.statisticsNote] : [])
       .join(' ')
       .split(/\s+/)
       .filter(Boolean).length,
   }
+  const breadcrumbStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'SchoolBase Insights', item: `${siteUrl}/blog` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl },
+    ],
+  }
   const serializedStructuredData = JSON.stringify(articleStructuredData).replace(/</g, '\\u003c')
+  const serializedBreadcrumbStructuredData = JSON.stringify(breadcrumbStructuredData).replace(/</g, '\\u003c')
 
   return (
     <div className="min-h-screen bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializedStructuredData }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializedBreadcrumbStructuredData }}
       />
       <section className="border-b border-border bg-[#f6faff]">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14 lg:py-24">
@@ -244,7 +274,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {post.image ? (
                 <Image
                   src={post.image}
-                  alt={post.title}
+                  alt={post.imageAlt ?? post.title}
                   width={1200}
                   height={675}
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -263,6 +293,30 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
       </section>
+
+      {post.statistics?.length ? (
+        <section aria-label="SchoolBase 2026 milestones" className="border-b border-border bg-white py-12 sm:py-16">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="mb-7 max-w-3xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">SchoolBase in numbers</p>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                A year of measurable school activity.
+              </h2>
+            </div>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {post.statistics.map((statistic) => (
+                <div key={statistic.label} className="min-h-32 border border-brand/15 border-t-2 border-t-brand bg-[#f6faff] p-4 sm:p-5">
+                  <dt className="text-sm leading-6 text-muted">{statistic.label}</dt>
+                  <dd className="mt-3 text-2xl font-bold tracking-tight text-brand sm:text-3xl">{statistic.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {post.statisticsNote ? (
+              <p className="mt-5 max-w-4xl text-sm leading-6 text-muted">{post.statisticsNote}</p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       <section className="border-b border-border bg-white py-12">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 lg:grid-cols-[0.72fr_1.28fr]">
@@ -348,6 +402,30 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </section>
         ))}
       </article>
+
+      {post.slug === 'schoolbase-2026-year-in-review' ? (
+        <section className="border-y border-border bg-[#f6faff] py-14 sm:py-18">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-3xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Start with your school</p>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                Bring your school’s everyday workflows together.
+              </h2>
+              <p className="mt-3 leading-7 text-muted">
+                Register for the existing 7-day free trial, with access to all features and no credit card required. Review country-specific plans and current prices before choosing a subscription.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover">
+                Register your school <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/#pricing" className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-5 py-3 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand">
+                View plans and pricing <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="py-8">
         <div className="mx-auto max-w-6xl px-6"><ContextualAdSlot path={`/blog/${post.slug}`} compact /></div>
